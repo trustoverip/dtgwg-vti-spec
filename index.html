@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-28T15:52:52.532Z"
+      "lastUpdated": "2026-11-28T17:06:01.826Z"
     }
   ]
 };</script>
@@ -13701,6 +13701,10 @@ requirements were drafted from the changes that closed them.</p>
 <td>VTI-CAL-041 <em>(reported, closed)</em></td>
 <td>The event summary a community answers for the principal’s own registrations now carries the event’s suggested reminders and its place hint (operations from trustoverip/dtgwg-trust-tasks-tf#1415), so the agent reminds at the principal’s offsets for the event, else the event’s, else the context default, and a feed that admits places carries the place hint (OpenVTC/verifiable-trust-infrastructure#2857)</td>
 </tr>
+<tr>
+<td>VTI-EVT-154 <em>(reported, closed)</em></td>
+<td>The community node now keeps the operation budgets an agent keeps — per node, per client, and for senders without standing (VTI-TRN-029) — from one engine both node types share, charged after a document’s proof has verified and before its identifier is recorded, on every binding, so a refused document is not recorded and resending it is a retry (VTI-OPS-026). A signer with a live access control entry is charged to its own share and then the node’s; a guest, holding none, is charged to the budget for senders without standing, so strangers never spend what members need. The in-memory per-identifier count is removed. The budgets are configuration read at start-up and cannot be switched off; the per-address limits on the HTTP binding stay in front of them (OpenVTC/verifiable-trust-infrastructure#2860)</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -13770,12 +13774,6 @@ requirements were drafted from the changes that closed them.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>VTI-EVT-154 <em>(reported)</em></td>
-<td>A guest’s requests are charged to the operation budget for senders without standing (VTI-TRN-029)</td>
-<td>At one community node, which keeps no operation budget of its own, a guest’s requests are limited by a per-identifier count held in the node’s memory (30 an hour): it resets when the node restarts and is not shared between processes serving one community</td>
-<td>Give the community node the operation budgets an agent keeps (per node, per client, and for senders without standing), and charge guests to the last</td>
-</tr>
 <tr>
 <td>VTI-EVT-173 <em>(reported)</em></td>
 <td>A ticket is checked by the community’s credential verifier, with a fresh challenge for each presentation and a record of tickets used, so that a ticket admits once</td>
@@ -14021,8 +14019,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-28T15:52:51.992Z">
-                            Generated: 2026-11-28T15:52:51.992Z
+                        <time class="timestamp" datetime="2026-11-28T17:06:01.280Z">
+                            Generated: 2026-11-28T17:06:01.280Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
