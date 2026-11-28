@@ -63,10 +63,12 @@ elections its facilitators will open. Changing a board's election template MUST
 require the same. Changing any other part of a board, and closing or archiving
 it, MUST require `vtc.boards.manage` for that board.
 
-**VTI-BRD-003** — A board's audience MUST be either every active member of the
-community or the members of one of its groups. A VTC MUST show a board — any part
-of it, its ideas and its notes — and MUST confirm that it exists, only to a
-facilitator or to a party its audience admits as the VTC's records stand at the
+**VTI-BRD-003** — A board's audience MUST be every active member of the
+community, the members of one of its groups, or — from `vtc/boards` 0.2, whose
+audience may name an event — an event's registrants who are `going` and its hosts
+(VTI-EVT-250). A board created or answered under 0.1 never has an event
+audience. A VTC MUST show a board — any part of it, its ideas and its notes —
+and MUST confirm that it exists, only to a facilitator or to a party its audience admits as the VTC's records stand at the
 time of the read; to any other party it MUST answer as it answers for a board that
 does not exist. A list of boards given to a party MUST NOT include a board that
 party may not see, not even its identifier.

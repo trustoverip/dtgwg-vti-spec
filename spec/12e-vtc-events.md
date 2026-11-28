@@ -922,6 +922,222 @@ event, on a `visible` roster (VTI-EVT-055), registers as another of their
 identities. The attestation proves that identity is a member's without saying
 whose, and its tag stops one member taking two places.
 
+### Event rooms
+
+An event's hosts MAY attach things to it: a community room, a board, a community
+election, or a material.
+
+**VTI-EVT-240** — An event's hosts MAY bind a community room to the event's roster
+(`event:<eventId>`). A VTC MUST require that the signer both hosts the event and
+may manage the room, and MUST treat the binding as a group's binding to a room is
+treated (VTI-DIR-090 – 093): it offers admission to each registrant the binding
+admits, admits only on the registrant's accepting with key material of their
+own, and records the binding as a source of each admission.
+
+**VTI-EVT-241** — A bound room MUST admit the event's registrants who are `going`.
+It MAY also admit those who are `maybe` only where the host chose so when binding
+it and the event's roster is `visible`. A VTC MUST offer admission when a
+registration comes to be admitted, MUST owe its removal when the registration is
+withdrawn or removed or leaves the states the binding admits, and MUST NOT remove
+an admission because its registrant did not check in. A binding MUST stand after
+the event ends until the community's retention period for event rooms runs out,
+and is then removed as VTI-EVT-242 removes it.
+
+**VTI-EVT-242** — A VTC MUST remove a binding when its hosts detach the room, and
+MUST then owe the removal of each admission that no other source still admits
+(VTI-DIR-092).
+
+**VTI-EVT-243** — A VTC MUST NOT bind a room to an event whose roster is `hidden`
+or `anonymous`. Such an event's materials MUST be released to each registrant who
+is `going`, one by one, as access details are (VTI-EVT-060), and a VTC MUST NOT
+answer a material to any other party but the event's hosts.
+
+**VTI-EVT-244** — On an event whose roster is `hidden`, the hosts MAY offer an
+opt-in room, with a disclosure stating that those in it see each other. A VTC MUST
+show the disclosure before a registrant enters, MUST admit only on the
+registrant's own request, MAY admit them under a persona identifier of theirs
+(VTI-EVT-230), and MUST NOT admit anyone to it of its own accord. A VTC MUST NOT
+offer an opt-in room on an event whose roster is `anonymous`.
+
+**VTI-EVT-245** — A community election attached to an event is a link. Its roll,
+its secrecy and its result MUST be the election's own (VTI-VOT-*), and attaching
+it MUST NOT admit or exclude anyone.
+
+*Rationale for VTI-EVT-240.* The room is a community room and stays one: the
+binding only says who is offered it, so the rules that already keep a group's
+room honest — admission by the member's own act, removal only when nothing admits
+them — keep the event's. A host who could bind any room would be choosing who
+enters rooms they do not run; managing the room is the second key.
+
+*Rationale for VTI-EVT-241.* The attendees who did not show up still registered:
+the room is for those who meant to come, and removing a no-show would make
+check-in a test of who stays. The binding outlives the event because what was
+said there is what the event produced.
+
+*Rationale for VTI-EVT-243.* A room shows its members to each other. An event
+that promised registrants they would not see each other cannot hand them a room
+that shows them, so its materials go to each registrant alone.
+
+*Rationale for VTI-EVT-244.* Some registrants on a hidden roster want to meet each
+other. The opt-in room lets them, each by their own choice and told what it costs;
+those who do not choose stay hidden. On an anonymous roster even the hosts do not
+know who registered, and a room's membership would be a list of them.
+
+### Event boards
+
+**VTI-EVT-250** — A board's audience MAY be an event: its registrants who are
+`going` and its hosts, as the VTC's records stand at the time of a read. This
+widens VTI-BRD-003, and arrives with `vtc/boards` 0.2: a board set or read under
+0.1 cannot carry it. An election that such a board starts for an idea MUST be
+enfranchised by roll rule `listed`, naming the registrants going when the idea is
+accepted.
+
+**VTI-EVT-251** — On an event whose roster is `hidden`, a VTC MUST show the
+board's ideas and notes without their authors to everyone but the event's hosts
+and the author. On an event whose roster is `anonymous`, it MUST show them without
+their authors to everyone, the hosts included, and MUST take a post only on proof
+of a registration by its tag (VTI-EVT-213), never linked to a member.
+
+*Rationale for VTI-EVT-251.* A post with a name on it is a roster entry. A board
+that named its authors would undo the roster setting the event was published
+under.
+
+### Meetings
+
+A **meeting** is an event of kind `meeting`. It has, beyond the event, an agenda, a
+chair and a secretary, a roll call, a quorum, motions, minutes and action items.
+
+**VTI-EVT-255** — A VTC MUST refuse a meeting operation on an event of any other
+kind. Nothing a meeting records confers authority (VTI-EVT-002): a motion's effect
+is its election's.
+
+**VTI-EVT-256** — A meeting's agenda MUST be an ordered list of items, each with an
+optional owner, time box and links (a board idea, an election, a record in the
+meeting's room, or an `https` page). Only the meeting's chair, its secretary and
+its hosts MAY change it, and a VTC MUST NOT change it once the meeting is
+cancelled.
+
+**VTI-EVT-257** — A meeting MAY have one chair and one secretary, each appointed by
+a host from the community's active members. A VTC MUST record each appointment as
+it records a host's (VTI-EVT-070 – 074) — a grant on the holder's access-control
+entry, withdrawn with the meeting's appointments — and never as a field of the
+meeting. A holder MAY end their own appointment.
+
+**VTI-EVT-258** — A meeting's roll call MUST be its check-ins (VTI-EVT-160 – 166),
+and a VTC MUST NOT keep a list of those present beside them.
+
+**VTI-EVT-259** — A registration under a persona or an anonymous registration MUST
+NOT count toward a quorum counted over a role (VTI-EVT-231, VTI-EVT-232).
+
+**VTI-EVT-260** — A meeting MAY have a quorum rule: a count, or a percentage rounded
+up, of the meeting's registrants who are `going` or of the community's active
+members holding a role. Only its hosts MAY set it, and a VTC MUST refuse a change
+once the meeting has started.
+
+**VTI-EVT-261** — A VTC MUST show where quorum stands — those present who count,
+those counted against, those required, and whether it is met — to the meeting's
+hosts and to its registrants who are `going`, as counts only, read from the roll
+call at the time of the read. It MUST refuse to open a motion while quorum is not
+met, or when the meeting has no quorum rule.
+
+**VTI-EVT-262** — The chair, or a host, MAY open a motion while the meeting is
+running. A VTC MUST create the motion's election through the community's
+registrar, with every check the registrar makes; its roll MUST be roll rule
+`listed`, naming the members present at opening as the roll call then stands; its
+voting MUST open at once and close no later than the meeting's end; and it MUST be
+non-binding — a binding decision is an election created on its own, under
+VTI-VOT-081. A VTC MUST record the motion naming the election before creating the
+election, and MUST NOT copy the election's state onto the motion.
+
+**VTI-EVT-263** — Quorum lost after a motion opens MUST NOT close it; its election's
+own rules decide it. A member who checks in after a motion opens MUST NOT be added
+to its roll.
+
+**VTI-EVT-265** — A meeting's secretary or chair MAY record its minutes, which a VTC
+MUST keep in the meeting's room where it has one — naming the record, which the
+secretary writes; the community holds no room key — and otherwise as text. Only
+the chair MAY approve them. A VTC MUST NOT change approved minutes; a correction is
+a later record.
+
+**VTI-EVT-266** — A meeting's chair, secretary or hosts MAY record an action item: a
+title, an assignee from the community's active members, an optional due date and
+links. The assignee MAY change only its status; the chair, secretary and hosts MAY
+change any of it. A VTC MUST show a meeting's action items to its hosts, chair and
+secretary and, on a `visible` roster, to its registrants who are `going`, and to
+any other member only the items assigned to them.
+
+**VTI-EVT-267** — A VTC MUST answer a member their own action items across every
+meeting, signed as the member, so that the member's agent may read them
+(VTI-CAL-024).
+
+**VTI-EVT-268** — A VTC MUST audit the agenda's changes, every appointment and its
+end, every motion, the recording and approval of minutes, and every action item
+and change of one, by reference; an audit record MUST NOT carry the minutes' text.
+
+*Rationale for VTI-EVT-258.* A list of who is present kept beside the check-ins is
+a second answer to the same question, and the one that can be edited. Counting
+quorum from the check-ins means the number that gates a decision is the number the
+door recorded.
+
+*Rationale for VTI-EVT-262.* A meeting decides through the community's elections,
+not a second voting system: the registrar's checks, the ballot box's secrecy and
+the board's audit all come with it. The roll is fixed at opening because a roll
+that grew as people walked in would let a chair choose the moment by who had
+arrived. A motion is a meeting's decision, not the community's: a decision that
+binds the community goes through the consent VTI-VOT-081 asks for, which a chair
+in a room cannot give alone.
+
+*Rationale for VTI-EVT-265.* The room is where the meeting's members already read
+and write, end-to-end encrypted to them. Keeping the minutes there keeps them from
+the community's operator, who holds no room key.
+
+### Scheduling polls
+
+**VTI-EVT-270** — A party with authority over a calendar (VTI-EVT-013) MAY open a
+scheduling poll: two to thirty candidate times put to an audience, each answered
+`yes`, `ifNeedBe` or `no`. A VTC MUST show a poll only to its creator, the parties
+with authority over its calendar, and the members its audience admits, and MUST
+take answers only from members its audience admits. A member's later answers MUST
+replace their earlier ones.
+
+**VTI-EVT-271** — A poll's voters setting MUST be fixed when it is created:
+`visible`, everyone who may see the poll sees who answered what; `hostsOnly`,
+only its creator and the parties with authority over its calendar do; `hidden`,
+nobody does, its creator included. Every reader MUST be shown the counts, and a
+member their own answers.
+
+**VTI-EVT-272** — Closing a poll MAY name the time chosen and MAY make a draft event,
+of the poll's kind, in its calendar, at that time, with the poll's audience. A VTC
+MUST make that draft as `vtc/events/create` would, with every check it makes.
+
+**VTI-EVT-273** — A VTC MUST delete a poll's answers no later than the period of
+VTI-EVT-090 after the poll closes, and MAY keep its counts.
+
+*Rationale for VTI-EVT-271.* Fixing the setting at creation is the roster rule
+(VTI-EVT-051) again: an answer given under one promise of privacy must not be
+shown under another.
+
+### Public pages
+
+**VTI-EVT-280** — A party with authority over a calendar MAY make it public, and an
+event's hosts MAY make the event public. A VTC MAY project a public event to its
+website, as schema.org `Event` data, and to a public calendar feed (iCalendar,
+RFC 5545), only while the event is published, `listed`, and has an audience of
+every active member with no rule; it MUST NOT project any other event.
+
+**VTI-EVT-281** — A public projection MUST NOT carry an event's access details,
+whatever their own `public` setting, MUST NOT name a registrant or a host, and MAY carry the number going only where
+the event shows it to its audience (VTI-EVT-054). A cancelled event MUST be shown
+as cancelled until it ends.
+
+**VTI-EVT-282** — The website and the public feed are read without a Trust Task.
+A VTC MUST withdraw an event from both when it stops being public, or stops
+meeting VTI-EVT-280, at its next projection.
+
+*Rationale for VTI-EVT-281.* A public page is read by anyone, kept by search
+engines and copied. An event's access details are shown to members of its
+audience (`public`) or to registrants; neither is the world.
+
 ### Operations
 
 *This subsection is informative.* The operations of this chapter are the
@@ -957,17 +1173,22 @@ an event's or a registration's shape):
 | `vtc/events/anonymous/register`, `anonymous/withdraw`, `anonymous/checkin` | VTI-EVT-213 – 216 |
 | `vtc/events/personas/register`, `personas/withdraw` | VTI-EVT-230 – 232 |
 | `vta/pcs/member/enrol-request`, `enrol-accept`, `attest` (the member's agent) | VTI-EVT-212 – 215, 230 |
+| `vtc/events/attachments/add`, `remove`, `list` | VTI-EVT-240 – 245, 250 |
+| `vtc/boards/create`, `update`, `show`, `list` 0.2 (a board whose audience is an event) | VTI-EVT-250 – 251 |
+| `vtc/events/meeting/show`, `meeting/agenda/update` | VTI-EVT-255 – 256 |
+| `vtc/events/meeting/roles/appoint`, `roles/remove` | VTI-EVT-257 |
+| `vtc/events/meeting/quorum/set`, `quorum/show` | VTI-EVT-258 – 261 |
+| `vtc/events/meeting/motions/open` | VTI-EVT-261 – 263 |
+| `vtc/events/meeting/minutes/record`, `minutes/approve` | VTI-EVT-265 |
+| `vtc/events/meeting/actions/add`, `actions/update`, `actions/list` | VTI-EVT-266 – 267 |
+| `vtc/events/polls/create`, `show`, `answer`, `close` | VTI-EVT-270 – 273 |
+| `vtc/events/publication/set` | VTI-EVT-280 – 282 |
 
 ### Later phases
 
 *This subsection is informative.* These are designed but not yet specified; a
 later revision of this chapter states them normatively:
 
-- **The member's calendar** (`vta/calendar/*`): a member's VTA reading their
-  events from every community they belong to, firing their reminders, keeping the
-  receipts of VTI-EVT-092, and serving them as calendar feeds.
-- **Meetings**: agenda, chair, roll call, quorum, motions decided by the
-  community's elections, minutes, action items.
 - **Booking pages**: a member's page where others book time with them, with
   rules per tier.
 - **Events hosted by a person** from their own VTA.
