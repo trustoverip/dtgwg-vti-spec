@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-28T21:26:50.950Z"
+      "lastUpdated": "2026-11-28T22:29:30.229Z"
     }
   ]
 };</script>
@@ -14245,6 +14245,10 @@ requirements were drafted from the changes that closed them.</p>
 <td>VTI-EVT-230 – VTI-EVT-232 <em>(reported, closed in part)</em></td>
 <td>Persona registration and withdrawal are served: a member registers under another of their identifiers with an attestation to the event’s identity, made by their agent with a class credential the community issued blind, bound to the document and its signer, whose tag holds one member to one place; it is refused on an event that requires identified registration and where the audience cannot be proven anonymously, never counts toward attendance and is offered no badge, and the hosts see the persona identifier. The same change serves class credentials and anonymous registration, so the node now offers it and VTI-EVT-212 – 218 apply to it, behind an experimental setting off by default. What remains of VTI-EVT-230 — naming a persona on a <code>visible</code> roster — stays listed in F.5d (OpenVTC/verifiable-trust-infrastructure#2865)</td>
 </tr>
+<tr>
+<td>VTI-EVT-173 <em>(reported, closed)</em></td>
+<td>A community node now checks a ticket at its door with its credential verifier: door staff open a presentation session asking for the event’s ticket, with a fresh challenge for that session alone, and the registrant’s wallet presents it; the ticket is refused if it does not verify, is held by anyone but its subject or was issued by neither the community nor the event’s identity, is for another event or occurrence, is revoked in the community’s shared status set, or its registration is no longer going; and a record of tickets used, written under the lock that records the check-in, makes each ticket admit once — once per occurrence on a series registered as a whole (operations from trustoverip/dtgwg-trust-tasks-tf#1418, OpenVTC/verifiable-trust-infrastructure#2868)</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -14314,12 +14318,6 @@ requirements were drafted from the changes that closed them.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>VTI-EVT-173 <em>(reported)</em></td>
-<td>A ticket is checked by the community’s credential verifier, with a fresh challenge for each presentation and a record of tickets used, so that a ticket admits once</td>
-<td>At one community node, tickets are issued on acceptance and revoked on withdrawal, but its own door checks attendance by the signed check-in challenge (VTI-EVT-160 – 166) rather than by presenting the ticket; no used-ticket record is kept</td>
-<td>Check a presented ticket at the door with the community’s credential verifier, a fresh challenge per presentation, and a used-ticket record</td>
-</tr>
 <tr>
 <td>VTI-EVT-230 <em>(reported, narrowed)</em></td>
 <td>The roster MUST show a persona registration’s persona identifier, never the member</td>
@@ -14565,8 +14563,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-28T21:26:50.415Z">
-                            Generated: 2026-11-28T21:26:50.415Z
+                        <time class="timestamp" datetime="2026-11-28T22:29:29.819Z">
+                            Generated: 2026-11-28T22:29:29.819Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
