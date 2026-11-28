@@ -959,6 +959,20 @@ registrant's own request, MAY admit them under a persona identifier of theirs
 (VTI-EVT-230), and MUST NOT admit anyone to it of its own accord. A VTC MUST NOT
 offer an opt-in room on an event whose roster is `anonymous`.
 
+**VTI-EVT-246** — A registrant who is `going` on an event whose roster is
+`hidden` MUST enter an opt-in room by their own signed request, signing as the
+identifier they registered by — the one they are a member by, or the persona
+identifier of a persona registration (VTI-EVT-230). The request MUST name the
+disclosure it was shown, by its digest, and a VTC MUST refuse it when that is not
+the room's current disclosure. A VTC MUST then offer admission to that identifier,
+accepted with key material of its own as any room's admission is (VTI-DIR-091),
+and MUST record the entry as the admission's source (VTI-DIR-092). A registrant
+MAY leave the room at any time by their own signed request. A VTC MUST owe the
+removal of an admission whose entry no longer stands — on leaving, on the
+registration being withdrawn or removed or ceasing to be `going`, and on the room
+being detached — and MUST NOT disclose who entered except as the room shows its
+members to each other.
+
 **VTI-EVT-245** — A community election attached to an event is a link. Its roll,
 its secrecy and its result MUST be the election's own (VTI-VOT-*), and attaching
 it MUST NOT admit or exclude anyone.
@@ -983,6 +997,11 @@ other. The opt-in room lets them, each by their own choice and told what it cost
 those who do not choose stay hidden. On an anonymous roster even the hosts do not
 know who registered, and a room's membership would be a list of them.
 
+*Rationale for VTI-EVT-246.* The digest is how a VTC knows the registrant saw
+what they are agreeing to: a disclosure changed after it was shown is a different
+agreement. The entry, not the registration, admits them, so a registrant who
+leaves stays registered and stays hidden from everyone outside the room.
+
 ### Event boards
 
 **VTI-EVT-250** — A board's audience MAY be an event: its registrants who are
@@ -998,9 +1017,25 @@ and the author. On an event whose roster is `anonymous`, it MUST show them witho
 their authors to everyone, the hosts included, and MUST take a post only on proof
 of a registration by its tag (VTI-EVT-213), never linked to a member.
 
+**VTI-EVT-252** — On an event whose roster is `anonymous`, proposing an idea on a
+board whose audience is the event, attaching a note to it, and withdrawing either
+MUST each carry a fresh attestation, made as VTI-EVT-213 and bound as VTI-EVT-214
+describe, whose tag a registration that is `going` holds. A VTC MUST NOT take such
+a post in a document signed by a key the community knows as a member's. It MUST
+keep the tag beside the post only to hold each registration to the board's limits
+(VTI-BRD-010, VTI-BRD-020) and to let the post be withdrawn only by the same tag
+(VTI-BRD-012, VTI-BRD-021), and MUST NOT show the tag, or which posts share one, to
+anyone. A proposer changes an idea posted so by withdrawing it and proposing
+another.
+
 *Rationale for VTI-EVT-251.* A post with a name on it is a roster entry. A board
 that named its authors would undo the roster setting the event was published
 under.
+
+*Rationale for VTI-EVT-252.* The tag that holds a registrant to one place also
+holds them to one share of the board, without naming them. Shown beside the posts
+it would not name them either, but it would link everything one registrant wrote,
+and enough of that is a name.
 
 ### Meetings
 
@@ -1174,7 +1209,9 @@ an event's or a registration's shape):
 | `vtc/events/personas/register`, `personas/withdraw` | VTI-EVT-230 – 232 |
 | `vta/pcs/member/enrol-request`, `enrol-accept`, `attest` (the member's agent) | VTI-EVT-212 – 215, 230 |
 | `vtc/events/attachments/add`, `remove`, `list` | VTI-EVT-240 – 245, 250 |
+| `vtc/events/attachments/enter`, `attachments/leave` | VTI-EVT-244, 246 |
 | `vtc/boards/create`, `update`, `show`, `list` 0.2 (a board whose audience is an event) | VTI-EVT-250 – 251 |
+| `vtc/boards/anonymous/propose`, `anonymous/note`, `anonymous/withdraw` | VTI-EVT-251 – 252 |
 | `vtc/events/meeting/show`, `meeting/agenda/update` | VTI-EVT-255 – 256 |
 | `vtc/events/meeting/roles/appoint`, `roles/remove` | VTI-EVT-257 |
 | `vtc/events/meeting/quorum/set`, `quorum/show` | VTI-EVT-258 – 261 |
