@@ -700,6 +700,7 @@ requirements were drafted from the changes that closed them.
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
 | VTI-EVT-173 *(reported)* | A ticket is checked by the community's credential verifier, with a fresh challenge for each presentation and a record of tickets used, so that a ticket admits once | At one community node, tickets are issued on acceptance and revoked on withdrawal, but its own door checks attendance by the signed check-in challenge (VTI-EVT-160 – 166) rather than by presenting the ticket; no used-ticket record is kept | Check a presented ticket at the door with the community's credential verifier, a fresh challenge per presentation, and a used-ticket record |
+| VTI-EVT-230 *(reported)* | On an event that does not require identified registration, a member may register under a persona identifier with an attestation, shown on the roster as the persona and never the member | At one community node the persona registration operations are not served, so a member can register only under the identifier they are a member by; whether an event requires identified registration is stored and fixed at publish, but nothing yet refuses a persona registration because none can be made. (The same node never publishes an `anonymous` event, so it offers no anonymous registration and VTI-EVT-212 – 218 do not apply to it.) | Serve persona registration and withdrawal with the attestation VTI-EVT-213 describes, refused where VTI-EVT-231 or VTI-EVT-232 requires |
 
 #### F.8 How to add an entry
 
