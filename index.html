@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-28T07:28:23.663Z"
+      "lastUpdated": "2026-11-28T15:23:53.563Z"
     }
   ]
 };</script>
@@ -13516,6 +13516,10 @@ requirements were drafted from the changes that closed them.</p>
 <td>VTI-EVT-103 <em>(reported, closed)</em></td>
 <td>A host revokes an invitation with an operation of its own. The invitation stops admitting its invitee, its notification is withdrawn by the node’s one sender, a registration the invitee made stands, and the kept record stops the event’s invitation mode inviting them again (OpenVTC/verifiable-trust-infrastructure#2850)</td>
 </tr>
+<tr>
+<td>VTI-CAL-041 <em>(reported, closed)</em></td>
+<td>The event summary a community answers for the principal’s own registrations now carries the event’s suggested reminders and its place hint (operations from trustoverip/dtgwg-trust-tasks-tf#1415), so the agent reminds at the principal’s offsets for the event, else the event’s, else the context default, and a feed that admits places carries the place hint (OpenVTC/verifiable-trust-infrastructure#2857)</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -13566,12 +13570,6 @@ requirements were drafted from the changes that closed them.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>VTI-CAL-041 <em>(reported)</em></td>
-<td>A reminder fires at the offsets the principal set for the event; where none, at the offsets the event suggests; where none, at the principal’s default for the context</td>
-<td>At one agent, a reminder never fires at an event’s suggested offsets, and a feed limited to titles and places carries no place: the agent reads its principal’s events only through the community’s listing of the principal’s own registrations (VTI-CAL-011, VTI-CAL-021), and the event summary that listing answers carries neither the suggested reminders nor the place hint. Reminders fire at the principal’s own offsets or the context default only</td>
-<td>The event summary gains optional members for the suggested reminders and the place hint ([TRUST-TASKS] <code>vtc/events/_shared/0.2</code>, trustoverip/dtgwg-trust-tasks-tf#1415); the agent then reads them and fires at the event’s offsets</td>
-</tr>
 <tr>
 <td>VTI-CAL-060, VTI-CAL-061 <em>(reported)</em></td>
 <td>Busy time is shared with a booking page only where the principal chose to share with it, as merged quarter-hour intervals with nothing else, and stops when the choice is withdrawn</td>
@@ -13842,8 +13840,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-28T07:28:22.680Z">
-                            Generated: 2026-11-28T07:28:22.680Z
+                        <time class="timestamp" datetime="2026-11-28T15:23:53.040Z">
+                            Generated: 2026-11-28T15:23:53.040Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
