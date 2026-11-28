@@ -573,6 +573,16 @@ event's points a member's calendar at the wrong evening, and a member who left
 the group an event is for keeps being told they may come unless the notification
 is withdrawn.
 
+**VTI-NTF-068** — For an event a VTA holds for its principal (Events Hosted by a
+Person, VTI-PEV-011), VTI-NTF-064 – 067 apply with the event's host — the
+persona identifier the event is held under — in place of the community, the
+invitee's identifier as the audience and `vta/events/invitee/show` as the
+operation that opens it; the VTA's withdrawal and revision duties are those
+VTI-NTF-065 places on a VTC. Such a notification MUST NOT be relayed: its audience
+is one party, and a relay would disclose the invitation to parties the principal
+never invited (VTI-PEV-040). A recipient's agent MUST accept it only from a host
+with which its principal has a relationship (VTI-NTF-030).
+
 ### A community's received notifications
 
 **VTI-NTF-070** — A VTC MUST hold each notification it accepts, and MUST let an
