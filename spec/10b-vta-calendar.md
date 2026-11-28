@@ -108,6 +108,12 @@ NOT show it as an event the principal may still come to.
 **VTI-CAL-023** — A VTA MAY mark entries whose times overlap. It MUST mark only
 overlaps among entries the caller may see under VTI-CAL-002.
 
+**VTI-CAL-024** — A VTA MAY read its principal's action items from each community
+they belong to (`vtc/events/meeting/actions/list`, VTI-EVT-267), as VTI-CAL-011
+reads their registrations, and show each as an entry at its due date. It MUST show
+an action item only under VTI-CAL-002, and MUST NOT read one under any identifier but the one the principal is a member
+by.
+
 *Rationale for VTI-CAL-021.* Opening an event is a read the community sees: from a
 member, about an event it invited them to. That is the member telling the
 community they were interested. A calendar that opened every invitation to show
