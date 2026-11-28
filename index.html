@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-28T15:25:30.167Z"
+      "lastUpdated": "2026-11-28T15:52:52.532Z"
     }
   ]
 };</script>
@@ -10594,7 +10594,8 @@ record at most one check-in per registration, and MUST refuse a challenge it did
 not issue, one for another event, or one no longer accepted, with one refusal for
 all three.</p>
 <p><strong>VTI-EVT-163</strong> — Door staff MAY check in a registrant by name. A VTC MUST record
-who did so, and MUST distinguish that record from a registrant’s own check-in.</p>
+who did so, and MUST distinguish that record from a registrant’s own check-in
+and from a ticket a door session admitted (VTI-EVT-173).</p>
 <p><strong>VTI-EVT-164</strong> — A calendar MAY allow <strong>self check-in</strong> for its events: a
 registrant checking in without a door challenge during the event. A VTC MUST
 refuse a check-in without a door challenge for an event whose calendar does not
@@ -10627,7 +10628,20 @@ when its registration stops being <code>going</code> and when the event is cance
 presentation with a fresh nonce per presentation, through the community’s
 OpenID4VP verifier, MUST verify the issuer, the subject’s binding to the
 presenter, the validity period and the status, and MUST record each ticket it
-admits so that a ticket admits once.</p>
+admits so that a ticket admits once. A VTC that checks tickets at its own door
+MUST do so through a <strong>door session</strong>: its door staff or the event’s hosts
+(VTI-EVT-160) open a presentation session for the event, which a registrant’s
+wallet answers by presenting the ticket; the session admits at most one
+presentation, and the door reads whether it admitted the ticket or refused it,
+with the reason from a closed set (the ticket is not valid, is for another event,
+is revoked, names a registration no longer <code>going</code>, or has already admitted its
+holder). A ticket a door session admits MUST be recorded as a check-in with the
+method <code>ticket</code>, as VTI-EVT-165 records any check-in, and counts toward
+attendance as a check-in over a door challenge does (VTI-EVT-180 – 183). The
+record of tickets used MUST span every session, so that a ticket presented again
+at any door is refused. On a series, a door session is for one occurrence and a
+ticket check-in is per occurrence, as every check-in is (VTI-EVT-195): a ticket
+to a series registered as a whole admits once to each occurrence.</p>
 <p><strong>VTI-EVT-174</strong> — A registrant MUST be able to read their own ticket. A VTC MUST
 NOT show a ticket to anyone else.</p>
 <p><em>Rationale for VTI-EVT-170 and VTI-EVT-173.</em> The community can check a
@@ -14007,8 +14021,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-28T15:25:29.644Z">
-                            Generated: 2026-11-28T15:25:29.644Z
+                        <time class="timestamp" datetime="2026-11-28T15:52:51.992Z">
+                            Generated: 2026-11-28T15:52:51.992Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
