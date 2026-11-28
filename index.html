@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-28T17:59:20.181Z"
+      "lastUpdated": "2026-11-28T18:30:54.885Z"
     }
   ]
 };</script>
@@ -14147,6 +14147,12 @@ requirements were drafted from the changes that closed them.</p>
 <td>At one community node, tickets are issued on acceptance and revoked on withdrawal, but its own door checks attendance by the signed check-in challenge (VTI-EVT-160 – 166) rather than by presenting the ticket; no used-ticket record is kept</td>
 <td>Check a presented ticket at the door with the community’s credential verifier, a fresh challenge per presentation, and a used-ticket record</td>
 </tr>
+<tr>
+<td>VTI-EVT-230 <em>(reported)</em></td>
+<td>On an event that does not require identified registration, a member may register under a persona identifier with an attestation, shown on the roster as the persona and never the member</td>
+<td>At one community node the persona registration operations are not served, so a member can register only under the identifier they are a member by; whether an event requires identified registration is stored and fixed at publish, but nothing yet refuses a persona registration because none can be made. (The same node never publishes an <code>anonymous</code> event, so it offers no anonymous registration and VTI-EVT-212 – 218 do not apply to it.)</td>
+<td>Serve persona registration and withdrawal with the attestation VTI-EVT-213 describes, refused where VTI-EVT-231 or VTI-EVT-232 requires</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.8-how-to-add-an-entry" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.8-how-to-add-an-entry">§</a> F.8 How to add an entry</h4>
@@ -14386,8 +14392,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-28T17:59:19.750Z">
-                            Generated: 2026-11-28T17:59:19.750Z
+                        <time class="timestamp" datetime="2026-11-28T18:30:54.402Z">
+                            Generated: 2026-11-28T18:30:54.402Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
