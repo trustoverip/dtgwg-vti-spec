@@ -637,7 +637,8 @@ not issue, one for another event, or one no longer accepted, with one refusal fo
 all three.
 
 **VTI-EVT-163** — Door staff MAY check in a registrant by name. A VTC MUST record
-who did so, and MUST distinguish that record from a registrant's own check-in.
+who did so, and MUST distinguish that record from a registrant's own check-in
+and from a ticket a door session admitted (VTI-EVT-173).
 
 **VTI-EVT-164** — A calendar MAY allow **self check-in** for its events: a
 registrant checking in without a door challenge during the event. A VTC MUST
@@ -680,7 +681,20 @@ when its registration stops being `going` and when the event is cancelled.
 presentation with a fresh nonce per presentation, through the community's
 OpenID4VP verifier, MUST verify the issuer, the subject's binding to the
 presenter, the validity period and the status, and MUST record each ticket it
-admits so that a ticket admits once.
+admits so that a ticket admits once. A VTC that checks tickets at its own door
+MUST do so through a **door session**: its door staff or the event's hosts
+(VTI-EVT-160) open a presentation session for the event, which a registrant's
+wallet answers by presenting the ticket; the session admits at most one
+presentation, and the door reads whether it admitted the ticket or refused it,
+with the reason from a closed set (the ticket is not valid, is for another event,
+is revoked, names a registration no longer `going`, or has already admitted its
+holder). A ticket a door session admits MUST be recorded as a check-in with the
+method `ticket`, as VTI-EVT-165 records any check-in, and counts toward
+attendance as a check-in over a door challenge does (VTI-EVT-180 – 183). The
+record of tickets used MUST span every session, so that a ticket presented again
+at any door is refused. On a series, a door session is for one occurrence and a
+ticket check-in is per occurrence, as every check-in is (VTI-EVT-195): a ticket
+to a series registered as a whole admits once to each occurrence.
 
 **VTI-EVT-174** — A registrant MUST be able to read their own ticket. A VTC MUST
 NOT show a ticket to anyone else.
