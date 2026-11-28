@@ -211,7 +211,8 @@ between feeds, an end date, and a way to see that it is being used.
 **VTI-CAL-060** — A VTA MAY share its principal's busy times with a party that
 offers bookings (a booking page), only where the principal has chosen to share
 with that party, for that context, and MUST stop when the principal withdraws the
-choice.
+choice. A community's booking page receives them with `vtc/booking/busy/put`
+(VTI-BKG-040); stopping is a supply of no intervals.
 
 **VTI-CAL-061** — What a VTA shares as busy time MUST be intervals only: merged,
 widened to whole quarter hours, and stating no title, place, community, context
