@@ -723,6 +723,7 @@ requirements were drafted from the changes that closed them.
 
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
+| VTI-BKG-068, VTI-NTF-069 *(reported)* | A member invited to host a team page is told by a `bookingHost` notification, withdrawn when the invitation is removed, the page deleted or the member leaves the community before accepting | At one community node team pages are served (OpenVTC/verifiable-trust-infrastructure#2893), but an invitee is sent no notification: the node notifies only of elections and events, and an invitee finds the page only by listing the pages it may host | Implement: the node issues and withdraws the `bookingHost` notification as VTI-BKG-068 states, and the member's agent shows and opens it as VTI-BKG-069 states |
 
 #### F.5f Events hosted by a person
 
@@ -777,6 +778,7 @@ kind names as it does to requirement identifiers).
 |---|---|---|---|---|---|---|---|---|---|
 | `election` | an election, poll or survey of a community | the community / the election's identifier | the catalogue's operation for reading one election | the identifier a credential roll names, or the community's own | nothing; the period is the voting period | yes | that the relayer is a member of the community | when voting closes | VTI-NTF-060 – VTI-NTF-063 |
 | `event` | an event of a community | the community / the event's identifier | the catalogue's operation for reading one event | the invited member's membership identifier, or a partner community's identifier | nothing; the period is the event's start and end | yes | that the relayer is a member of the community, or a partner it named | when the event ends | VTI-NTF-064 – VTI-NTF-067 |
+| `bookingHost` | an invitation to host a community member's team booking page | the community / the booking page's identifier | the catalogue's operation for reading one booking page | the invited member's membership identifier | nothing; no period | no | — | when the member accepts the invitation or leaves the page | VTI-NTF-069; issued as VTI-BKG-068 – VTI-BKG-069 state |
 
 ### Appendix H: Purpose registry
 
