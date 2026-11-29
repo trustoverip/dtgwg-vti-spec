@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-29T07:16:58.180Z"
+      "lastUpdated": "2026-11-29T08:32:42.667Z"
     }
   ]
 };</script>
@@ -7739,7 +7739,11 @@ overlaps among entries the caller may see under VTI-CAL-002.</p>
 they belong to (<code>vtc/events/meeting/actions/list</code>, VTI-EVT-267), as VTI-CAL-011
 reads their registrations, and show each as an entry at its due date. It MUST show
 an action item only under VTI-CAL-002, and MUST NOT read one under any identifier but the one the principal is a member
-by.</p>
+by. It MUST read action items only where the principal chose to read that
+community’s events (VTI-CAL-010), MUST show only items with a due date, each as an
+entry of the context it was read in, held by its community and naming the meeting
+it came from (<code>vta/calendar/list</code> 0.3), and MUST replace what it holds of an item
+with a later answer about it (VTI-CAL-013).</p>
 <p><strong>VTI-CAL-025</strong> — A VTA that holds events for its principal under the Events
 Hosted by a Person chapter MUST show each one, from its publication until its
 deletion, as a <code>mine</code> entry of the host’s trust context, as the VTA holds it,
@@ -11562,9 +11566,10 @@ kept for members.</p>
 host’s standing choice (VTI-CAL-060), with <code>vtc/booking/busy/put</code>. Each supply
 MUST replace the last; the intervals MUST be merged, widened to whole quarter
 hours, extend at most ninety days ahead and state nothing else (VTI-CAL-061). A
-VTC MUST accept a supply only from the host, signed as the host’s membership
-identifier, and MUST discard what the host supplied when the host withdraws it or
-deletes the page.</p>
+VTC MUST accept a supply only from a host of the page — its owner, or an accepted
+host of a team page (VTI-BKG-061) — signed as that host’s membership identifier,
+and MUST discard what a host supplied when they withdraw it, leave the page, or the
+page is deleted.</p>
 <p><strong>VTI-BKG-041</strong> — A VTC MUST NOT tell a booker, a host’s other pages or any other
 party why a slot is not offered, and MUST NOT disclose supplied busy time except
 as the absence of slots.</p>
@@ -11573,8 +11578,8 @@ booker learns only which slots are free. Neither learns where else the host spen
 the time, which is the member’s to keep.</p>
 <h3 id="bookings" tabindex="-1"><a class="toc-anchor d-print-none" href="#bookings">§</a> Bookings</h3>
 <p><strong>VTI-BKG-050</strong> — A booking MUST be an event held by the community (VTI-EVT-001): an
-unlisted meeting, with a hidden roster (VTI-EVT-050), an audience of the host and
-the booker only, the host as its host, and the booker registered as <code>going</code> — or
+unlisted meeting, with a hidden roster (VTI-EVT-050), an audience of the booking’s
+hosts and the booker only, the booking’s hosts as its hosts (VTI-BKG-067), and the booker registered as <code>going</code> — or
 <code>pending</code> where the tier needs approval. Every requirement of Community Events
 holds for it: access details, receipts (VTI-EVT-092), the member’s calendar,
 reminders fired by each party’s agent (VTI-EVT-040), changes and cancellation.
@@ -11596,10 +11601,54 @@ reschedule MUST be answered with a new receipt and MUST raise the booking event�
 <code>sequence</code>.</p>
 <p><strong>VTI-BKG-053</strong> — No party MAY book a page they host.</p>
 <h3 id="team-pages" tabindex="-1"><a class="toc-anchor d-print-none" href="#team-pages">§</a> Team pages</h3>
-<p><em>This subsection is informative.</em> A later revision may let a page belong to
-several hosts, booking whoever is free (round-robin) or everyone at once (a
-collective booking), with each host’s busy time supplied by their own agent as
-VTI-BKG-040 states.</p>
+<p><strong>VTI-BKG-060</strong> — A page MAY be a team page: its owner, the member who created it,
+names up to seven other active members to host it with them, and a mode fixed
+when the page is created. A <code>roundRobin</code> page books one of its hosts; a
+<code>collective</code> page books all of them at once. A page created without a team MUST
+NOT gain one, and a team page’s mode MUST NOT change. Only the owner MAY change
+the page, invite hosts or remove them, and only the owner MAY delete it.</p>
+<p><strong>VTI-BKG-061</strong> — A member MUST become a host of a team page only by their own
+request, signed as their membership identifier (<code>vtc/booking/pages/hosts/accept</code>).
+Until they accept, a VTC MUST NOT offer a slot for them, book them, accept busy
+time from their agent for the page or show them to a booker. A host or an invitee
+MAY leave at any time (<code>vtc/booking/pages/hosts/leave</code>); the owner MUST NOT, and
+deletes the page instead. A host who ceases to be an active member leaves.</p>
+<p><strong>VTI-BKG-062</strong> — A VTC MUST hold each accepted host of a team page free for a slot
+only as VTI-BKG-021 – 022 state for that host alone: clear of the buffers around
+bookings on every page they host, of their events, and of the busy time their own
+agent supplied. It MUST offer a <code>roundRobin</code> page’s slot where at least one
+accepted host is free, and a <code>collective</code> page’s slot only where every accepted
+host is free.</p>
+<p><strong>VTI-BKG-063</strong> — On a <code>roundRobin</code> page, a VTC MUST choose the booking’s host
+itself, among the accepted hosts free for the slot when the booking is made: the
+one with the fewest bookings on the page that have not started, and of those the
+one who accepted first, the owner before every other host. It MUST NOT let the
+booker choose or learn in advance which host it will book. A reschedule MUST keep
+the booking’s host where they are free for the new slot, and otherwise choose
+again.</p>
+<p><strong>VTI-BKG-064</strong> — On a <code>collective</code> page, a booking MUST name every accepted host
+as a host of its event. A booker MAY be shown a collective page’s accepted hosts;
+no booker MAY be shown an invitee.</p>
+<p><strong>VTI-BKG-065</strong> — Each host’s agent MUST supply only that host’s busy time
+(VTI-BKG-040), and a VTC MUST apply a supply to that host alone, leaving every
+other host’s busy time as it was.</p>
+<p><strong>VTI-BKG-066</strong> — When a host leaves a team page or is removed from it, a VTC MUST
+discard the busy time their agent supplied for it and, for each booking with them
+that has not started, move a <code>roundRobin</code> booking to another accepted host free
+for its slot, keeping its event and raising its <code>sequence</code>, or cancel it where no
+host is free; and remove them from a <code>collective</code> booking’s hosts, raising its
+<code>sequence</code>.</p>
+<p><strong>VTI-BKG-067</strong> — A booking’s hosts are the hosts it books; the owner of a team page
+hosts every booking on it. Every host of a booking MAY read and cancel it as
+VTI-BKG-052 lets a host, and nobody else among a team page’s hosts MAY.</p>
+<p><em>Rationale for VTI-BKG-061.</em> Naming a member as a host would otherwise let one
+member fill another’s calendar and read another’s busy time. The member’s own
+acceptance is the only thing that makes them bookable, and nothing about them is
+offered or shown until then.</p>
+<p><em>Rationale for VTI-BKG-063.</em> A booker who could pick the host on a round-robin
+page would be booking that host’s page under another name, around the tiers and
+limits the host set; choosing fewest-bookings-first spreads the load the way a
+team asked for, and does so the same way at every community.</p>
 <h3 id="operations-3" tabindex="-1"><a class="toc-anchor d-print-none" href="#operations-3">§</a> Operations</h3>
 <p><em>This subsection is informative.</em> The operations of this chapter are the
 <code>vtc/booking/*</code> Trust Tasks:</p>
@@ -11613,23 +11662,27 @@ VTI-BKG-040 states.</p>
 <tbody>
 <tr>
 <td><code>vtc/booking/pages/create</code>, <code>update</code>, <code>delete</code></td>
-<td>VTI-BKG-001 – 004, 010 – 011, 020 – 021, 030 – 032</td>
+<td>VTI-BKG-001 – 004, 010 – 011, 020 – 021, 030 – 032, 060 – 061, 066</td>
+</tr>
+<tr>
+<td><code>vtc/booking/pages/hosts/accept</code>, <code>leave</code></td>
+<td>VTI-BKG-061, 066</td>
 </tr>
 <tr>
 <td><code>vtc/booking/pages/show</code>, <code>list</code></td>
-<td>VTI-BKG-004, 030 – 031</td>
+<td>VTI-BKG-004, 030 – 031, 060, 064</td>
 </tr>
 <tr>
 <td><code>vtc/booking/slots/list</code></td>
-<td>VTI-BKG-020 – 022, 030 – 031, 041</td>
+<td>VTI-BKG-020 – 022, 030 – 031, 041, 062</td>
 </tr>
 <tr>
 <td><code>vtc/booking/bookings/book</code>, <code>reschedule</code>, <code>cancel</code>, <code>list</code></td>
-<td>VTI-BKG-050 – 053, 003</td>
+<td>VTI-BKG-050 – 053, 003, 063 – 064, 067</td>
 </tr>
 <tr>
-<td><code>vtc/booking/busy/put</code> (the host’s agent)</td>
-<td>VTI-BKG-040 – 041</td>
+<td><code>vtc/booking/busy/put</code> (each host’s agent)</td>
+<td>VTI-BKG-040 – 041, 065</td>
 </tr>
 </tbody>
 </table>
@@ -14771,8 +14824,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-29T07:16:57.582Z">
-                            Generated: 2026-11-29T07:16:57.582Z
+                        <time class="timestamp" datetime="2026-11-29T08:32:42.277Z">
+                            Generated: 2026-11-29T08:32:42.277Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
