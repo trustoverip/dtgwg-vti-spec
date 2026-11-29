@@ -724,6 +724,13 @@ requirements were drafted from the changes that closed them.
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
 
+#### F.5f Events hosted by a person
+
+| Requirement | This specification requires | Reported behaviour | Resolution |
+|---|---|---|---|
+| VTI-PEV-010 – VTI-PEV-013 *(reported)* | A VTA that hosts events invites the principal's contacts by an `event` notification signed as the host, recorded before it is sent, revised on every change of `sequence` and withdrawn on cancellation or revocation | At one VTA (OpenVTC/verifiable-trust-infrastructure#2885) the event lifecycle is served (`vta/events/create`, `update`, `publish`, `cancel`, `delete`, `list`, `show`), but no invitation is sent: the VTA sends nothing as a persona identifier over a messaging transport, and a document signed as a persona travels only over HTTPS, which an invitee's persona identifier rarely advertises. `show` answers no invitations | Implement: send the invitation from the host identifier's own messaging session, or over HTTPS where the invitee advertises it, with the invitation recorded first |
+| VTI-PEV-020 – VTI-PEV-031, VTI-NTF-087 *(reported)* | A VTA accepts an invitee's operation addressed to the host, a persona identifier; and it performs no operation it collects for an identifier other than a notification or relay | The two cannot both be met: an operation addressed to a persona identifier reaches the VTA through collection (VTI-NTF-080), where VTI-NTF-087 requires it to be refused as unserved. At one VTA invitee operations, registrations and the invitee's calendar read are therefore not served | Specification: state in VTI-NTF-087 that the operations of the Events Hosted by a Person chapter, addressed to the host of an event the VTA holds, are served as that chapter requires; then implement |
+
 #### F.8 How to add an entry
 
 An entry needs the requirement identifier, how the behaviour was established,
