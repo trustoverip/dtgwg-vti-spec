@@ -702,6 +702,8 @@ requirements were drafted from the changes that closed them.
 
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
+| VTI-EVT-244, VTI-EVT-246 *(reported)* | An opt-in room on a `hidden` roster admits a registrant who is `going` on their own signed request, after the disclosure, under the identifier they registered by | At one community node an opt-in room can be attached and its disclosure is shown, but it admits nobody: no operation by which a registrant asks to enter one was specified. Nobody is admitted of the node's accord, so nothing is disclosed; what it falls short of is the entry itself | Implement `vtc/events/attachments/enter` and `attachments/leave` 0.1: offer admission to the registering identifier on a request naming the current disclosure's digest, record the entry as the admission's source, and owe its removal when the entry no longer stands |
+| VTI-EVT-251, VTI-EVT-252 *(reported)* | A board whose audience is an `anonymous` event takes a post on proof of a registration by its tag, never linked to a member | At one community node such a board accepts no post at all: no operation carrying an attestation to the event's identity was specified for boards. Nothing is linked to a member; what it falls short of is the post | Implement `vtc/boards/anonymous/propose`, `anonymous/note` and `anonymous/withdraw` 0.1: verify a fresh attestation whose tag a `going` registration holds, keep the tag only to enforce limits and withdrawal, and show the post without author or tag |
 
 #### F.8 How to add an entry
 
