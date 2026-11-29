@@ -204,6 +204,21 @@ host is free; and remove them from a `collective` booking's hosts, raising its
 hosts every booking on it. Every host of a booking MAY read and cancel it as
 VTI-BKG-052 lets a host, and nobody else among a team page's hosts MAY.
 
+**VTI-BKG-068** — A VTC MUST notify each member it stores as invited to host a
+team page — when the page is created naming them, or when its owner invites
+them — with a notification of the kind `bookingHost` (VTI-NTF-069), addressed to
+the identifier the member holds their membership under, and MUST NOT tell the
+member of the invitation in any other way, nor book or read anything of theirs to
+do so. It MUST withdraw the notification when the owner removes the invitation,
+when the page is deleted, and when the member ceases to be an active member
+before accepting, and MUST NOT withdraw it when the member accepts or leaves.
+
+**VTI-BKG-069** — A member's agent MUST show a team page it holds a `bookingHost`
+notification for only as notified — its community and the page's identifier —
+until the member opens it, MUST open it only by reading the page from the
+community (VTI-NTF-053), and MUST accept the invitation only at the member's
+choice, by the member's own signed request (VTI-BKG-061).
+
 *Rationale for VTI-BKG-061.* Naming a member as a host would otherwise let one
 member fill another's calendar and read another's busy time. The member's own
 acceptance is the only thing that makes them bookable, and nothing about them is
@@ -214,6 +229,12 @@ page would be booking that host's page under another name, around the tiers and
 limits the host set; choosing fewest-bookings-first spreads the load the way a
 team asked for, and does so the same way at every community.
 
+*Rationale for VTI-BKG-068.* An invitation the member never hears of is one they
+can find only by listing every page they might host, and one they hear of from
+anything but the community's own notification is one an owner or a booker could
+forge or read. The notification goes to the member alone and says nothing of the
+page; the page says what it is when the member reads it.
+
 ### Operations
 
 *This subsection is informative.* The operations of this chapter are the
@@ -221,7 +242,7 @@ team asked for, and does so the same way at every community.
 
 | Operation | Requirements |
 |---|---|
-| `vtc/booking/pages/create`, `update`, `delete` | VTI-BKG-001 – 004, 010 – 011, 020 – 021, 030 – 032, 060 – 061, 066 |
+| `vtc/booking/pages/create`, `update`, `delete` | VTI-BKG-001 – 004, 010 – 011, 020 – 021, 030 – 032, 060 – 061, 066, 068 |
 | `vtc/booking/pages/hosts/accept`, `leave` | VTI-BKG-061, 066 |
 | `vtc/booking/pages/show`, `list` | VTI-BKG-004, 030 – 031, 060, 064 |
 | `vtc/booking/slots/list` | VTI-BKG-020 – 022, 030 – 031, 041, 062 |

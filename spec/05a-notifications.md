@@ -603,6 +603,33 @@ is one party, and a relay would disclose the invitation to parties the principal
 never invited (VTI-PEV-040). A recipient's agent MUST accept it only from a host
 with which its principal has a relationship (VTI-NTF-030).
 
+### The booking host kind
+
+The notification kind registry (Appendix G) registers the kind `bookingHost`,
+which this section defines and the Community Booking Pages chapter uses to tell
+a member they were invited to host a team page (VTI-BKG-068 – VTI-BKG-069).
+
+**VTI-NTF-069** — A notification of the kind `bookingHost` MUST name the
+community as the thing's holder, the booking page's identifier as the thing's
+identifier, and the catalogue's operation for reading one booking page as the
+operation that opens it. Its audience MUST be the identifier the invited member
+holds their membership under, which MUST also be the notification's addressee.
+It MUST state no period, and MUST carry nothing else of the page or the
+invitation: not the page's owner, its meeting types, its mode or its other hosts
+(VTI-NTF-003). It MUST NOT be relayed: its audience is one member, and a relay
+would disclose an invitation the owner made to that member alone. It lapses when
+the member accepts the invitation or leaves the page, both of which are the
+member's own requests.
+
+*Rationale for VTI-NTF-069.* Who is asked to host with whom says something about
+both — a team page for a clinic, a counselling rota, a hiring panel — so the
+notification says only where to look. The member reads the page from the
+community, which shows an invitee the hosts' view (VTI-BKG-061), and decides
+there whether to accept. The notification lapses on the member's own acceptance
+or departure rather than being withdrawn, because the member's agent made that
+request and already knows the invitation is answered; a withdrawal is kept for
+what the member did not do.
+
 ### A community's received notifications
 
 **VTI-NTF-070** — A VTC MUST hold each notification it accepts, and MUST let an
