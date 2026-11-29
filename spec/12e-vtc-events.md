@@ -38,8 +38,9 @@ membership, and nothing an event says grants, widens or removes any authority
 
 The capabilities this chapter refers to are registered in Appendix C.3:
 `vtc.events.manage`, the capability to run the community's calendars and the
-events in them, qualified by group or by event; and `vtc.events.checkin`, an
-event's door.
+events in them, qualified by group or by event; `vtc.events.checkin`, an
+event's door; and `vtc.events.chair` and `vtc.events.secretary`, a meeting's
+two roles.
 
 Throughout this chapter:
 
@@ -1055,8 +1056,9 @@ cancelled.
 **VTI-EVT-257** — A meeting MAY have one chair and one secretary, each appointed by
 a host from the community's active members. A VTC MUST record each appointment as
 it records a host's (VTI-EVT-070 – 074) — a grant on the holder's access-control
-entry, withdrawn with the meeting's appointments — and never as a field of the
-meeting. A holder MAY end their own appointment.
+entry of `vtc.events.chair` or `vtc.events.secretary` qualified by the meeting,
+naming the host who appointed them, withdrawn with the meeting's appointments —
+and never as a field of the meeting. A holder MAY end their own appointment.
 
 **VTI-EVT-258** — A meeting's roll call MUST be its check-ins (VTI-EVT-160 – 166),
 and a VTC MUST NOT keep a list of those present beside them.
