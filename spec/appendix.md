@@ -302,6 +302,8 @@ marked *qualified* take a resource qualifier (VTI-ACL-035).
 | `vtc.badges.admin` | the community's badges: defining, changing, retiring and promoting them, seeing every giving of a kudos badge, and issuing and withdrawing claim codes for any community badge (VTI-BDG-003, VTI-BDG-025, VTI-BDG-042, VTI-BDG-044) | — | — |
 | `vtc.events.manage` | the community's calendars and events: creating and changing calendars, creating, changing, publishing, cancelling and deleting events, deciding and removing registrations, appointing hosts and, unqualified, receiving reports of events (VTI-EVT-013, VTI-EVT-070, VTI-EVT-073, VTI-EVT-081) | — | by group (`group:<id>`) or by event (`event:<id>`) |
 | `vtc.events.checkin` | an event's door: obtaining door challenges, recording check-ins and reading the names the event's hosts see (VTI-EVT-160 – 163) | — | by event (`event:<id>`) |
+| `vtc.events.chair` | a meeting's chair: its agenda, opening its motions and approving its minutes (VTI-EVT-256, VTI-EVT-257, VTI-EVT-262, VTI-EVT-265) | — | by event (`event:<id>`) |
+| `vtc.events.secretary` | a meeting's secretary: its agenda, recording its minutes and its action items (VTI-EVT-256, VTI-EVT-257, VTI-EVT-265, VTI-EVT-266) | — | by event (`event:<id>`) |
 | `vtc.notifications.read` | listing and reading the notifications addressed to the community (VTI-NTF-070) | — | — |
 | `vtc.notifications.relay` | deciding that the community relays a notification it received to its members (VTI-NTF-071) | — | by group (`group:<id>`) |
 | `git.ns.admin` | a repository namespace | yes, within the namespace | by namespace |
@@ -392,6 +394,17 @@ ceiling.
 that a host can let someone check people in without letting them change the
 event or decide registrations (VTI-EVT-160). It is not conferring, is held by
 appointment to one event, and is within `community-admin`'s ceiling.
+
+`vtc.events.chair` and `vtc.events.secretary` are a meeting's two roles
+(VTI-EVT-257), each held only by appointment to one meeting, qualified by it,
+and granted by one of its hosts, so that the grant's appointer is reviewed as a
+host's is (VTI-EVT-074). They are apart from `vtc.events.manage` so that a host
+can let a member chair or take the minutes without letting them change the
+event or decide registrations. A community MUST read a meeting's chair and
+secretary from these appointments alone, never from a role's ceiling: they are
+within `community-admin`'s ceiling, but an administrator chairs no meeting they
+were not appointed to. Neither is conferring: nothing a meeting records confers
+authority (VTI-EVT-002).
 
 `vtc.notifications.read` and `vtc.notifications.relay` serve the Notifications
 chapter. They are apart so that a community can let an administrator see what
