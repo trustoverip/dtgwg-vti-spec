@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-29T10:17:24.556Z"
+      "lastUpdated": "2026-11-29T11:27:35.979Z"
     }
   ]
 };</script>
@@ -14525,6 +14525,18 @@ requirements were drafted from the changes that closed them.</p>
 <td>VTI-BKG-050 <em>(reported, closed)</em></td>
 <td>A community node now answers a booking’s audience as the scope <code>parties</code> (<code>vtc/events/show</code> and <code>vtc/events/list</code> 0.5, trustoverip/dtgwg-trust-tasks-tf#1430) and lists a booking to its parties alone; because an event under an earlier version cannot carry <code>parties</code>, it refuses to change, publish or cancel a booking through the events operations, and a booking is rescheduled and cancelled through its booking page instead, so it is never answered as open to every member (OpenVTC/verifiable-trust-infrastructure#2884)</td>
 </tr>
+<tr>
+<td>VTI-PEV-010 – VTI-PEV-013, VTI-TRN-023, VTI-TRN-024 <em>(reported, closed)</em></td>
+<td>A VTA that hosts events now invites only contacts of the host, records each invitation before sending it, and sends it as an <code>event</code> notification signed as the host with a key its document lists for <code>authentication</code>, revised on every change of <code>sequence</code> and withdrawn on cancellation or revocation. It sends as the host — TSP from it, else DIDComm authenticated encryption with its own key, else HTTPS — without opening a connection for it, and reports that no transport matches rather than sending as its own identity (OpenVTC/verifiable-trust-infrastructure#2887, #2891)</td>
+</tr>
+<tr>
+<td>VTI-PEV-020 – VTI-PEV-031, VTI-NTF-087 <em>(reported, closed)</em></td>
+<td>Invitee operations addressed to the host of an event the VTA holds are now served through its collection for the host, as VTI-NTF-087 now excepts them: accepted only from the identifier an invitation in force names, charged to the budget for senders without standing, and answered signed as the host; every other operation collected for an identifier is still refused. An invitee VTA reads a host’s events as the invited identifier, receiving the reply where it collects for that identifier (OpenVTC/verifiable-trust-infrastructure#2891, #2892)</td>
+</tr>
+<tr>
+<td>VTI-CAL-025 <em>(reported, closed)</em></td>
+<td>The principal’s calendar now shows each published event the VTA holds for it, in the host’s context, named by its host and marked hosted, without access details and reminded at its suggested reminders; an event a person invited the principal to is named by its host (<code>vta/calendar/list</code> 0.3; OpenVTC/verifiable-trust-infrastructure#2892)</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -14615,26 +14627,6 @@ requirements were drafted from the changes that closed them.</p>
 <th>Resolution</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>VTI-PEV-010 – VTI-PEV-013 <em>(reported)</em></td>
-<td>A VTA that hosts events invites the principal’s contacts by an <code>event</code> notification signed as the host, recorded before it is sent, revised on every change of <code>sequence</code> and withdrawn on cancellation or revocation</td>
-<td>At one VTA (OpenVTC/verifiable-trust-infrastructure#2885) the event lifecycle is served (<code>vta/events/create</code>, <code>update</code>, <code>publish</code>, <code>cancel</code>, <code>delete</code>, <code>list</code>, <code>show</code>), but no invitation is sent: the VTA sends nothing as a persona identifier over a messaging transport, and a document signed as a persona travels only over HTTPS, which an invitee’s persona identifier rarely advertises. <code>show</code> answers no invitations</td>
-<td>Specified: a VTA sends as the host identifier over TSP or DIDComm from that identifier, or over HTTPS where the invitee advertises it, never authenticated as the VTA and without opening a collecting connection (VTI-TRN-023, VTI-TRN-024), issuing the notification as the host (VTI-NTF-021); implement it, with the invitation recorded first</td>
-</tr>
-<tr>
-<td>VTI-PEV-020 – VTI-PEV-031, VTI-NTF-087 <em>(reported)</em></td>
-<td>A VTA accepts an invitee’s operation addressed to the host, a persona identifier; and it performs no operation it collects for an identifier other than a notification or relay</td>
-<td>The two cannot both be met: an operation addressed to a persona identifier reaches the VTA through collection (VTI-NTF-080), where VTI-NTF-087 requires it to be refused as unserved. At one VTA invitee operations, registrations and the invitee’s calendar read are therefore not served</td>
-<td>Specified: VTI-NTF-087 now excepts the invitee operations of the Events Hosted by a Person chapter addressed to the host of an event the VTA holds, served as that chapter requires; <code>notFound</code> is declared on every <code>vta/events/*</code> task that answers it (trustoverip/dtgwg-trust-tasks-tf#1431); implement them</td>
-</tr>
-<tr>
-<td>VTI-CAL-025 <em>(reported)</em></td>
-<td>A VTA that hosts events shows each published one in the principal’s calendar, in the host’s context, as hosted by the principal; an event a person invited the principal to is named by its host</td>
-<td>At one VTA hosted events do not appear in <code>vta/calendar/list</code>, whose 0.1 entry names only a community</td>
-<td>Specified: <code>vta/calendar/list</code> 0.2 names an entry’s holder by <code>community</code> or <code>host</code> and marks a hosted event <code>hosting</code> (trustoverip/dtgwg-trust-tasks-tf#1431); implement it</td>
-</tr>
-</tbody>
 </table>
 </div><h4 id="f.8-how-to-add-an-entry" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.8-how-to-add-an-entry">§</a> F.8 How to add an entry</h4>
 <p>An entry needs the requirement identifier, how the behaviour was established,
@@ -14885,8 +14877,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-29T10:17:24.183Z">
-                            Generated: 2026-11-29T10:17:24.183Z
+                        <time class="timestamp" datetime="2026-11-29T11:27:35.598Z">
+                            Generated: 2026-11-29T11:27:35.598Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
