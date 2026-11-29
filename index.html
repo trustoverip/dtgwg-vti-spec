@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-29T11:27:35.979Z"
+      "lastUpdated": "2026-11-29T12:22:47.219Z"
     }
   ]
 };</script>
@@ -14537,6 +14537,10 @@ requirements were drafted from the changes that closed them.</p>
 <td>VTI-CAL-025 <em>(reported, closed)</em></td>
 <td>The principal’s calendar now shows each published event the VTA holds for it, in the host’s context, named by its host and marked hosted, without access details and reminded at its suggested reminders; an event a person invited the principal to is named by its host (<code>vta/calendar/list</code> 0.3; OpenVTC/verifiable-trust-infrastructure#2892)</td>
 </tr>
+<tr>
+<td>VTI-BKG-068, VTI-NTF-069 <em>(reported, closed)</em></td>
+<td>A community node now tells each invitee of a team page by a <code>bookingHost</code> notification when the page is created naming them or its owner invites them, carrying only the community, the page’s identifier, the operation that opens it and the invitee as audience, with no period and never relayable; it withdraws it when the owner removes an invitee who had not accepted, the page is deleted or the invitee stops being an active member before accepting, and withdraws nothing when the member accepts or leaves. The notice is recorded before it is sent, by one sender. A member’s agent holds and lists it as notified and acts on it only at the member’s choice, as for any notification (OpenVTC/verifiable-trust-infrastructure#2894)</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -14608,14 +14612,6 @@ requirements were drafted from the changes that closed them.</p>
 <th>Resolution</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>VTI-BKG-068, VTI-NTF-069 <em>(reported)</em></td>
-<td>A member invited to host a team page is told by a <code>bookingHost</code> notification, withdrawn when the invitation is removed, the page deleted or the member leaves the community before accepting</td>
-<td>At one community node team pages are served (OpenVTC/verifiable-trust-infrastructure#2893), but an invitee is sent no notification: the node notifies only of elections and events, and an invitee finds the page only by listing the pages it may host</td>
-<td>Implement: the node issues and withdraws the <code>bookingHost</code> notification as VTI-BKG-068 states, and the member’s agent shows and opens it as VTI-BKG-069 states</td>
-</tr>
-</tbody>
 </table>
 </div><h4 id="f.5f-events-hosted-by-a-person" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5f-events-hosted-by-a-person">§</a> F.5f Events hosted by a person</h4>
 <div class="table-responsive-md"><table class="table table-striped table-bordered table-hover">
@@ -14877,8 +14873,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-29T11:27:35.598Z">
-                            Generated: 2026-11-29T11:27:35.598Z
+                        <time class="timestamp" datetime="2026-11-29T12:22:46.756Z">
+                            Generated: 2026-11-29T12:22:46.756Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
