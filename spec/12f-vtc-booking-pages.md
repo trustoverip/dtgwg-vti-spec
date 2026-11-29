@@ -111,9 +111,10 @@ kept for members.
 host's standing choice (VTI-CAL-060), with `vtc/booking/busy/put`. Each supply
 MUST replace the last; the intervals MUST be merged, widened to whole quarter
 hours, extend at most ninety days ahead and state nothing else (VTI-CAL-061). A
-VTC MUST accept a supply only from the host, signed as the host's membership
-identifier, and MUST discard what the host supplied when the host withdraws it or
-deletes the page.
+VTC MUST accept a supply only from a host of the page — its owner, or an accepted
+host of a team page (VTI-BKG-061) — signed as that host's membership identifier,
+and MUST discard what a host supplied when they withdraw it, leave the page, or the
+page is deleted.
 
 **VTI-BKG-041** — A VTC MUST NOT tell a booker, a host's other pages or any other
 party why a slot is not offered, and MUST NOT disclose supplied busy time except
@@ -126,8 +127,8 @@ the time, which is the member's to keep.
 ### Bookings
 
 **VTI-BKG-050** — A booking MUST be an event held by the community (VTI-EVT-001): an
-unlisted meeting, with a hidden roster (VTI-EVT-050), an audience of the host and
-the booker only, the host as its host, and the booker registered as `going` — or
+unlisted meeting, with a hidden roster (VTI-EVT-050), an audience of the booking's
+hosts and the booker only, the booking's hosts as its hosts (VTI-BKG-067), and the booker registered as `going` — or
 `pending` where the tier needs approval. Every requirement of Community Events
 holds for it: access details, receipts (VTI-EVT-092), the member's calendar,
 reminders fired by each party's agent (VTI-EVT-040), changes and cancellation.
@@ -155,10 +156,63 @@ reschedule MUST be answered with a new receipt and MUST raise the booking event'
 
 ### Team pages
 
-*This subsection is informative.* A later revision may let a page belong to
-several hosts, booking whoever is free (round-robin) or everyone at once (a
-collective booking), with each host's busy time supplied by their own agent as
-VTI-BKG-040 states.
+**VTI-BKG-060** — A page MAY be a team page: its owner, the member who created it,
+names up to seven other active members to host it with them, and a mode fixed
+when the page is created. A `roundRobin` page books one of its hosts; a
+`collective` page books all of them at once. A page created without a team MUST
+NOT gain one, and a team page's mode MUST NOT change. Only the owner MAY change
+the page, invite hosts or remove them, and only the owner MAY delete it.
+
+**VTI-BKG-061** — A member MUST become a host of a team page only by their own
+request, signed as their membership identifier (`vtc/booking/pages/hosts/accept`).
+Until they accept, a VTC MUST NOT offer a slot for them, book them, accept busy
+time from their agent for the page or show them to a booker. A host or an invitee
+MAY leave at any time (`vtc/booking/pages/hosts/leave`); the owner MUST NOT, and
+deletes the page instead. A host who ceases to be an active member leaves.
+
+**VTI-BKG-062** — A VTC MUST hold each accepted host of a team page free for a slot
+only as VTI-BKG-021 – 022 state for that host alone: clear of the buffers around
+bookings on every page they host, of their events, and of the busy time their own
+agent supplied. It MUST offer a `roundRobin` page's slot where at least one
+accepted host is free, and a `collective` page's slot only where every accepted
+host is free.
+
+**VTI-BKG-063** — On a `roundRobin` page, a VTC MUST choose the booking's host
+itself, among the accepted hosts free for the slot when the booking is made: the
+one with the fewest bookings on the page that have not started, and of those the
+one who accepted first, the owner before every other host. It MUST NOT let the
+booker choose or learn in advance which host it will book. A reschedule MUST keep
+the booking's host where they are free for the new slot, and otherwise choose
+again.
+
+**VTI-BKG-064** — On a `collective` page, a booking MUST name every accepted host
+as a host of its event. A booker MAY be shown a collective page's accepted hosts;
+no booker MAY be shown an invitee.
+
+**VTI-BKG-065** — Each host's agent MUST supply only that host's busy time
+(VTI-BKG-040), and a VTC MUST apply a supply to that host alone, leaving every
+other host's busy time as it was.
+
+**VTI-BKG-066** — When a host leaves a team page or is removed from it, a VTC MUST
+discard the busy time their agent supplied for it and, for each booking with them
+that has not started, move a `roundRobin` booking to another accepted host free
+for its slot, keeping its event and raising its `sequence`, or cancel it where no
+host is free; and remove them from a `collective` booking's hosts, raising its
+`sequence`.
+
+**VTI-BKG-067** — A booking's hosts are the hosts it books; the owner of a team page
+hosts every booking on it. Every host of a booking MAY read and cancel it as
+VTI-BKG-052 lets a host, and nobody else among a team page's hosts MAY.
+
+*Rationale for VTI-BKG-061.* Naming a member as a host would otherwise let one
+member fill another's calendar and read another's busy time. The member's own
+acceptance is the only thing that makes them bookable, and nothing about them is
+offered or shown until then.
+
+*Rationale for VTI-BKG-063.* A booker who could pick the host on a round-robin
+page would be booking that host's page under another name, around the tiers and
+limits the host set; choosing fewest-bookings-first spreads the load the way a
+team asked for, and does so the same way at every community.
 
 ### Operations
 
@@ -167,8 +221,9 @@ VTI-BKG-040 states.
 
 | Operation | Requirements |
 |---|---|
-| `vtc/booking/pages/create`, `update`, `delete` | VTI-BKG-001 – 004, 010 – 011, 020 – 021, 030 – 032 |
-| `vtc/booking/pages/show`, `list` | VTI-BKG-004, 030 – 031 |
-| `vtc/booking/slots/list` | VTI-BKG-020 – 022, 030 – 031, 041 |
-| `vtc/booking/bookings/book`, `reschedule`, `cancel`, `list` | VTI-BKG-050 – 053, 003 |
-| `vtc/booking/busy/put` (the host's agent) | VTI-BKG-040 – 041 |
+| `vtc/booking/pages/create`, `update`, `delete` | VTI-BKG-001 – 004, 010 – 011, 020 – 021, 030 – 032, 060 – 061, 066 |
+| `vtc/booking/pages/hosts/accept`, `leave` | VTI-BKG-061, 066 |
+| `vtc/booking/pages/show`, `list` | VTI-BKG-004, 030 – 031, 060, 064 |
+| `vtc/booking/slots/list` | VTI-BKG-020 – 022, 030 – 031, 041, 062 |
+| `vtc/booking/bookings/book`, `reschedule`, `cancel`, `list` | VTI-BKG-050 – 053, 003, 063 – 064, 067 |
+| `vtc/booking/busy/put` (each host's agent) | VTI-BKG-040 – 041, 065 |
