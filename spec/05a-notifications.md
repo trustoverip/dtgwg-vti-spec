@@ -115,6 +115,23 @@ artefact (VTI-KEY-082), and a recipient MUST NOT read its proof, whatever
 purpose it names, as evidence of anything but who produced the document and
 that it is unaltered.
 
+Where the signer is a persona DID — the host of an event a VTA holds under the
+Events Hosted by a Person chapter, issuing its notifications as VTI-NTF-021
+allows — which binds no `operational` key role (VTI-KEY-191), the proof MUST
+instead be made with a key the persona's document lists under its
+`authentication` verification relationship and does not list under
+`authenticator`, and a recipient MUST verify it so. The proof purpose is
+`authentication` all the same, and the rest of this requirement applies
+unchanged.
+
+*Rationale for the persona exception to VTI-NTF-006.* A persona DID has no key
+roles, so "an `operational` key of its signer" names no key of a host persona,
+and without this a hosted event's invitation could never carry a conforming
+proof. The verification relationship is the only statement a persona's
+document makes about which key may authenticate as it. A key listed under
+`authenticator` is excluded because an assertion by it shows the person was
+present (VTI-KEY-155), which an invitation the VTA sends does not.
+
 *Rationale for VTI-NTF-001.* A notification that is relayed reaches parties
 that never had a session with its originator, and an authenticated transport
 tells each hop only who the previous hop was. The originator's proof is the one
@@ -191,7 +208,10 @@ delivery, and every new document VTI-TRN-046 issues for it, MUST carry the same
 identifier and revision. An originator MUST issue every revision of a
 notification as the same identity, and a node MUST issue its notifications as
 its durable identity (VTI-KEY-001), whose identifier a key rotation does not
-change.
+change — except that a VTA issues the notifications of an event it holds under
+the Events Hosted by a Person chapter as the event's host (VTI-NTF-068,
+VTI-PEV-011), which it MUST NOT do under a host whose identifier a rotation of
+its keys would change.
 
 **VTI-NTF-022** — A recipient MUST hold at most one record of a notification
 for each pair of originator identifier and notification identifier, comparing
@@ -743,6 +763,17 @@ its own identity in that refusal or in any other reply it makes as that
 identifier. A message of the transport's own, which carries no operation, it
 handles as that transport's specification requires of a recipient.
 
+One exception: an invitee operation of the Events Hosted by a Person chapter
+(`vta/events/invitee/*`) addressed to an identifier that is the host of an
+event the VTA holds for its principal under that chapter is not refused by this
+requirement. The VTA MUST serve it, as the host, exactly as VTI-PEV-020 –
+VTI-PEV-031 require — answering every sender and every event no invitation in
+force covers as if the event did not exist (VTI-PEV-020, VTI-PEV-040) — and the
+rest of this requirement applies to it unchanged: the VTA MUST NOT treat it as
+a request to the VTA itself, and MUST NOT name its own identity in any reply.
+Every other operation collected for that identifier, and every operation
+collected for an identifier that hosts no such event, remains refused.
+
 **VTI-NTF-088** — The work a VTA spends on the messages it collects MUST be
 bounded by the same bounds that apply to the messages delivered to it directly
 (VTI-TRN-029): a sender with no standing at the VTA counts against the bound
@@ -895,6 +926,20 @@ discarded is one the sender holds collection evidence for (VTI-TRN-040), so it
 records a delivery that performed nothing, whereas a refusal is a protocol
 reply it acts on.
 
+*Rationale for the exception to VTI-NTF-087.* An invitee's registration is
+addressed to the host because the host is who invited them, and the host is a
+persona identifier whose messages the VTA collects; refusing it would make the
+chapter impossible to serve. It does not reopen what VTI-NTF-087 closes. The
+VTA is not acting as the persona on authority nobody gave it: a party with
+authority in the host's context created the event under that persona and
+invited the sender (VTI-PEV-003, VTI-PEV-013). The operations are named and
+narrow, they confer nothing at the VTA (the chapter's opening), they are charged
+to the budget for senders without standing (VTI-PEV-021), and a sender no
+invitation names learns nothing it could not learn from an event that does not
+exist. Answering as the host and never as the VTA keeps the persona unlinked
+from the principal's agent, which is the reason for VTI-NTF-087's last
+sentence.
+
 *Rationale for VTI-NTF-088 and VTI-NTF-089.* Every identifier a VTA collects
 for is another inbox a stranger can write to. Bounds stated per identifier
 would multiply what a sender without standing can spend by the number of the
@@ -961,7 +1006,8 @@ notification for a reason that has nothing to do with whether it should be
 held.
 
 *Open issue.* A VTA refuses every operation other than a notification or a relay
-that it collects for an identifier (VTI-NTF-087), so a member whose only client
+that it collects for an identifier (VTI-NTF-087), save the invitee operations of
+an event the identifier hosts, so a member whose only client
 is a browser does not receive the other operations a community addresses to
 its persona, such as a step of a credential exchange. A general inbox — the VTA
 holding such operations, unperformed, for the principal's client to fetch and

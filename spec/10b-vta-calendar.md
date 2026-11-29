@@ -114,6 +114,22 @@ reads their registrations, and show each as an entry at its due date. It MUST sh
 an action item only under VTI-CAL-002, and MUST NOT read one under any identifier but the one the principal is a member
 by.
 
+**VTI-CAL-025** — A VTA that holds events for its principal under the Events
+Hosted by a Person chapter MUST show each one, from its publication until its
+deletion, as a `mine` entry of the host's trust context, as the VTA holds it,
+named by its host and marked as hosted by the principal (`vta/calendar/list`
+0.2), with reminders as VTI-CAL-040 – VTI-CAL-041 compute them from its
+suggested reminders. It MUST NOT give such an event's access details in a
+calendar entry, and MUST show it only under VTI-CAL-001 and VTI-CAL-002. An
+event of another person's that the principal was invited to MUST be named by
+its host, read as VTI-PEV-030 states, never by a community.
+
+*Rationale for VTI-CAL-025.* The calendar exists so the principal's own agent
+can show the principal's week. A week that left out the dinner the principal is
+hosting would be wrong in the one place that should be complete. The VTA already
+holds the event, so showing it reads nothing from anyone, and holding it in the
+host's context keeps a persona's events with that persona.
+
 *Rationale for VTI-CAL-021.* Opening an event is a read the community sees: from a
 member, about an event it invited them to. That is the member telling the
 community they were interested. A calendar that opened every invitation to show
@@ -247,7 +263,7 @@ the `vta/calendar/*` family:
 
 | Task | Requirements |
 |---|---|
-| `vta/calendar/list` | VTI-CAL-001, 002, 020 – 023 |
+| `vta/calendar/list` | VTI-CAL-001, 002, 020 – 023, 025 |
 | `vta/calendar/sync` | VTI-CAL-010 – 014 |
 | `vta/calendar/settings/show`, `settings/update` | VTI-CAL-010, 041, 042, 070 |
 | `vta/calendar/alerts/set`, `alerts/clear` | VTI-CAL-040 – 042 |
