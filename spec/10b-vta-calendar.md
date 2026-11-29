@@ -112,7 +112,11 @@ overlaps among entries the caller may see under VTI-CAL-002.
 they belong to (`vtc/events/meeting/actions/list`, VTI-EVT-267), as VTI-CAL-011
 reads their registrations, and show each as an entry at its due date. It MUST show
 an action item only under VTI-CAL-002, and MUST NOT read one under any identifier but the one the principal is a member
-by.
+by. It MUST read action items only where the principal chose to read that
+community's events (VTI-CAL-010), MUST show only items with a due date, each as an
+entry of the context it was read in, held by its community and naming the meeting
+it came from (`vta/calendar/list` 0.3), and MUST replace what it holds of an item
+with a later answer about it (VTI-CAL-013).
 
 **VTI-CAL-025** — A VTA that holds events for its principal under the Events
 Hosted by a Person chapter MUST show each one, from its publication until its
