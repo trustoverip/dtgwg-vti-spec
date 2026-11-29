@@ -131,6 +131,14 @@ the booker only, the host as its host, and the booker registered as `going` — 
 `pending` where the tier needs approval. Every requirement of Community Events
 holds for it: access details, receipts (VTI-EVT-092), the member's calendar,
 reminders fired by each party's agent (VTI-EVT-040), changes and cancellation.
+A VTC MUST answer the booking's audience as the scope `parties`, which admits the
+event's parties alone, and MUST NOT answer it as open to every member.
+
+*Rationale for VTI-BKG-050.* A reader of an event alone must be able to tell who
+it is for. An audience of `members` on an event only two people may see would be
+untrue, so the audience names its parties, as the events family does from
+`vtc/events/show` and `vtc/events/list` 0.5 on; no creating or updating request can
+name it, because only a booking makes such an event.
 
 **VTI-BKG-051** — A VTC MUST book a slot only if it is still offered to the
 booker's tier when the booking is made, and MUST refuse a second booking of the

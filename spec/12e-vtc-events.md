@@ -967,7 +967,10 @@ identifier of a persona registration (VTI-EVT-230). The request MUST name the
 disclosure it was shown, by its digest, and a VTC MUST refuse it when that is not
 the room's current disclosure. A VTC MUST then offer admission to that identifier,
 accepted with key material of its own as any room's admission is (VTI-DIR-091),
-and MUST record the entry as the admission's source (VTI-DIR-092). A registrant
+and MUST record the entry as the admission's source (VTI-DIR-092). A member
+acting by a persona whose entry still stands MUST be able to list and accept that
+offer as that persona; a VTC MUST NOT refuse it as not a member for signing as
+the persona. A registrant
 MAY leave the room at any time by their own signed request. A VTC MUST owe the
 removal of an admission whose entry no longer stands — on leaving, on the
 registration being withdrawn or removed or ceasing to be `going`, and on the room
