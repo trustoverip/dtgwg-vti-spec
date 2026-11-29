@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-29T00:58:34.537Z"
+      "lastUpdated": "2026-11-29T05:01:59.922Z"
     }
   ]
 };</script>
@@ -14316,6 +14316,14 @@ requirements were drafted from the changes that closed them.</p>
 <td>VTI-EVT-230 <em>(reported, closed)</em></td>
 <td>The roster now names a persona registration by its persona identifier. The registration listing operation’s roster item names a registrant by exactly one of a directory entry or an identifier (trustoverip/dtgwg-trust-tasks-tf#1426), and at the community node a persona registration on a <code>visible</code> roster appears by the persona identifier, after the members named by entry, never as the member; partners’ members and guests are still only counted and an anonymous registration is neither named nor counted (OpenVTC/verifiable-trust-infrastructure#2870)</td>
 </tr>
+<tr>
+<td>VTI-EVT-244, VTI-EVT-246 <em>(reported, closed)</em></td>
+<td>A community node now admits a registrant to an opt-in room only on their own signed request: a registrant who is <code>going</code> on a <code>hidden</code> roster enters as the identifier they registered by — the one they are a member by, or a persona’s — naming the digest of the disclosure they were shown, and is refused when it is not the room’s current one. The entry is recorded as the source of an admission offered to that identifier and accepted with key material of its own, a persona accepting as itself; it ends on leaving, on the registration being withdrawn or removed or ceasing to be <code>going</code>, and on the room being detached, each owing the removal where nothing else admits them, and once ended it does not readmit a registrant who registers again. Who entered is answered to nobody (operations from trustoverip/dtgwg-trust-tasks-tf#1428, OpenVTC/verifiable-trust-infrastructure#2881)</td>
+</tr>
+<tr>
+<td>VTI-EVT-251, VTI-EVT-252 <em>(reported, closed)</em></td>
+<td>A community node’s board whose audience is an <code>anonymous</code> event now takes a proposal, a note or a withdrawal in a document signed by a key made for it alone, never one the community knows, carrying a fresh attestation to the event’s identity bound to that document, whose tag a registration that is <code>going</code> holds. The tag is kept beside the post only to hold the registration to the board’s limits and to let the same tag withdraw it; every reader, the hosts included, sees the post without an author, and neither the tag nor which posts share one is shown (operations from trustoverip/dtgwg-trust-tasks-tf#1428, OpenVTC/verifiable-trust-infrastructure#2881)</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -14384,20 +14392,6 @@ requirements were drafted from the changes that closed them.</p>
 <th>Resolution</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>VTI-EVT-244, VTI-EVT-246 <em>(reported)</em></td>
-<td>An opt-in room on a <code>hidden</code> roster admits a registrant who is <code>going</code> on their own signed request, after the disclosure, under the identifier they registered by</td>
-<td>At one community node an opt-in room can be attached and its disclosure is shown, but it admits nobody: no operation by which a registrant asks to enter one was specified. Nobody is admitted of the node’s accord, so nothing is disclosed; what it falls short of is the entry itself</td>
-<td>Implement <code>vtc/events/attachments/enter</code> and <code>attachments/leave</code> 0.1: offer admission to the registering identifier on a request naming the current disclosure’s digest, record the entry as the admission’s source, and owe its removal when the entry no longer stands</td>
-</tr>
-<tr>
-<td>VTI-EVT-251, VTI-EVT-252 <em>(reported)</em></td>
-<td>A board whose audience is an <code>anonymous</code> event takes a post on proof of a registration by its tag, never linked to a member</td>
-<td>At one community node such a board accepts no post at all: no operation carrying an attestation to the event’s identity was specified for boards. Nothing is linked to a member; what it falls short of is the post</td>
-<td>Implement <code>vtc/boards/anonymous/propose</code>, <code>anonymous/note</code> and <code>anonymous/withdraw</code> 0.1: verify a fresh attestation whose tag a <code>going</code> registration holds, keep the tag only to enforce limits and withdrawal, and show the post without author or tag</td>
-</tr>
-</tbody>
 </table>
 </div><h4 id="f.8-how-to-add-an-entry" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.8-how-to-add-an-entry">§</a> F.8 How to add an entry</h4>
 <p>An entry needs the requirement identifier, how the behaviour was established,
@@ -14636,8 +14630,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-29T00:58:34.000Z">
-                            Generated: 2026-11-29T00:58:34.000Z
+                        <time class="timestamp" datetime="2026-11-29T05:01:59.280Z">
+                            Generated: 2026-11-29T05:01:59.280Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
