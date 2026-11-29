@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-28T23:41:33.627Z"
+      "lastUpdated": "2026-11-29T00:41:07.277Z"
     }
   ]
 };</script>
@@ -11029,6 +11029,19 @@ show the disclosure before a registrant enters, MUST admit only on the
 registrant’s own request, MAY admit them under a persona identifier of theirs
 (VTI-EVT-230), and MUST NOT admit anyone to it of its own accord. A VTC MUST NOT
 offer an opt-in room on an event whose roster is <code>anonymous</code>.</p>
+<p><strong>VTI-EVT-246</strong> — A registrant who is <code>going</code> on an event whose roster is
+<code>hidden</code> MUST enter an opt-in room by their own signed request, signing as the
+identifier they registered by — the one they are a member by, or the persona
+identifier of a persona registration (VTI-EVT-230). The request MUST name the
+disclosure it was shown, by its digest, and a VTC MUST refuse it when that is not
+the room’s current disclosure. A VTC MUST then offer admission to that identifier,
+accepted with key material of its own as any room’s admission is (VTI-DIR-091),
+and MUST record the entry as the admission’s source (VTI-DIR-092). A registrant
+MAY leave the room at any time by their own signed request. A VTC MUST owe the
+removal of an admission whose entry no longer stands — on leaving, on the
+registration being withdrawn or removed or ceasing to be <code>going</code>, and on the room
+being detached — and MUST NOT disclose who entered except as the room shows its
+members to each other.</p>
 <p><strong>VTI-EVT-245</strong> — A community election attached to an event is a link. Its roll,
 its secrecy and its result MUST be the election’s own (VTI-VOT-*), and attaching
 it MUST NOT admit or exclude anyone.</p>
@@ -11048,6 +11061,10 @@ that shows them, so its materials go to each registrant alone.</p>
 other. The opt-in room lets them, each by their own choice and told what it costs;
 those who do not choose stay hidden. On an anonymous roster even the hosts do not
 know who registered, and a room’s membership would be a list of them.</p>
+<p><em>Rationale for VTI-EVT-246.</em> The digest is how a VTC knows the registrant saw
+what they are agreeing to: a disclosure changed after it was shown is a different
+agreement. The entry, not the registration, admits them, so a registrant who
+leaves stays registered and stays hidden from everyone outside the room.</p>
 <h3 id="event-boards" tabindex="-1"><a class="toc-anchor d-print-none" href="#event-boards">§</a> Event boards</h3>
 <p><strong>VTI-EVT-250</strong> — A board’s audience MAY be an event: its registrants who are
 <code>going</code> and its hosts, as the VTC’s records stand at the time of a read. This
@@ -11060,9 +11077,23 @@ board’s ideas and notes without their authors to everyone but the event’s ho
 and the author. On an event whose roster is <code>anonymous</code>, it MUST show them without
 their authors to everyone, the hosts included, and MUST take a post only on proof
 of a registration by its tag (VTI-EVT-213), never linked to a member.</p>
+<p><strong>VTI-EVT-252</strong> — On an event whose roster is <code>anonymous</code>, proposing an idea on a
+board whose audience is the event, attaching a note to it, and withdrawing either
+MUST each carry a fresh attestation, made as VTI-EVT-213 and bound as VTI-EVT-214
+describe, whose tag a registration that is <code>going</code> holds. A VTC MUST NOT take such
+a post in a document signed by a key the community knows as a member’s. It MUST
+keep the tag beside the post only to hold each registration to the board’s limits
+(VTI-BRD-010, VTI-BRD-020) and to let the post be withdrawn only by the same tag
+(VTI-BRD-012, VTI-BRD-021), and MUST NOT show the tag, or which posts share one, to
+anyone. A proposer changes an idea posted so by withdrawing it and proposing
+another.</p>
 <p><em>Rationale for VTI-EVT-251.</em> A post with a name on it is a roster entry. A board
 that named its authors would undo the roster setting the event was published
 under.</p>
+<p><em>Rationale for VTI-EVT-252.</em> The tag that holds a registrant to one place also
+holds them to one share of the board, without naming them. Shown beside the posts
+it would not name them either, but it would link everything one registrant wrote,
+and enough of that is a name.</p>
 <h3 id="meetings" tabindex="-1"><a class="toc-anchor d-print-none" href="#meetings">§</a> Meetings</h3>
 <p>A <strong>meeting</strong> is an event of kind <code>meeting</code>. It has, beyond the event, an agenda, a
 chair and a secretary, a roll call, a quorum, motions, minutes and action items.</p>
@@ -11295,8 +11326,16 @@ an event’s or a registration’s shape):</p>
 <td>VTI-EVT-240 – 245, 250</td>
 </tr>
 <tr>
+<td><code>vtc/events/attachments/enter</code>, <code>attachments/leave</code></td>
+<td>VTI-EVT-244, 246</td>
+</tr>
+<tr>
 <td><code>vtc/boards/create</code>, <code>update</code>, <code>show</code>, <code>list</code> 0.2 (a board whose audience is an event)</td>
 <td>VTI-EVT-250 – 251</td>
+</tr>
+<tr>
+<td><code>vtc/boards/anonymous/propose</code>, <code>anonymous/note</code>, <code>anonymous/withdraw</code></td>
+<td>VTI-EVT-251 – 252</td>
 </tr>
 <tr>
 <td><code>vtc/events/meeting/show</code>, <code>meeting/agenda/update</code></td>
@@ -14321,6 +14360,20 @@ requirements were drafted from the changes that closed them.</p>
 <th>Resolution</th>
 </tr>
 </thead>
+<tbody>
+<tr>
+<td>VTI-EVT-244, VTI-EVT-246 <em>(reported)</em></td>
+<td>An opt-in room on a <code>hidden</code> roster admits a registrant who is <code>going</code> on their own signed request, after the disclosure, under the identifier they registered by</td>
+<td>At one community node an opt-in room can be attached and its disclosure is shown, but it admits nobody: no operation by which a registrant asks to enter one was specified. Nobody is admitted of the node’s accord, so nothing is disclosed; what it falls short of is the entry itself</td>
+<td>Implement <code>vtc/events/attachments/enter</code> and <code>attachments/leave</code> 0.1: offer admission to the registering identifier on a request naming the current disclosure’s digest, record the entry as the admission’s source, and owe its removal when the entry no longer stands</td>
+</tr>
+<tr>
+<td>VTI-EVT-251, VTI-EVT-252 <em>(reported)</em></td>
+<td>A board whose audience is an <code>anonymous</code> event takes a post on proof of a registration by its tag, never linked to a member</td>
+<td>At one community node such a board accepts no post at all: no operation carrying an attestation to the event’s identity was specified for boards. Nothing is linked to a member; what it falls short of is the post</td>
+<td>Implement <code>vtc/boards/anonymous/propose</code>, <code>anonymous/note</code> and <code>anonymous/withdraw</code> 0.1: verify a fresh attestation whose tag a <code>going</code> registration holds, keep the tag only to enforce limits and withdrawal, and show the post without author or tag</td>
+</tr>
+</tbody>
 </table>
 </div><h4 id="f.8-how-to-add-an-entry" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.8-how-to-add-an-entry">§</a> F.8 How to add an entry</h4>
 <p>An entry needs the requirement identifier, how the behaviour was established,
@@ -14552,15 +14605,15 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 </div>
             </div>
             <hr id="external-ref-changes-divider" style="display: none;">
-            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 28 November 2026</p>
+            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 29 November 2026</p>
             <!-- Build Information Section -->
             <div class="ps-3 pe-3">
                 <p class="mb-2 fw-bold">Build Information:</p>
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-28T23:41:33.191Z">
-                            Generated: 2026-11-28T23:41:33.191Z
+                        <time class="timestamp" datetime="2026-11-29T00:41:06.515Z">
+                            Generated: 2026-11-29T00:41:06.515Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
