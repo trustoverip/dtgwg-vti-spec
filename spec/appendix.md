@@ -722,7 +722,7 @@ requirements were drafted from the changes that closed them.
 
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
-| VTI-BKG-050 *(reported)* | A booking is an event whose audience is the page's host and the booker only | At one community node a booking admits exactly its two parties — no audience rule, calendar runner, appointed host, invitation or link reaches it — but the event is answered to them with the audience `members`, because an event's audience can name only members, groups and roles; a reader of the event alone would take it to be open to every member | Specify an audience scope naming an event's parties (an appended `EventAudienceScope` value in a later version of the events family), and answer it for a booking |
+| VTI-BKG-050 *(reported)* | A booking is an event whose audience is the page's host and the booker only | At one community node a booking admits exactly its two parties — no audience rule, calendar runner, appointed host, invitation or link reaches it — but the event is answered to them with the audience `members`, because an event's audience can name only members, groups and roles; a reader of the event alone would take it to be open to every member | Specified: the audience scope `parties` (`vtc/events/show` and `vtc/events/list` 0.5, trustoverip/dtgwg-trust-tasks-tf#1430); implement it, answering a booking's audience as `parties` |
 
 #### F.8 How to add an entry
 
