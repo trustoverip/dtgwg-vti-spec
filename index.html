@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-29T00:41:07.277Z"
+      "lastUpdated": "2026-11-29T00:58:34.537Z"
     }
   ]
 };</script>
@@ -10295,8 +10295,9 @@ membership, and nothing an event says grants, widens or removes any authority
 (VTI-VTC-020).</p>
 <p>The capabilities this chapter refers to are registered in Appendix C.3:
 <code>vtc.events.manage</code>, the capability to run the community’s calendars and the
-events in them, qualified by group or by event; and <code>vtc.events.checkin</code>, an
-event’s door.</p>
+events in them, qualified by group or by event; <code>vtc.events.checkin</code>, an
+event’s door; and <code>vtc.events.chair</code> and <code>vtc.events.secretary</code>, a meeting’s
+two roles.</p>
 <p>Throughout this chapter:</p>
 <ul>
 <li>an <strong>event</strong> is something that happens at a time, of kind <code>event</code> or
@@ -11108,8 +11109,9 @@ cancelled.</p>
 <p><strong>VTI-EVT-257</strong> — A meeting MAY have one chair and one secretary, each appointed by
 a host from the community’s active members. A VTC MUST record each appointment as
 it records a host’s (VTI-EVT-070 – 074) — a grant on the holder’s access-control
-entry, withdrawn with the meeting’s appointments — and never as a field of the
-meeting. A holder MAY end their own appointment.</p>
+entry of <code>vtc.events.chair</code> or <code>vtc.events.secretary</code> qualified by the meeting,
+naming the host who appointed them, withdrawn with the meeting’s appointments —
+and never as a field of the meeting. A holder MAY end their own appointment.</p>
 <p><strong>VTI-EVT-258</strong> — A meeting’s roll call MUST be its check-ins (VTI-EVT-160 – 166),
 and a VTC MUST NOT keep a list of those present beside them.</p>
 <p><strong>VTI-EVT-259</strong> — A registration under a persona or an anonymous registration MUST
@@ -13492,6 +13494,18 @@ marked <em>qualified</em> take a resource qualifier (VTI-ACL-035).</p>
 <td>by event (<code>event:&lt;id&gt;</code>)</td>
 </tr>
 <tr>
+<td><code>vtc.events.chair</code></td>
+<td>a meeting’s chair: its agenda, opening its motions and approving its minutes (VTI-EVT-256, VTI-EVT-257, VTI-EVT-262, VTI-EVT-265)</td>
+<td>—</td>
+<td>by event (<code>event:&lt;id&gt;</code>)</td>
+</tr>
+<tr>
+<td><code>vtc.events.secretary</code></td>
+<td>a meeting’s secretary: its agenda, recording its minutes and its action items (VTI-EVT-256, VTI-EVT-257, VTI-EVT-265, VTI-EVT-266)</td>
+<td>—</td>
+<td>by event (<code>event:&lt;id&gt;</code>)</td>
+</tr>
+<tr>
 <td><code>vtc.notifications.read</code></td>
 <td>listing and reading the notifications addressed to the community (VTI-NTF-070)</td>
 <td>—</td>
@@ -13628,6 +13642,16 @@ ceiling.</p>
 that a host can let someone check people in without letting them change the
 event or decide registrations (VTI-EVT-160). It is not conferring, is held by
 appointment to one event, and is within <code>community-admin</code>’s ceiling.</p>
+<p><code>vtc.events.chair</code> and <code>vtc.events.secretary</code> are a meeting’s two roles
+(VTI-EVT-257), each held only by appointment to one meeting, qualified by it,
+and granted by one of its hosts, so that the grant’s appointer is reviewed as a
+host’s is (VTI-EVT-074). They are apart from <code>vtc.events.manage</code> so that a host
+can let a member chair or take the minutes without letting them change the
+event or decide registrations. A community MUST read a meeting’s chair and
+secretary from these appointments alone, never from a role’s ceiling: they are
+within <code>community-admin</code>’s ceiling, but an administrator chairs no meeting they
+were not appointed to. Neither is conferring: nothing a meeting records confers
+authority (VTI-EVT-002).</p>
 <p><code>vtc.notifications.read</code> and <code>vtc.notifications.relay</code> serve the Notifications
 chapter. They are apart so that a community can let an administrator see what
 the community has been told without letting them pass it on: what a community
@@ -14612,8 +14636,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-29T00:41:06.515Z">
-                            Generated: 2026-11-29T00:41:06.515Z
+                        <time class="timestamp" datetime="2026-11-29T00:58:34.000Z">
+                            Generated: 2026-11-29T00:58:34.000Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
