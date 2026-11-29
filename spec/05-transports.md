@@ -52,6 +52,44 @@ message itself, and MUST NOT rely on an assertion by the mediator.
 **VTI-TRN-022** — A node MUST NOT treat the ability to reach it through a
 particular mediator as conferring authority.
 
+### Sending as an identifier
+
+A VTA acts for its principal under identifiers other than its own: it reads a
+community as the identifier the principal is a member by (VTI-CAL-011), answers
+as an identifier it collects for (VTI-NTF-086), and invites as, and replies as,
+the host of an event the principal holds (VTI-PEV-011, VTI-PEV-022). A
+recipient binds what a message's transport authenticates to the document's
+issuer, so where the message is authenticated as matters as much as how the
+document is signed.
+
+**VTI-TRN-023** — A node that sends an operation document whose issuer is an
+identifier it holds other than its own durable identity MUST send it as that
+identifier: over TSP from that identifier where both that identifier's document
+and the recipient's advertise TSP; otherwise over DIDComm authenticated
+encryption with that identifier's own `messaging` key where both advertise
+DIDComm; otherwise over HTTPS where the recipient's document advertises it. It
+MUST NOT authenticate the message as its own durable identity or as any other
+identifier it holds, and where none of these is available it MUST NOT send the
+document by any other path and MUST report that no transport matches.
+
+**VTI-TRN-024** — Sending as an identifier MUST NOT open a connection that
+collects for it. A VTA MUST send over a mediated transport by the transport's
+own send path — a TSP message posted to the recipient's endpoint, a DIDComm
+message forwarded to the recipient's mediator — which needs no connection of
+the sender's, or over the connection it already holds for the identifier under
+VTI-NTF-080, and MUST NOT send while a claimant collects for the identifier by
+opening a connection of its own (VTI-NTF-081). For an identifier to receive the
+replies, its document MUST advertise a transport through a mediator; a VTA
+MUST NOT advertise, in the identifier's document, a transport at which nothing
+collects for it.
+
+*Rationale for VTI-TRN-023 and VTI-TRN-024.* A message authenticated as the VTA
+but signed as a persona tells its recipient which agent holds the persona, which
+VTI-NTF-087 forbids a reply to do, and a recipient that binds the transport's
+sender to the document's issuer refuses it anyway. A mediator holds one
+connection per identifier, so a second one opened to send would evict the
+claimant's and lose what it collects; the transports' send paths need none.
+
 ### Metadata and correlation
 
 **VTI-TRN-025** — A sender MUST NOT place outside the encrypted envelope any
