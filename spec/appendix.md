@@ -697,6 +697,7 @@ requirements were drafted from the changes that closed them.
 | VTI-EVT-230 *(reported, closed)* | The roster now names a persona registration by its persona identifier. The registration listing operation's roster item names a registrant by exactly one of a directory entry or an identifier (trustoverip/dtgwg-trust-tasks-tf#1426), and at the community node a persona registration on a `visible` roster appears by the persona identifier, after the members named by entry, never as the member; partners' members and guests are still only counted and an anonymous registration is neither named nor counted (OpenVTC/verifiable-trust-infrastructure#2870) |
 | VTI-EVT-244, VTI-EVT-246 *(reported, closed)* | A community node now admits a registrant to an opt-in room only on their own signed request: a registrant who is `going` on a `hidden` roster enters as the identifier they registered by — the one they are a member by, or a persona's — naming the digest of the disclosure they were shown, and is refused when it is not the room's current one. The entry is recorded as the source of an admission offered to that identifier and accepted with key material of its own, a persona accepting as itself; it ends on leaving, on the registration being withdrawn or removed or ceasing to be `going`, and on the room being detached, each owing the removal where nothing else admits them, and once ended it does not readmit a registrant who registers again. Who entered is answered to nobody (operations from trustoverip/dtgwg-trust-tasks-tf#1428, OpenVTC/verifiable-trust-infrastructure#2881) |
 | VTI-EVT-251, VTI-EVT-252 *(reported, closed)* | A community node's board whose audience is an `anonymous` event now takes a proposal, a note or a withdrawal in a document signed by a key made for it alone, never one the community knows, carrying a fresh attestation to the event's identity bound to that document, whose tag a registration that is `going` holds. The tag is kept beside the post only to hold the registration to the board's limits and to let the same tag withdraw it; every reader, the hosts included, sees the post without an author, and neither the tag nor which posts share one is shown (operations from trustoverip/dtgwg-trust-tasks-tf#1428, OpenVTC/verifiable-trust-infrastructure#2881) |
+| VTI-CAL-060, VTI-CAL-061 *(reported, closed)* | A booking page now receives busy time with an operation of its own (`vtc/booking/busy/put` 0.1), accepted only from the page's host signed as their membership identifier, refused unless merged, on whole quarter hours and within ninety days, each supply replacing the last. While the principal's choice stands the agent sends the coarsened intervals — their own events from every other community, nothing else — after each read of the communities and when the choice is made, and when the choice is withdrawn sends one empty supply so the page discards what it held; the community reads it only as an absence of slots (OpenVTC/verifiable-trust-infrastructure#2879) |
 
 #### F.5a Administrative authority at a community
 
@@ -711,12 +712,17 @@ requirements were drafted from the changes that closed them.
 
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
-| VTI-CAL-060, VTI-CAL-061 *(reported)* | Busy time is shared with a booking page only where the principal chose to share with it, as merged quarter-hour intervals with nothing else, and stops when the choice is withdrawn | At one agent, the principal's choice to share busy time with a booking page is kept and audited, but nothing is sent: no operation by which a booking page receives busy time is specified yet. Sharing is permitted rather than required, so the agent shares nothing it should not; what it falls short of is the operation that records the choice, which promises intervals to the page while the choice stands | Specify the booking page's operation for receiving busy time with the booking pages (the events design's phase 7); the agent then sends the coarsened intervals while a choice stands and stops when it is withdrawn |
 
 #### F.5d Community events: guests and tickets
 
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
+
+#### F.5e Community booking pages
+
+| Requirement | This specification requires | Reported behaviour | Resolution |
+|---|---|---|---|
+| VTI-BKG-050 *(reported)* | A booking is an event whose audience is the page's host and the booker only | At one community node a booking admits exactly its two parties — no audience rule, calendar runner, appointed host, invitation or link reaches it — but the event is answered to them with the audience `members`, because an event's audience can name only members, groups and roles; a reader of the event alone would take it to be open to every member | Specify an audience scope naming an event's parties (an appended `EventAudienceScope` value in a later version of the events family), and answer it for a booking |
 
 #### F.8 How to add an entry
 
