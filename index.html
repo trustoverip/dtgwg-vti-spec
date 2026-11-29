@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-29T05:07:02.886Z"
+      "lastUpdated": "2026-11-29T06:53:42.853Z"
     }
   ]
 };</script>
@@ -14338,6 +14338,10 @@ requirements were drafted from the changes that closed them.</p>
 <td>VTI-CAL-060, VTI-CAL-061 <em>(reported, closed)</em></td>
 <td>A booking page now receives busy time with an operation of its own (<code>vtc/booking/busy/put</code> 0.1), accepted only from the page’s host signed as their membership identifier, refused unless merged, on whole quarter hours and within ninety days, each supply replacing the last. While the principal’s choice stands the agent sends the coarsened intervals — their own events from every other community, nothing else — after each read of the communities and when the choice is made, and when the choice is withdrawn sends one empty supply so the page discards what it held; the community reads it only as an absence of slots (OpenVTC/verifiable-trust-infrastructure#2879)</td>
 </tr>
+<tr>
+<td>VTI-BKG-050 <em>(reported, closed)</em></td>
+<td>A community node now answers a booking’s audience as the scope <code>parties</code> (<code>vtc/events/show</code> and <code>vtc/events/list</code> 0.5, trustoverip/dtgwg-trust-tasks-tf#1430) and lists a booking to its parties alone; because an event under an earlier version cannot carry <code>parties</code>, it refuses to change, publish or cancel a booking through the events operations, and a booking is rescheduled and cancelled through its booking page instead, so it is never answered as open to every member (OpenVTC/verifiable-trust-infrastructure#2884)</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -14409,14 +14413,6 @@ requirements were drafted from the changes that closed them.</p>
 <th>Resolution</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>VTI-BKG-050 <em>(reported)</em></td>
-<td>A booking is an event whose audience is the page’s host and the booker only</td>
-<td>At one community node a booking admits exactly its two parties — no audience rule, calendar runner, appointed host, invitation or link reaches it — but the event is answered to them with the audience <code>members</code>, because an event’s audience can name only members, groups and roles; a reader of the event alone would take it to be open to every member</td>
-<td>Specified: the audience scope <code>parties</code> (<code>vtc/events/show</code> and <code>vtc/events/list</code> 0.5, trustoverip/dtgwg-trust-tasks-tf#1430); implement it, answering a booking’s audience as <code>parties</code></td>
-</tr>
-</tbody>
 </table>
 </div><h4 id="f.8-how-to-add-an-entry" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.8-how-to-add-an-entry">§</a> F.8 How to add an entry</h4>
 <p>An entry needs the requirement identifier, how the behaviour was established,
@@ -14655,8 +14651,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-29T05:07:02.366Z">
-                            Generated: 2026-11-29T05:07:02.366Z
+                        <time class="timestamp" datetime="2026-11-29T06:53:42.482Z">
+                            Generated: 2026-11-29T06:53:42.482Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
