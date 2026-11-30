@@ -66,8 +66,17 @@ principal changes it. Where the principal has not chosen, the VTA MUST NOT read.
 **VTI-CAL-011** — A VTA MUST read a community's events for the principal only
 with the community's operation for the caller's own registrations
 (`vtc/events/mine/list`), signed as the identifier the principal holds their
-membership of that community under, and MUST NOT sign such a read as any other
-identifier it holds.
+membership of that community under, and — for each persona identifier the VTA
+made a persona registration for at that community (VTI-EVT-230) — signed as that
+persona identifier alone. It MUST NOT sign such a read as any other identifier it
+holds, and MUST NOT ask for two identifiers' registrations in one read.
+
+**VTI-CAL-015** — A VTA MUST hold what it reads as a persona identifier apart
+from what it reads as the membership identifier, attributed to that persona, and
+MUST show such an event as `mine` under the persona. It SHOULD NOT read as a
+persona identifier in the same pass, or over the same connection, as it reads as
+the membership identifier or as another persona, and MUST stop reading as a
+persona once that persona holds no registration the community answers.
 
 **VTI-CAL-012** — A VTA SHOULD read incrementally, asking only for what changed
 since the last read it completed for that community, and MUST keep each
@@ -87,6 +96,14 @@ under two identifiers did so to keep them apart. A VTA that read one community's
 events as the other identifier would hand the first community the link the
 member chose not to make. Reading the member's own registrations as the member
 tells the community nothing new: it already knows who registered.
+
+*Rationale for VTI-CAL-015.* A persona registration exists so that a community
+does not learn which member stands behind a persona (VTI-EVT-230). Reading it as
+the persona tells the community only what it already holds — that the persona
+registered — but reading it beside the membership, in one request or one pass,
+would draw the very link the persona was made to withhold. The calendar still
+owes its principal the event, so it reads each identity as that identity alone,
+apart from the others.
 
 ### What the calendar shows
 
@@ -349,7 +366,7 @@ the `vta/calendar/*` family:
 | Task | Requirements |
 |---|---|
 | `vta/calendar/list` | VTI-CAL-001, 002, 020 – 023, 025 |
-| `vta/calendar/sync` | VTI-CAL-010 – 014 |
+| `vta/calendar/sync` | VTI-CAL-010 – 015 |
 | `vta/calendar/settings/show`, `settings/update` | VTI-CAL-010, 041, 042, 070 |
 | `vta/calendar/alerts/set`, `alerts/clear` | VTI-CAL-040 – 042 |
 | `vta/calendar/receipts/deposit`, `receipts/list` | VTI-CAL-030 – 032 |
