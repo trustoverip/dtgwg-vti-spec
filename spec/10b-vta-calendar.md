@@ -290,6 +290,45 @@ The calendar counted is the membership's own context unless the principal widens
 it, because a VTA that consulted a second context would let one community learn,
 one candidate at a time, the shape of a life the principal keeps apart from it.
 
+### The personal agenda
+
+**VTI-CAL-080** — A VTA MAY keep for its principal a personal agenda: sessions
+(VTI-EVT-300) of events the principal is registered for, chosen by the principal.
+A VTA MUST hold the agenda itself and MUST NOT send it, or any part of it, to a
+community or any other party, except the seat requests of VTI-CAL-083.
+
+**VTI-CAL-081** — A VTA MUST read a session with the community's operation for
+reading one session, signed as the identifier it reads the session's event as
+(VTI-CAL-011), and MUST add a session only where the principal's registration for
+its event is `going`.
+
+**VTI-CAL-082** — A VTA MUST show each session on the agenda as a `mine` entry of
+the context it was read in, held by its community, for the session's own time,
+carrying its event as last read; MUST remind of it as the event is reminded,
+before the session's start (VTI-CAL-040 – 041); and MUST count it toward
+overlaps (VTI-CAL-023) and toward busy time (VTI-CAL-060, 064) as its event is
+counted.
+
+**VTI-CAL-083** — A VTA MUST NOT reserve a seat (VTI-EVT-308) unless the principal
+asks for one. It MUST reserve and release a seat signed as the identifier the
+registration was made by — the membership identifier or a persona's — and MUST
+keep no agenda change the community refuses. On an event whose roster is
+`anonymous`, the VTA MUST make the request with a fresh attestation and a key
+made for it alone (VTI-EVT-309) and return it to the client to send, without
+sending it itself (VTI-EVT-214); it then cannot know the seat is held, and MUST
+show it as requested. Removing a session from the agenda MUST release a held
+seat unless the principal asks to keep it.
+
+**VTI-CAL-084** — A VTA MUST show an agenda session as cancelled when the
+community answers it cancelled, its event cancelled, or the principal's
+registration no longer `going`. A VTA MUST audit a seat it reserves or releases,
+by the session's reference, and MUST NOT audit the agenda itself.
+
+*Rationale for VTI-CAL-080 – 084.* Which talks someone means to go to is a
+private plan, and the agent that already holds their calendar is the place for
+it. The community needs to know only where room is short, so a seat is the one
+thing that leaves the VTA, and only when asked for.
+
 ### Settings and audit
 
 **VTI-CAL-070** — A VTA MUST let a party with authority in a context read and
@@ -318,3 +357,4 @@ the `vta/calendar/*` family:
 | `vta/calendar/feeds/create`, `feeds/list`, `feeds/revoke` | VTI-CAL-050 – 055 |
 | `vta/calendar/busy/share` | VTI-CAL-060 – 061 |
 | `vta/calendar/polls/settings/set`, `polls/settings/show` | VTI-CAL-062 – 066 |
+| `vta/calendar/agenda/add`, `agenda/remove`, `agenda/list`, and `vta/calendar/list` 0.4 (session entries) | VTI-CAL-080 – 084 |
