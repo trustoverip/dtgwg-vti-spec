@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-30T13:40:07.690Z"
+      "lastUpdated": "2026-11-30T14:16:41.025Z"
     }
   ]
 };</script>
@@ -15295,8 +15295,14 @@ requirements were drafted from the changes that closed them.</p>
 <td>A community node serves an event’s programme — <code>vtc/events/sessions/*</code>, <code>vtc/events/speakers/*</code>, <code>vtc/events/sessions/seats/*</code> 0.1, <code>vtc/events/update</code> 0.4’s <code>sessionOutsideEvent</code> and the <code>eventSpeaker</code> notification (OpenVTC/verifiable-trust-infrastructure#2912) — and, on an <code>anonymous</code> event, <code>vtc/events/sessions/seats/anonymous/{reserve,release}</code> 0.1: a fresh attestation whose tag the registration holds, in a document signed by a key made for it alone (a key the community knows refused <code>signerKnown</code>), under the same seat rules, the hosts seeing a count and never which registration holds a seat. A VTA’s member engine makes those documents (<code>vta/pcs/member/attest</code> 0.2 <code>seatReserve</code>, <code>seatRelease</code>) (OpenVTC/verifiable-trust-infrastructure#2917)</td>
 </tr>
 <tr>
-<td>VTI-CAL-080 – VTI-CAL-084 <em>(reported, closed in part)</em></td>
-<td>A VTA keeps its principal’s personal agenda itself (<code>vta/calendar/agenda/*</code> 0.1), shows each session at its time in <code>vta/calendar/list</code> 0.4, sends it to no community, and reserves or releases a seat only when asked, as the membership identifier (OpenVTC/verifiable-trust-infrastructure#2914); on an <code>anonymous</code> event, whose registration the calendar never holds, it reads the event, and makes the seat request with the events engine and returns it for the client to send, the seat <code>requested</code> (OpenVTC/verifiable-trust-infrastructure#2917). A registration made by a persona remains, below</td>
+<td>VTI-CAL-011, VTI-CAL-015, VTI-EVT-233 <em>(reported, closed)</em></td>
+<td>A community node now answers <code>vtc/events/mine/list</code> signed as a persona identifier holding a persona registration with that persona’s registrations alone, and a VTA reads each persona it made a registration for as that persona alone, in a pass apart from the membership’s and one persona per community per pass, holding what it answers as <code>mine</code> under the persona and forgetting a persona the community refuses (OpenVTC/verifiable-trust-infrastructure#2918)</td>
+<td>Closed by OpenVTC/verifiable-trust-infrastructure#2918. The SHOULD that a persona not be read over the same connection as another identity is met by time, a pass apart, rather than a connection of its own</td>
+</tr>
+<tr>
+<td>VTI-CAL-080 – VTI-CAL-084 <em>(reported, closed)</em></td>
+<td>A VTA keeps the personal agenda itself, reads a session and reserves or releases a seat as the identifier the event’s registration was made by — the membership’s or a persona’s — and on an <code>anonymous</code> event returns the attested request for the client to send (OpenVTC/verifiable-trust-infrastructure#2914, #2917, #2918)</td>
+<td>Closed by those changes</td>
 </tr>
 </tbody>
 </table>
@@ -15347,20 +15353,6 @@ requirements were drafted from the changes that closed them.</p>
 <th>Resolution</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>VTI-CAL-080 – VTI-CAL-084 <em>(reported, narrowed)</em></td>
-<td>A session of an event the principal registered for as a persona goes on the agenda, its seat reserved or released as that persona</td>
-<td>At one VTA the calendar reads only the registrations made by the membership identifier, so a session of an event registered for as a persona is answered <code>notGoing</code></td>
-<td>Read a persona’s registrations in the calendar, and ask for their seats as the persona</td>
-</tr>
-<tr>
-<td>VTI-CAL-011, VTI-CAL-015, VTI-EVT-233 <em>(reported)</em></td>
-<td>A VTA reads a community’s events as the membership identifier and, apart, as each persona identifier it made a persona registration for there, each read signed as that identifier alone; holds and shows a persona’s events as <code>mine</code> under the persona; and a community answers its operation for the caller’s own registrations signed as a persona identifier with that persona’s registrations</td>
-<td>At one community node <code>vtc/events/mine/list</code> answers only a member, so a persona registration is never read; at one VTA the calendar reads only as the membership identifier, so a persona’s event is not in the calendar and its sessions cannot go on the agenda</td>
-<td>Implement: answer a persona signer’s own registrations at the community; read as each persona apart at the VTA, attributing what it reads to the persona, and let the agenda take a persona registration’s sessions with seat requests sent as the persona</td>
-</tr>
-</tbody>
 </table>
 </div><h4 id="f.5d-community-events%3A-guests-and-tickets" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5d-community-events%3A-guests-and-tickets">§</a> F.5d Community events: guests and tickets</h4>
 <div class="table-responsive-md"><table class="table table-striped table-bordered table-hover">
@@ -15699,8 +15691,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-30T13:40:07.301Z">
-                            Generated: 2026-11-30T13:40:07.301Z
+                        <time class="timestamp" datetime="2026-11-30T14:16:40.529Z">
+                            Generated: 2026-11-30T14:16:40.529Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
