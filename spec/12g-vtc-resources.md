@@ -80,6 +80,25 @@ for an event MUST take the event's whole span — or, for a series, one
 occurrence's (VTI-EVT-191) — and MUST be refused where that span is shorter or
 longer than the resource takes.
 
+**VTI-RES-013** — A resource that offers the `guests` tier MUST have a guest
+link: a Trigger Link (VTI-LNK-*) whose code carries at least 256 bits of
+entropy, issued when the resource first offers `guests` and answered only to the
+resource's managers. A guest MUST be placed in the `guests` tier of a resource
+only by presenting the code of that resource's current link, and a VTC MUST NOT
+answer the link, or show that one exists, to any party but a manager.
+
+**VTI-RES-014** — A manager MUST be able to rotate a resource's guest link: a new
+link is issued and the old one revoked in the same change. A VTC MUST revoke the
+link when the resource stops offering `guests` or is retired, and MUST answer a
+code that is not the current link's as it answers a resource the caller may not
+book (VTI-RES-051). Revoking a link MUST NOT cancel a booking made with it.
+
+*Rationale for VTI-RES-013.* The `guests` tier admits parties the community does
+not otherwise know, so the only proof a guest can offer is that a manager handed
+them the link. A link is a bearer secret and travels further than intended;
+rotation is the remedy, and leaving earlier bookings standing keeps a rotation
+from becoming a way to cancel someone's booking quietly.
+
 *Rationale for VTI-RES-011.* A resource is shared, and the tiers are how a
 community keeps its van for members while letting a partner's members book the
 hall. A booker asserting a tier would book around that promise.
@@ -204,8 +223,8 @@ bookings an event holds:
 
 | Operation | Requirements |
 |---|---|
-| `vtc/resources/create`, `update`, `retire` | VTI-RES-001 – 004, 010 – 012, 041, 060, 063 |
-| `vtc/resources/show`, `list` | VTI-RES-001, 011, 051 |
+| `vtc/resources/create`, `update`, `retire` | VTI-RES-001 – 004, 010 – 014, 041, 060, 063 |
+| `vtc/resources/show`, `list` | VTI-RES-001, 011, 013, 014, 051 |
 | `vtc/resources/slots/list` | VTI-RES-010 – 012, 051 |
 | `vtc/resources/bookings/book` | VTI-RES-011 – 012, 020 – 023, 030 |
 | `vtc/resources/bookings/decide` | VTI-RES-022, 030 |
