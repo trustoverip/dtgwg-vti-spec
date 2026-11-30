@@ -754,6 +754,7 @@ requirements were drafted from the changes that closed them.
 
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
+| VTI-PEV-050 – VTI-PEV-063, VTI-NTF-078 *(reported)* | A person's VTA holds requests to find a time with their contacts, tells each invitee by a `findTime` notification sent as the host, takes invitees' answers through collection as the host, and answers others' requests for its principal from the calendar where the principal chose so for that host, one word per time | At one VTA no request to find a time is held or answered: the `vta/findtime/*` operations are not served | Implement: serve `vta/findtime/*` 0.1 at the host and the invitee's VTA as VTI-PEV-050 – VTI-PEV-063 state, and issue `findTime` notifications as VTI-NTF-078 |
 
 #### F.5g Community resources
 
@@ -809,6 +810,7 @@ kind names as it does to requirement identifiers).
 | `bookingHost` | an invitation to host a community member's team booking page | the community / the booking page's identifier | the catalogue's operation for reading one booking page | the invited member's membership identifier | nothing; no period | no | — | when the member accepts the invitation or leaves the page | VTI-NTF-069; issued as VTI-BKG-068 – VTI-BKG-069 state |
 | `eventFeedback` | a feedback form after an event the respondent checked in to | the community / the form's identifier | the catalogue's operation for reading one feedback form | the identifier the respondent's check-in was recorded under | nothing; no period | no | — | when the form closes or the respondent answers | VTI-NTF-076; issued as VTI-EVT-293 states |
 | `eventSpeaker` | a request to speak at a session of a community's event | the community / the request's identifier | the catalogue's operation for listing the requests made to an identifier | the identifier the hosts named | nothing; no period | no | — | when the party accepts or declines | VTI-NTF-077; issued as VTI-EVT-306 states |
+| `findTime` | a person's request to find a time to meet | the host / the request's identifier | `vta/findtime/invitee/show` | the invited identifier | nothing; no period | no | — | when the request closes | VTI-NTF-078; issued as VTI-PEV-051 states |
 
 ### Appendix H: Purpose registry
 

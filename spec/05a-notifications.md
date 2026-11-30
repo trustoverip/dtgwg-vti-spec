@@ -676,6 +676,20 @@ something about the person asked; the notification says only where to look, and
 the party reads the request from the community by their own read, signed as the
 identifier they were asked under — a persona's where the hosts were given one.
 
+**VTI-NTF-078** — A notification of the kind `findTime` MUST name the host
+(VTI-PEV-050) as the thing's holder, the request's identifier as the thing's
+identifier, and `vta/findtime/invitee/show` as the operation that opens it. Its
+audience MUST be the invitee's identifier the host invited, which MUST also be the
+notification's addressee. It MUST state no period, and MUST carry nothing else of
+the request: not its title, its candidate times or its other invitees
+(VTI-NTF-003). It MUST NOT be relayed: its audience is one party. It lapses when
+the request closes.
+
+*Rationale for VTI-NTF-078.* A request to find a time says, by its candidate
+times, when the host is considering meeting and with whom; the notification says
+only where the invitee's agent may read it, and the agent reads it as the invited
+identifier, so nothing is learnt by any party that carries it.
+
 ### A community's received notifications
 
 **VTI-NTF-070** — A VTC MUST hold each notification it accepts, and MUST let an
@@ -844,8 +858,13 @@ VTI-PEV-031 require — answering every sender and every event no invitation in
 force covers as if the event did not exist (VTI-PEV-020, VTI-PEV-040) — and the
 rest of this requirement applies to it unchanged: the VTA MUST NOT treat it as
 a request to the VTA itself, and MUST NOT name its own identity in any reply.
+The same holds for a find-time operation of that chapter
+(`vta/findtime/invitee/*`) addressed to an identifier that holds a request to
+find a time the VTA holds for its principal (VTI-PEV-050): the VTA MUST serve it,
+as the host, exactly as VTI-PEV-052 – VTI-PEV-054 require, answering every sender
+and every request no invitation covers as if the request did not exist.
 Every other operation collected for that identifier, and every operation
-collected for an identifier that hosts no such event, remains refused.
+collected for an identifier that hosts no such event or request, remains refused.
 
 **VTI-NTF-088** — The work a VTA spends on the messages it collects MUST be
 bounded by the same bounds that apply to the messages delivered to it directly
