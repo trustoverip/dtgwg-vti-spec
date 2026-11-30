@@ -249,6 +249,47 @@ free, not why they are not. A merged, coarsened interval answers the first and
 nothing else; the same interval at minute precision, or one per event, starts to
 answer the second.
 
+### Answering scheduling polls
+
+**VTI-CAL-062** — A VTA MAY answer a community's scheduling polls (VTI-EVT-270)
+for its principal only where the principal has chosen to let it, for that
+community, in the trust context the principal holds their membership of it in,
+and MUST stop when the principal withdraws the choice. Where the principal has
+not chosen, the VTA MUST NOT answer. Withdrawing the choice MUST leave the answers
+already given as they stand.
+
+**VTI-CAL-063** — A VTA MUST learn of a poll only from a `schedulingPoll`
+notification (VTI-NTF-075) addressed to the identifier the principal holds their
+membership of that community under, and MUST read the poll only with the
+community's operation for reading one poll, signed as that identifier
+(VTI-CAL-011). It MUST NOT ask a community for polls in any other way.
+
+**VTI-CAL-064** — A VTA MUST compute each candidate time's answer from the entries
+it holds for the principal in the context the membership is held in, and in any
+other context only where the principal's choice names it: `no` where the
+candidate overlaps an entry the principal is `going` to, hosts, or has booked;
+otherwise `ifNeedBe` where it overlaps an entry the principal is `maybe`,
+`pending` or waitlisted for; otherwise `yes`. An entry held only as notified, a
+cancelled entry and an action item MUST NOT count.
+
+**VTI-CAL-065** — A VTA MUST send its answers stated as its own (VTI-EVT-275),
+signed as the identifier of VTI-CAL-063, and MAY send them again when the
+principal's calendar changes, while the poll is open and the choice stands. A VTA
+MUST stop answering a poll once the principal has answered it themselves, and
+MUST NOT answer a closed poll.
+
+**VTI-CAL-066** — What a VTA sends a poll MUST be one answer per candidate time
+and nothing else: no interval, title, place, community or context, and no
+indication of which entry made a time busy.
+
+*Rationale for VTI-CAL-062 – 066.* This is busy time (VTI-CAL-060) narrowed to
+the question asked: instead of intervals, the VTA says only whether each proposed
+time suits. The choice is per community and off until made, because answering
+tells a community that the member's calendar is full or empty at those times.
+The calendar counted is the membership's own context unless the principal widens
+it, because a VTA that consulted a second context would let one community learn,
+one candidate at a time, the shape of a life the principal keeps apart from it.
+
 ### Settings and audit
 
 **VTI-CAL-070** — A VTA MUST let a party with authority in a context read and
@@ -257,7 +298,8 @@ the default reminder offsets, and the periods of quiet. A VTA MUST record each
 change with the party that made it.
 
 **VTI-CAL-071** — A VTA MUST audit the creation and revocation of a feed, a change
-of a sharing choice (VTI-CAL-060), and a change of settings, and MUST NOT audit an
+of a sharing choice (VTI-CAL-060) or of an answering choice (VTI-CAL-062), and a
+change of settings, and MUST NOT audit an
 entry's title, a receipt's content or a reminder's text.
 
 ### Operations
@@ -275,3 +317,4 @@ the `vta/calendar/*` family:
 | `vta/calendar/export` | VTI-CAL-030, 053 |
 | `vta/calendar/feeds/create`, `feeds/list`, `feeds/revoke` | VTI-CAL-050 – 055 |
 | `vta/calendar/busy/share` | VTI-CAL-060 – 061 |
+| `vta/calendar/polls/settings/set`, `polls/settings/show` | VTI-CAL-062 – 066 |
