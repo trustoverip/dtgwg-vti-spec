@@ -1032,6 +1032,15 @@ keep the tag beside the post only to hold each registration to the board's limit
 anyone. A proposer changes an idea posted so by withdrawing it and proposing
 another.
 
+**VTI-EVT-253** — A member's agent that makes attestations for anonymous
+registration (VTI-EVT-213) MUST also make, at its principal's request, the
+attestation for each operation VTI-EVT-252 names: to the identity of the board's
+event, bound to that event, the operation's name, and the identifier and signer of
+the document that carries it (VTI-EVT-214), and the document signed by a key made
+for it alone and then discarded. It MUST refuse to make one for a board whose
+event's roster is not `anonymous`, and MUST NOT send the document itself: its
+principal's client sends it, as VTI-EVT-214 says of a registration.
+
 *Rationale for VTI-EVT-251.* A post with a name on it is a roster entry. A board
 that named its authors would undo the roster setting the event was published
 under.
@@ -1040,6 +1049,12 @@ under.
 holds them to one share of the board, without naming them. Shown beside the posts
 it would not name them either, but it would link everything one registrant wrote,
 and enough of that is a name.
+
+*Rationale for VTI-EVT-253.* The member's key and class credentials stay in the
+member's agent (VTI-EVT-212), so only the agent can make the attestation a post
+needs. An agent that could register anonymously but not post would leave an
+anonymous event's board taking posts from nobody, and a client that tried to make
+the attestation itself would have to hold the key the chapter keeps from it.
 
 ### Meetings
 
@@ -1246,6 +1261,7 @@ an event's or a registration's shape):
 | `vtc/events/attachments/enter`, `attachments/leave` | VTI-EVT-244, 246 |
 | `vtc/boards/create`, `update`, `show`, `list` 0.2 (a board whose audience is an event) | VTI-EVT-250 – 251 |
 | `vtc/boards/anonymous/propose`, `anonymous/note`, `anonymous/withdraw` | VTI-EVT-251 – 252 |
+| `vta/pcs/member/attest` 0.2 (the member's agent, with the board operations) | VTI-EVT-253 |
 | `vtc/events/meeting/show`, `meeting/agenda/update` | VTI-EVT-255 – 256 |
 | `vtc/events/meeting/roles/appoint`, `roles/remove` | VTI-EVT-257 |
 | `vtc/events/meeting/quorum/set`, `quorum/show` | VTI-EVT-258 – 261 |

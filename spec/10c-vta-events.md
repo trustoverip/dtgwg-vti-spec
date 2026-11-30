@@ -134,6 +134,48 @@ both and nothing is learnt by the host that the registration did not already say
 A receipt alone would freeze the event as it was when the invitee registered; a
 moved dinner must reach the invitee's calendar.
 
+### Answering an invitation
+
+**VTI-PEV-032** — A VTA that holds `event` notifications inviting its principal to
+events hosted by a person (VTI-PEV-011) MUST let a party with authority in the
+context of the invited identifier list them: each with its host, its event, the
+invited identifier, its revision, whether it is in force, withdrawn or lapsed,
+and the status of any registration the VTA holds a receipt for. It MUST NOT
+answer them to a party without authority in that context (VTI-CAL-001).
+
+**VTI-PEV-033** — A VTA MUST open a held invitation (`vta/events/invitee/show`),
+register its principal for the event, change that registration, or withdraw it
+(`vta/events/invitee/register`, `invitee/withdraw`) only at the request of a party
+with authority in the context of the invited identifier (VTI-CAL-021,
+VTI-PEV-042), and only for an invitation in force or an event it holds a receipt
+for.
+
+**VTI-PEV-034** — A VTA MUST send each such operation as the invited identifier
+(VTI-TRN-023, VTI-TRN-024), addressed to the host the invitation names, and MUST
+NOT send it as its own durable identity or as any other identifier it holds. It
+MUST give a resent request the same document identifier as the first, so that a
+host that already took it answers it as already done.
+
+**VTI-PEV-035** — A VTA MUST keep the host's signed reply to a registration, a
+change or a withdrawal as a receipt (VTI-PEV-022, VTI-CAL-030), and MUST report a
+host's refusal to the party that asked, with the host's error code, without
+retrying it on its own account.
+
+**VTI-PEV-036** — A VTA MUST audit each such request by the invitation and
+event it names and MUST NOT audit an answer, a display name or access details
+(VTI-PEV-043).
+
+*Rationale for VTI-PEV-033.* An invitation tells the principal that a person holds
+an event they may come to; opening it tells the host the principal looked, and
+registering commits them. Both are the principal's to decide, as they are for a
+community's events, and an assistant acting for the principal does so with the
+standing it holds in the context, never on the agent's own account.
+
+*Rationale for VTI-PEV-034.* The host accepts an invitee operation only from the
+identifier its invitation names (VTI-PEV-020). An invitee's identifier is often
+one it uses with the host alone; answering from any other identifier would be
+refused, and would link the invitee's identifiers if it were not.
+
 ### What a VTA never does
 
 **VTI-PEV-040** — A VTA MUST NOT open an event to, answer an invitee operation
@@ -163,3 +205,4 @@ the `vta/events/*` family:
 | `vta/events/registrations/list`, `registrations/decide` | the principal's client | VTI-PEV-003, 024 |
 | `vta/events/invitee/show`, `invitee/register`, `invitee/withdraw`, `invitee/access/show` | an invitee | VTI-PEV-020 – 024 |
 | `vta/events/invitee/mine/list` | an invitee's VTA | VTI-PEV-030, 031 |
+| `vta/events/invited/list`, `invited/show`, `invited/respond` | the invitee's client, to the invitee's own VTA | VTI-PEV-032 – 036 |
