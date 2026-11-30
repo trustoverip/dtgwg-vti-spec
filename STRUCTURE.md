@@ -55,6 +55,7 @@ Three bodies of normative material:
 | | Community badges | `spec/12d-vtc-badges.md` |
 | | Community events | `spec/12e-vtc-events.md` |
 | | Community booking pages | `spec/12f-vtc-booking-pages.md` |
+| | Community resources | `spec/12g-vtc-resources.md` |
 | | Trust registries and cross-community recognition | `spec/13-registries.md` |
 | D — System properties | Composition requirements | `spec/14-composition.md` |
 | | Operational and assurance requirements | `spec/15-operational.md` |

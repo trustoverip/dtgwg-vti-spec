@@ -304,6 +304,7 @@ marked *qualified* take a resource qualifier (VTI-ACL-035).
 | `vtc.events.checkin` | an event's door: obtaining door challenges, recording check-ins and reading the names the event's hosts see (VTI-EVT-160 – 163) | — | by event (`event:<id>`) |
 | `vtc.events.chair` | a meeting's chair: its agenda, opening its motions and approving its minutes (VTI-EVT-256, VTI-EVT-257, VTI-EVT-262, VTI-EVT-265) | — | by event (`event:<id>`) |
 | `vtc.events.secretary` | a meeting's secretary: its agenda, recording its minutes and its action items (VTI-EVT-256, VTI-EVT-257, VTI-EVT-265, VTI-EVT-266) | — | by event (`event:<id>`) |
+| `vtc.resources.manage` | the community's bookable resources: creating, changing and retiring them, deciding bookings that need approval, cancelling any booking of them, and reading who booked them and for which event (VTI-RES-002, VTI-RES-022, VTI-RES-024, VTI-RES-050) | — | by resource (`resource:<id>`) |
 | `vtc.notifications.read` | listing and reading the notifications addressed to the community (VTI-NTF-070) | — | — |
 | `vtc.notifications.relay` | deciding that the community relays a notification it received to its members (VTI-NTF-071) | — | by group (`group:<id>`) |
 | `git.ns.admin` | a repository namespace | yes, within the namespace | by namespace |
@@ -405,6 +406,15 @@ secretary from these appointments alone, never from a role's ceiling: they are
 within `community-admin`'s ceiling, but an administrator chairs no meeting they
 were not appointed to. Neither is conferring: nothing a meeting records confers
 authority (VTI-EVT-002).
+
+`vtc.resources.manage` serves the Community Resources chapter. It is not
+conferring: a booking grants nothing, and a resource is a thing the community
+owns, not authority. Unqualified it lets its holder create resources and run
+every one; qualified by a resource it lets a member run that resource alone —
+decide its bookings, cancel them and see who booked it — so that a community can
+put its van in one member's hands without the hall. It gives its holder no
+reading of an event a booking is for beyond what the events chapter allows them
+(VTI-RES-052). It is within `community-admin`'s ceiling.
 
 `vtc.notifications.read` and `vtc.notifications.relay` serve the Notifications
 chapter. They are apart so that a community can let an administrator see what
@@ -732,6 +742,12 @@ requirements were drafted from the changes that closed them.
 
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
+
+#### F.5g Community resources
+
+| Requirement | This specification requires | Reported behaviour | Resolution |
+|---|---|---|---|
+| VTI-RES-001 – VTI-RES-063 *(reported)* | A community that offers bookable resources serves them as this chapter states, and its events operations keep the bookings an event holds with the event | At one community node no resources are offered: the `vtc/resources/*` operations are not served, and the events operations take no account of resource bookings | Implement: serve `vtc/resources/*` 0.1 under `vtc.resources.manage`, reuse the booking pages' availability, tier and slot rules, keep each booking with its event (move, refuse with `resourceTaken`, release), check a room's capacity at publication, and disclose bookings only to managers, the booker and the event's hosts |
 
 #### F.8 How to add an entry
 
