@@ -740,6 +740,7 @@ requirements were drafted from the changes that closed them.
 
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
+| VTI-CAL-100 – VTI-CAL-118 *(reported)* | A VTA writes its principal's calendar into a calendar it creates at the principal's provider (Google, Microsoft, CalDAV), per community `off`, `busy` or `titles`, never access details or identifiers, under an OAuth 2.0 grant with PKCE redeemed by the VTA alone or a CalDAV password sealed to it, and reads free/busy back as intervals counted only where the principal names | At one VTA no connector is offered: the `vta/calendar/connectors/*` operations are not served, and busy time comes only from the communities' own events | Implement: serve `vta/calendar/connectors/*` 0.1 with the Google, Microsoft Graph and CalDAV adapters, sealed credential custody and the single retry owner, and feed busy time read back into VTI-CAL-061 and VTI-CAL-064 |
 
 #### F.5d Community events: guests and tickets
 
