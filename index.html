@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-30T07:15:28.088Z"
+      "lastUpdated": "2026-11-30T08:23:32.049Z"
     }
   ]
 };</script>
@@ -8170,6 +8170,12 @@ retrying it on its own account.</p>
 <p><strong>VTI-PEV-036</strong> — A VTA MUST audit each such request by the invitation and
 event it names and MUST NOT audit an answer, a display name or access details
 (VTI-PEV-043).</p>
+<p><strong>VTI-PEV-037</strong> — When a VTA answers its principal’s request to register, change
+or withdraw, it MUST answer the event as the invitee’s view the host shows
+(<code>vta/events/invitee/show</code>), read from the host for that request, with the
+registration and the host’s signed reply laid over it. It MUST NOT answer the
+event from the host’s reply alone, which states only a receipt’s summary of it
+(VTI-PEV-022), and MUST NOT read the view without the request that asked for it.</p>
 <p><em>Rationale for VTI-PEV-033.</em> An invitation tells the principal that a person holds
 an event they may come to; opening it tells the host the principal looked, and
 registering commits them. Both are the principal’s to decide, as they are for a
@@ -8179,6 +8185,13 @@ standing it holds in the context, never on the agent’s own account.</p>
 identifier its invitation names (VTI-PEV-020). An invitee’s identifier is often
 one it uses with the host alone; answering from any other identifier would be
 refused, and would link the invitee’s identifiers if it were not.</p>
+<p><em>Rationale for VTI-PEV-037.</em> A host’s reply to a registration is a receipt: it
+binds what was agreed — the event, its sequence, the registration — and is kept
+as proof (VTI-PEV-035), so it states a summary of the event rather than the
+invitee’s whole view of it. The principal asked about an event and expects to
+see it as an invitee does, its time and place included, so the VTA reads that
+view from the host with the same request; it reads it only then, because reading
+it tells the host the principal looked (VTI-PEV-033).</p>
 <h3 id="what-a-vta-never-does" tabindex="-1"><a class="toc-anchor d-print-none" href="#what-a-vta-never-does">§</a> What a VTA never does</h3>
 <p><strong>VTI-PEV-040</strong> — A VTA MUST NOT open an event to, answer an invitee operation
 from, or disclose an event to a party no invitation in force names.</p>
@@ -8235,7 +8248,7 @@ the <code>vta/events/*</code> family:</p>
 <tr>
 <td><code>vta/events/invited/list</code>, <code>invited/show</code>, <code>invited/respond</code></td>
 <td>the invitee’s client, to the invitee’s own VTA</td>
-<td>VTI-PEV-032 – 036</td>
+<td>VTI-PEV-032 – 037</td>
 </tr>
 </tbody>
 </table>
@@ -15639,8 +15652,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-30T07:15:27.625Z">
-                            Generated: 2026-11-30T07:15:27.625Z
+                        <time class="timestamp" datetime="2026-11-30T08:23:31.593Z">
+                            Generated: 2026-11-30T08:23:31.593Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
