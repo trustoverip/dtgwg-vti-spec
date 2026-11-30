@@ -918,10 +918,23 @@ cannot be proven anonymously (VTI-EVT-211). A persona registration MUST NOT coun
 toward the member's attendance, and an attendance badge MUST NOT be offered to the
 member for it.
 
+**VTI-EVT-233** — A VTC MUST answer the operation for the caller's own
+registrations (`vtc/events/mine/list`) signed as a persona identifier with that
+identifier's persona registrations alone, though the identifier is no member's,
+and MUST NOT answer it, or let it change, anything of the member behind the
+persona. A persona identifier holding no registration MUST be answered as any
+caller with none is.
+
 *Rationale for VTI-EVT-230.* A member who does not want to be recognised at an
 event, on a `visible` roster (VTI-EVT-055), registers as another of their
 identities. The attestation proves that identity is a member's without saying
 whose, and its tag stops one member taking two places.
+
+*Rationale for VTI-EVT-233.* A persona's registration is still the member's plan,
+and the member's agent owes them the event in their calendar (VTI-CAL-011,
+015). Answering a persona's own read with its own registrations tells the
+community nothing it does not already hold, and asks it to link nothing; refusing
+it would leave a persona registration nowhere a member could see it.
 
 ### Event rooms
 
@@ -1275,6 +1288,13 @@ MUST be the answer's only identifier. A VTC MUST NOT take an `anonymous` answer 
 a document signed by a key it knows as a member's, a persona's or a guest's, MUST
 refuse an attestation carried before, and MUST NOT show the tag to anyone.
 
+**VTI-EVT-313** — A VTC MUST show with an `anonymous` form, beside its identity,
+class and floor, the community's verification key for class credentials and the
+deployment its predicate credential system is set up under, as it shows them to a
+member's agent for anonymous registration, so that a respondent's agent can obtain
+the form's credential and attest under it without holding any credential of the
+community's period.
+
 **VTI-EVT-296** — A VTC MUST NOT open an `anonymous` form unless at least the
 community's floor (VTI-EVT-217) of parties have a recorded check-in for what the
 form is for; a form below the floor MUST stay unopened and be shown to its hosts
@@ -1316,6 +1336,12 @@ in, but cannot see which credential an answer shows. Among a handful of
 attendees an anonymous answer is not anonymous — a turn of phrase identifies its
 writer — so the floor that holds an `anonymous` event (VTI-EVT-217) holds the form
 too.
+
+*Rationale for VTI-EVT-313.* A form's class credential is issued under the
+community's verification key, which a member's agent otherwise learns only from
+the period's classes. A respondent need not hold those — a guest, a persona, a
+member who never registered anonymously — so the form shows the key itself, and
+its agent need fetch nothing else to answer.
 
 *Rationale for VTI-EVT-297.* Results seen while answers arrive tell a host who
 answered what by when they answered; results held until the form closes, and text
@@ -1466,7 +1492,7 @@ an event's or a registration's shape):
 | `vtc/events/calendars/create`, `calendars/update`, `calendars/list` | VTI-EVT-010 – 014 |
 | `vtc/events/create`, `update`, `publish`, `cancel`, `delete` | VTI-EVT-001 – 006, 013, 020, 050 – 051, 073, 080, 093 |
 | `vtc/events/show`, `list` | VTI-EVT-020 – 023, 054, 061 |
-| `vtc/events/mine/list` | VTI-EVT-092, 095 |
+| `vtc/events/mine/list` | VTI-EVT-092, 095, 233 |
 | `vtc/events/access/show` | VTI-EVT-060 – 061 |
 | `vtc/events/registrations/register`, `withdraw` | VTI-EVT-030 – 039, 052, 092 |
 | `vtc/events/registrations/list`, `decide`, `remove` | VTI-EVT-033, 053, 073 |
@@ -1505,6 +1531,7 @@ an event's or a registration's shape):
 | `vtc/events/polls/show`, `answer` 0.2 (answered by the member's agent) | VTI-EVT-274 – 276 |
 | `vtc/events/publication/set` | VTI-EVT-280 – 282 |
 | `vtc/events/feedback/create`, `show`, `answer`, `close`, `results` | VTI-EVT-290 – 294, 296 – 299 |
+| `vtc/events/feedback/show` 0.2 (an `anonymous` form's verification key) | VTI-EVT-313 |
 | `vtc/events/feedback/enrol`, `feedback/anonymous/answer` | VTI-EVT-295 – 296 |
 | `vta/pcs/member/enrol-request`, `enrol-accept` 0.2 (a form's class) and `attest` 0.2 (`feedbackAnswer`) (the respondent's agent) | VTI-EVT-295 |
 | `vtc/events/sessions/create`, `update`, `remove`, `list`, `show` | VTI-EVT-300 – 304, 310, 312 |
