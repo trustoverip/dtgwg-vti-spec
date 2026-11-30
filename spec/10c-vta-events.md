@@ -165,6 +165,13 @@ retrying it on its own account.
 event it names and MUST NOT audit an answer, a display name or access details
 (VTI-PEV-043).
 
+**VTI-PEV-037** — When a VTA answers its principal's request to register, change
+or withdraw, it MUST answer the event as the invitee's view the host shows
+(`vta/events/invitee/show`), read from the host for that request, with the
+registration and the host's signed reply laid over it. It MUST NOT answer the
+event from the host's reply alone, which states only a receipt's summary of it
+(VTI-PEV-022), and MUST NOT read the view without the request that asked for it.
+
 *Rationale for VTI-PEV-033.* An invitation tells the principal that a person holds
 an event they may come to; opening it tells the host the principal looked, and
 registering commits them. Both are the principal's to decide, as they are for a
@@ -175,6 +182,14 @@ standing it holds in the context, never on the agent's own account.
 identifier its invitation names (VTI-PEV-020). An invitee's identifier is often
 one it uses with the host alone; answering from any other identifier would be
 refused, and would link the invitee's identifiers if it were not.
+
+*Rationale for VTI-PEV-037.* A host's reply to a registration is a receipt: it
+binds what was agreed — the event, its sequence, the registration — and is kept
+as proof (VTI-PEV-035), so it states a summary of the event rather than the
+invitee's whole view of it. The principal asked about an event and expects to
+see it as an invitee does, its time and place included, so the VTA reads that
+view from the host with the same request; it reads it only then, because reading
+it tells the host the principal looked (VTI-PEV-033).
 
 ### What a VTA never does
 
@@ -205,4 +220,4 @@ the `vta/events/*` family:
 | `vta/events/registrations/list`, `registrations/decide` | the principal's client | VTI-PEV-003, 024 |
 | `vta/events/invitee/show`, `invitee/register`, `invitee/withdraw`, `invitee/access/show` | an invitee | VTI-PEV-020 – 024 |
 | `vta/events/invitee/mine/list` | an invitee's VTA | VTI-PEV-030, 031 |
-| `vta/events/invited/list`, `invited/show`, `invited/respond` | the invitee's client, to the invitee's own VTA | VTI-PEV-032 – 036 |
+| `vta/events/invited/list`, `invited/show`, `invited/respond` | the invitee's client, to the invitee's own VTA | VTI-PEV-032 – 037 |
