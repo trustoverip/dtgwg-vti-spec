@@ -1321,6 +1321,140 @@ too.
 answered what by when they answered; results held until the form closes, and text
 shown out of its arrival order, do not.
 
+### Sessions
+
+An event may be a programme: a keynote, two tracks of talks, a workshop that needs
+a seat, all on one day. Each is a **session** of the one event. A member registers
+for the event, gets its ticket and checks in to it once; which talks they then
+go to is theirs to plan, in their own agent, and the community learns it only
+where a session has a limited number of seats and the member takes one.
+
+**VTI-EVT-300** — An event that is not a series MAY have sessions: child records
+of the event, each with a title, an optional description, an optional track, a
+time within the event, an optional place summary, optional access details of its
+own, an optional number of seats, an optional resource booking held for the event
+that it takes place in and optionally the event's attachments it is shown with.
+Only the event's hosts MAY add, change or remove a session, and a VTC MUST NOT
+accept a member portal's delegated key for doing so (VTI-EVT-095). A VTC MUST
+refuse sessions on a series and MUST refuse to make an event that has sessions a
+series. A VTC MUST hold at most 200 sessions for one event.
+
+**VTI-EVT-301** — A session's time MUST be stated as a whole number of minutes
+after the event's start and a duration of whole minutes, of at least 5 and at
+most 1440, and MUST lie wholly within the event's span. A session MUST move with
+its event: a change to the event's start moves every session by the same amount,
+and a VTC MUST refuse a change to the event that would leave a scheduled session
+running past the event's end. Registration, capacity of the event, tickets,
+check-in and attendance MUST stay the event's (VTI-EVT-030 – 039, 160 – 185): a
+session takes no registration, and attendance MUST count the event once however
+many sessions a registrant went to (VTI-EVT-182).
+
+**VTI-EVT-302** — A VTC MUST show an event's sessions to anyone it shows the event
+to (VTI-EVT-020, 023), and a draft's sessions to its hosts alone. A session's own
+access details MUST be released only to a registrant of the event who is `going`
+— and, for a session that has seats, who holds a seat in it — and to the
+session's accepted speakers, from the event's `revealAt` where it has one
+(VTI-EVT-060 – 063); a session without access details of its own is reached by
+the event's. A VTC MUST NOT include a session's access details in the programme
+it shows anyone else, and MUST NOT show the resource booking a session is held in
+to anyone but the event's hosts.
+
+**VTI-EVT-303** — On a published event, a VTC MUST raise the event's `sequence`
+(VTI-EVT-006) when a session is added or removed, or its time, place summary or
+access details change. Removing a session from a draft MUST delete it; removing
+one from a published event MUST cancel it — keep it, shown as cancelled to those
+who held a seat — release its seats and end every request that a party speak at
+it.
+
+**VTI-EVT-304** — A session MAY name a booking of a community resource held for
+its event (VTI-RES-020) as where it takes place. A VTC MUST refuse two scheduled
+sessions overlapping in time in the same booking, and a session whose number of
+seats exceeds the resource's capacity (VTI-RES-030). A session MAY name
+attachments of its event (VTI-EVT-240) to be shown with it; naming one changes
+nobody's admission to it (VTI-EVT-241 – 246).
+
+**VTI-EVT-305** — An event's hosts MAY ask a party to speak at a session, naming
+the identifier the party is to speak as: the identifier they hold their
+membership under, a persona's identifier, or a guest's own. A VTC MUST name a
+speaker on the programme only after the party accepts, by a request signed as
+that identifier — never by a host, never by a member portal's delegated key — and
+MUST show a request not yet accepted only to the event's hosts and to the party.
+A speaker is shown by the name they gave on accepting and the identifier they
+accepted as, and nothing links a persona to the member who holds it
+(VTI-EVT-230). The party MAY decline, or step down after accepting; the hosts MAY
+end the request at any time. A session MUST have at most ten requests.
+
+**VTI-EVT-306** — When the hosts ask a party to speak, a VTC MUST notify the
+identifier named with an `eventSpeaker` notification (VTI-NTF-077), recorded
+before it is sent, and MUST withdraw it if the hosts end the request, or the
+session is removed, before the party answers.
+
+**VTI-EVT-307** — Speaking confers nothing: a speaker is not a host and holds no
+authority over the event (VTI-EVT-002). A VTC MUST release to an accepted speaker
+the session's access details, or the event's where the session has none, for the
+session alone.
+
+**VTI-EVT-308** — A session MAY have a number of seats. A registrant of the event
+who is `going` MAY reserve one seat in such a session for their registration, and
+release it, by a request signed as the identifier the registration was made by. A
+VTC MUST refuse a reservation in a session that is full, has ended, is
+cancelled, has no seats, or overlaps in time a session the registration already
+holds a seat in, and MUST take the last seat for at most one registration. A seat
+MUST be released when its registration stops being `going`, and kept when its
+session moves. This revision defines no waiting list for a seat.
+
+**VTI-EVT-309** — On an event whose roster is `anonymous`, a seat MUST be
+reserved and released by a fresh attestation (VTI-EVT-213 – 215) whose tag a
+registration to the event holds, in a document signed by a key made for it
+alone, and held against that tag. A VTC MUST refuse a seat request for an
+`anonymous` event that is not so made, and an anonymous seat request for any
+other event.
+
+**VTI-EVT-310** — A VTC MUST show who holds a seat as the event's roster setting
+(VTI-EVT-050) allows: on a `visible` roster, the event's hosts see which
+registrations hold one; on a `hidden` roster, the hosts see only how many seats
+are taken; on an `anonymous` roster, nobody sees more than that number. Anyone
+else who may see the session sees how many seats are taken as a `Count`
+(VTI-EVT-054), and a registrant sees whether their own registration holds one.
+
+**VTI-EVT-311** — A VTC MUST audit the adding, changing and removal of a session,
+each request that a party speak and its answer, and each seat reserved or
+released, by the session's reference alone: never a seat's registration on a
+`hidden` roster, and never a tag. A VTC MUST charge every anonymous seat request,
+and every request a guest sends under this subsection, to the bounds for senders
+without standing (VTI-TRN-029), and MUST delete seats and speakers' records with
+the event's registrations (VTI-EVT-090).
+
+**VTI-EVT-312** — A VTC MUST NOT ask, record or infer which sessions a registrant
+means to attend, except a seat they reserve (VTI-EVT-308). Reading the programme
+MUST record nothing of who read it. This revision defines no check-in to a
+session: a community that keeps one by other means MUST NOT count it toward
+attendance (VTI-EVT-181) or record it against the registration.
+
+*Rationale for VTI-EVT-300 and VTI-EVT-301.* A conference is one thing people
+come to, and the parts of it are where they spend the day. Registering for each
+talk would turn one decision into twenty, give the community a record of every
+talk each member chose, and count one day as twenty days attended. Holding
+sessions as offsets from the event's start means a programme moved by a day is
+still the same programme.
+
+*Rationale for VTI-EVT-305.* A name on a programme is a public statement that the
+person will speak. Nobody should find their name there without having said yes;
+and a speaker who would rather be known by a persona — a speaker on a sensitive
+subject, say — should be able to be, without the community learning which member
+that is.
+
+*Rationale for VTI-EVT-308 – 310.* A workshop with twenty laptops needs to know
+who is coming; a keynote in a hall does not. Seats exist only where room is
+limited, and are the only planning the community sees. Who holds a seat follows
+the roster setting the registrants were promised (VTI-EVT-051): a seat must not
+reveal on a `hidden` or `anonymous` event what the roster itself does not.
+
+*Rationale for VTI-EVT-312.* Which talks someone goes to says what they care
+about, sometimes more than they would want a community to keep. The member's
+own agent holds their agenda (VTI-CAL-080); the community holds only what it must
+to keep a limited room fair.
+
 ### Operations
 
 *This subsection is informative.* The operations of this chapter are the
@@ -1373,6 +1507,11 @@ an event's or a registration's shape):
 | `vtc/events/feedback/create`, `show`, `answer`, `close`, `results` | VTI-EVT-290 – 294, 296 – 299 |
 | `vtc/events/feedback/enrol`, `feedback/anonymous/answer` | VTI-EVT-295 – 296 |
 | `vta/pcs/member/enrol-request`, `enrol-accept` 0.2 (a form's class) and `attest` 0.2 (`feedbackAnswer`) (the respondent's agent) | VTI-EVT-295 |
+| `vtc/events/sessions/create`, `update`, `remove`, `list`, `show` | VTI-EVT-300 – 304, 310, 312 |
+| `vtc/events/update` 0.4 (`sessionOutsideEvent`) | VTI-EVT-300 – 301 |
+| `vtc/events/speakers/appoint`, `accept`, `decline`, `remove`, `list` | VTI-EVT-305 – 307 |
+| `vtc/events/sessions/seats/reserve`, `seats/release` | VTI-EVT-308, 310 |
+| `vtc/events/sessions/seats/anonymous/reserve`, `anonymous/release` and `vta/pcs/member/attest` 0.2 (`seatReserve`, `seatRelease`) | VTI-EVT-309 – 310 |
 
 ### Later phases
 

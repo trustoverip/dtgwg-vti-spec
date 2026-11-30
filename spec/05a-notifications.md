@@ -661,6 +661,21 @@ form waits for them and nothing more. Which event it follows is read from the fo
 by the respondent's own read; a notification naming the event would tell every
 party that carries it which evening the respondent came to.
 
+**VTI-NTF-077** — A notification of the kind `eventSpeaker` MUST name the
+community as the thing's holder, the request's identifier as the thing's
+identifier, and the catalogue's operation for listing the requests made to an
+identifier as the operation that opens it. Its audience MUST be the identifier
+the hosts named (VTI-EVT-305), which MUST also be the notification's addressee.
+It MUST state no period, and MUST carry nothing else of the request: not the
+event, the session, its title or its hosts (VTI-NTF-003). It MUST NOT be relayed:
+its audience is one party. It lapses when the party accepts or declines, both of
+which are the party's own requests.
+
+*Rationale for VTI-NTF-077.* Being asked to speak, on what and where, says
+something about the person asked; the notification says only where to look, and
+the party reads the request from the community by their own read, signed as the
+identifier they were asked under — a persona's where the hosts were given one.
+
 ### A community's received notifications
 
 **VTI-NTF-070** — A VTC MUST hold each notification it accepts, and MUST let an
