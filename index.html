@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-30T14:16:41.025Z"
+      "lastUpdated": "2026-11-30T14:41:15.998Z"
     }
   ]
 };</script>
@@ -15304,6 +15304,10 @@ requirements were drafted from the changes that closed them.</p>
 <td>A VTA keeps the personal agenda itself, reads a session and reserves or releases a seat as the identifier the event’s registration was made by — the membership’s or a persona’s — and on an <code>anonymous</code> event returns the attested request for the client to send (OpenVTC/verifiable-trust-infrastructure#2914, #2917, #2918)</td>
 <td>Closed by those changes</td>
 </tr>
+<tr>
+<td>VTI-EVT-313 <em>(reported, closed)</em></td>
+<td>A community node now serves <code>vtc/events/feedback/show</code> 0.2 beside 0.1 (OpenVTC/verifiable-trust-infrastructure#2919): an <code>anonymous</code> form’s <code>anonymity</code> shows, to every reader, the community’s verification key for class credentials and its deployment label — read from the same issuer <code>vtc/events/classes/show</code> answers from — beside the form’s identity, class and floor, and the <code>eventFeedback</code> notification opens a form with 0.2. A respondent’s agent passes that <code>anonymity</code> as <code>vta/pcs/member/enrol-request</code> 0.2’s <code>parameters</code> and enrols for the form’s class with no credential of the period</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -15364,14 +15368,6 @@ requirements were drafted from the changes that closed them.</p>
 <th>Resolution</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>VTI-EVT-313 <em>(reported)</em></td>
-<td>An <code>anonymous</code> form shows the community’s verification key for class credentials and its deployment beside its identity, class and floor</td>
-<td>At one community node an <code>anonymous</code> form’s <code>anonymity</code> (<code>vtc/events/feedback/show</code> 0.1) names no verification key, so a respondent’s agent uses one its client passes or the period enrolment’s</td>
-<td>Implement: serve <code>vtc/events/feedback/show</code> 0.2, whose <code>anonymity</code> carries <code>verificationKey</code> and <code>deployment</code> (trustoverip/dtgwg-trust-tasks-tf <code>vtc/events/feedback/_shared/0.2</code>)</td>
-</tr>
-</tbody>
 </table>
 </div><h4 id="f.5e-community-booking-pages" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5e-community-booking-pages">§</a> F.5e Community booking pages</h4>
 <div class="table-responsive-md"><table class="table table-striped table-bordered table-hover">
@@ -15691,8 +15687,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-30T14:16:40.529Z">
-                            Generated: 2026-11-30T14:16:40.529Z
+                        <time class="timestamp" datetime="2026-11-30T14:41:15.457Z">
+                            Generated: 2026-11-30T14:41:15.457Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
