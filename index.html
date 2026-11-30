@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-30T09:04:04.352Z"
+      "lastUpdated": "2026-11-30T09:40:51.742Z"
     }
   ]
 };</script>
@@ -15222,6 +15222,10 @@ requirements were drafted from the changes that closed them.</p>
 <td>A community node now serves the <code>vtc/resources/*</code> 0.1 operations under <code>vtc.resources.manage</code>, unqualified or qualified by resource, its managers’ acts and a booking for an event taking the signer’s own key only. A resource offers time by the booking pages’ availability, tier and approval rules, with its own lengths and step; a booking is made only where the time is still free under one lock with every other booking, buffers and all, and a pending one holds its slot. A member’s standalone booking is an unlisted event of its own with the member its only host and party; a non-member’s is a booking alone. The events operations keep a booking with its event: an update, an occurrence’s change and a series split move or carry it or are refused <code>resourceTaken</code>, and a cancellation, a deletion, a cancelled occurrence and a retirement release it. A room’s capacity is checked at publication, at a published event’s change of capacity, at booking and at approval, and a capacity is never lowered below an event booked into it. Bookings are read only by the resource’s managers, the booker and the event’s hosts, an event only by its identifier. A resource’s link for guests is not yet answered by any operation, so its <code>guests</code> tier admits nobody (OpenVTC/verifiable-trust-infrastructure#2908)</td>
 </tr>
 <tr>
+<td>VTI-RES-013, VTI-RES-014 <em>(reported, closed)</em></td>
+<td>A community node now gives a resource offering the <code>guests</code> tier a guest link — an <code>https</code> trigger link with a 256-bit code, issued when the resource first offers <code>guests</code> and answered as <code>link</code> to its managers only in <code>vtc/resources/create</code>, <code>update</code>, <code>show</code> and <code>list</code> 0.2. <code>rotateLink</code> issues a new link and revokes the old in the same change, and withdrawing <code>guests</code> or retiring the resource revokes it. Only the current code places a guest; a stale one is answered as a resource the caller may not book, and bookings made with a revoked code stand (OpenVTC/verifiable-trust-infrastructure#2910)</td>
+</tr>
+<tr>
 <td>VTI-CAL-062 – VTI-CAL-066 <em>(reported, closed)</em></td>
 <td>A VTA now answers a community’s scheduling polls for its principal where the principal chose so for that community (<code>vta/calendar/polls/settings/set</code> 0.1, off until chosen, refused without sync, audited): it learns of a poll only from a <code>schedulingPoll</code> notification addressed to the membership identifier, reads and answers it signed as that identifier, computes each candidate time from the entries of the membership’s context and of the contexts the choice names — <code>no</code> where the principal is going, hosts or booked, <code>ifNeedBe</code> where they may go or wait, otherwise <code>yes</code>, never counting notified, cancelled or action-item entries — sends one answer per time stated as its own and nothing else, again after a sync changes it, and stops for good once the principal answered, the poll closed or the community no longer shows it (OpenVTC/verifiable-trust-infrastructure#2907)</td>
 </tr>
@@ -15352,14 +15356,6 @@ requirements were drafted from the changes that closed them.</p>
 <th>Resolution</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>VTI-RES-013, VTI-RES-014 <em>(reported)</em></td>
-<td>A resource offering the <code>guests</code> tier has a guest link, issued and rotated by its managers and shown only to them; a guest is placed in that tier only by presenting the current link’s code</td>
-<td>At one community node a resource’s <code>guests</code> tier cannot be reached: the <code>vtc/resources/*</code> 0.1 operations accept a <code>linkCode</code> but no operation issues, shows or rotates one, and the <code>Resource</code> it answers carries no link</td>
-<td>Implement: serve <code>vtc/resources/create</code>, <code>update</code>, <code>show</code> and <code>list</code> 0.2 (trustoverip/dtgwg-trust-tasks-tf), issuing the link with the <code>guests</code> tier, answering it to managers only, rotating it on <code>rotateLink</code> and revoking it when <code>guests</code> is withdrawn or the resource retired</td>
-</tr>
-</tbody>
 </table>
 </div><h4 id="f.8-how-to-add-an-entry" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.8-how-to-add-an-entry">§</a> F.8 How to add an entry</h4>
 <p>An entry needs the requirement identifier, how the behaviour was established,
@@ -15646,8 +15642,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-30T09:04:03.699Z">
-                            Generated: 2026-11-30T09:04:03.699Z
+                        <time class="timestamp" datetime="2026-11-30T09:40:51.366Z">
+                            Generated: 2026-11-30T09:40:51.366Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
