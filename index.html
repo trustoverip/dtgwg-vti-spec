@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-30T15:52:09.930Z"
+      "lastUpdated": "2026-11-30T17:05:07.556Z"
     }
   ]
 };</script>
@@ -15409,6 +15409,10 @@ requirements were drafted from the changes that closed them.</p>
 <td>A VTA now lists the invitations its principal holds from people hosting events (<code>vta/events/invited/list</code>, sending nothing to any host), and opens one (<code>invited/show</code>) or registers for or withdraws from it (<code>invited/respond</code>) only at the request of a party with standing in the invited identifier’s context, sending as the invited identifier. A retry under the same idempotency key resends the same document or is answered from the reply kept; the host’s reply is kept as a receipt, and its refusal is reported unchanged (OpenVTC/verifiable-trust-infrastructure#2909)</td>
 </tr>
 <tr>
+<td>VTI-PEV-050 – VTI-PEV-063, VTI-NTF-078 <em>(reported, closed)</em></td>
+<td>A VTA now holds requests to find a time with the principal’s contacts (<code>vta/findtime/{create,show,list,close,delete}</code> 0.1): 2 – 30 times, contacts only, the voters setting fixed when made, each invitee told by a <code>findTime</code> notification recorded before it is sent and sent as the host, withdrawn on closing; a chosen time makes a draft that invites nobody; answers deleted 30 days after closing, counts kept. Invitees’ <code>invitee/*</code> reach it only through collection for the host persona, answered only for an invitee the request names and charged to the budget for senders without standing. The invitee’s VTA lists, reads and answers held requests as the invited identifier (<code>invited/*</code>) and, where the principal chose so for that host (<code>settings/*</code>), answers each time from the calendar, one word per time, stopping once the principal answers or the request closes (OpenVTC/verifiable-trust-infrastructure#2934)</td>
+</tr>
+<tr>
 <td>VTI-EVT-290 – VTI-EVT-299, VTI-NTF-076 <em>(reported, closed in part)</em></td>
 <td>A community node now serves <code>vtc/events/feedback/*</code> 0.1. A form’s respondents are the parties with a recorded check-in for what it is for, one answer each, changeable and withdrawable while it is open; its mode is fixed at its making, absent <code>anonymous</code> where the community runs its predicate credential system and <code>hostsOnly</code> where it does not, and <code>hostsOnly</code> holds a respondent only as the key of their one answer. A form opens when its event or occurrence ends and closes at most 30 days later; an <code>anonymous</code> form opens only at the floor of check-ins, with its own identity and class, issues its credential blind once per respondent — as the check-in’s identifier, or on an <code>anonymous</code> event by an attestation whose tag a checked-in registration holds — and takes answers by tag. Results go to the hosts alone, withheld under <code>hostsOnly</code> and <code>anonymous</code> until the form closes, text answers out of arrival order; answers are deleted on the retention schedule and counts kept; every act is audited by the form’s reference alone. Each respondent the community can address is sent an <code>eventFeedback</code> notification when the form opens, recorded before it is sent and never relayed. (OpenVTC/verifiable-trust-infrastructure#2911.) The member’s agent’s half of an anonymous answer remains open in F.5d (VTI-EVT-295).</td>
 </tr>
@@ -15516,14 +15520,6 @@ requirements were drafted from the changes that closed them.</p>
 <th>Resolution</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>VTI-PEV-050 – VTI-PEV-063, VTI-NTF-078 <em>(reported)</em></td>
-<td>A person’s VTA holds requests to find a time with their contacts, tells each invitee by a <code>findTime</code> notification sent as the host, takes invitees’ answers through collection as the host, and answers others’ requests for its principal from the calendar where the principal chose so for that host, one word per time</td>
-<td>At one VTA no request to find a time is held or answered: the <code>vta/findtime/*</code> operations are not served</td>
-<td>Implement: serve <code>vta/findtime/*</code> 0.1 at the host and the invitee’s VTA as VTI-PEV-050 – VTI-PEV-063 state, and issue <code>findTime</code> notifications as VTI-NTF-078</td>
-</tr>
-</tbody>
 </table>
 </div><h4 id="f.5g-community-resources" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5g-community-resources">§</a> F.5g Community resources</h4>
 <div class="table-responsive-md"><table class="table table-striped table-bordered table-hover">
@@ -15833,8 +15829,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-30T15:52:09.518Z">
-                            Generated: 2026-11-30T15:52:09.518Z
+                        <time class="timestamp" datetime="2026-11-30T17:05:07.089Z">
+                            Generated: 2026-11-30T17:05:07.089Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
