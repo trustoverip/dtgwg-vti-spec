@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-30T07:09:45.937Z"
+      "lastUpdated": "2026-11-30T07:15:28.088Z"
     }
   ]
 };</script>
@@ -15208,6 +15208,14 @@ requirements were drafted from the changes that closed them.</p>
 <td>VTI-RES-001 – VTI-RES-063 <em>(reported, closed)</em></td>
 <td>A community node now serves the <code>vtc/resources/*</code> 0.1 operations under <code>vtc.resources.manage</code>, unqualified or qualified by resource, its managers’ acts and a booking for an event taking the signer’s own key only. A resource offers time by the booking pages’ availability, tier and approval rules, with its own lengths and step; a booking is made only where the time is still free under one lock with every other booking, buffers and all, and a pending one holds its slot. A member’s standalone booking is an unlisted event of its own with the member its only host and party; a non-member’s is a booking alone. The events operations keep a booking with its event: an update, an occurrence’s change and a series split move or carry it or are refused <code>resourceTaken</code>, and a cancellation, a deletion, a cancelled occurrence and a retirement release it. A room’s capacity is checked at publication, at a published event’s change of capacity, at booking and at approval, and a capacity is never lowered below an event booked into it. Bookings are read only by the resource’s managers, the booker and the event’s hosts, an event only by its identifier. A resource’s link for guests is not yet answered by any operation, so its <code>guests</code> tier admits nobody (OpenVTC/verifiable-trust-infrastructure#2908)</td>
 </tr>
+<tr>
+<td>VTI-CAL-062 – VTI-CAL-066 <em>(reported, closed)</em></td>
+<td>A VTA now answers a community’s scheduling polls for its principal where the principal chose so for that community (<code>vta/calendar/polls/settings/set</code> 0.1, off until chosen, refused without sync, audited): it learns of a poll only from a <code>schedulingPoll</code> notification addressed to the membership identifier, reads and answers it signed as that identifier, computes each candidate time from the entries of the membership’s context and of the contexts the choice names — <code>no</code> where the principal is going, hosts or booked, <code>ifNeedBe</code> where they may go or wait, otherwise <code>yes</code>, never counting notified, cancelled or action-item entries — sends one answer per time stated as its own and nothing else, again after a sync changes it, and stops for good once the principal answered, the poll closed or the community no longer shows it (OpenVTC/verifiable-trust-infrastructure#2907)</td>
+</tr>
+<tr>
+<td>VTI-EVT-274 – VTI-EVT-276, VTI-NTF-075 <em>(reported, closed)</em></td>
+<td>A community node now notifies each member a poll’s audience admits with a <code>schedulingPoll</code> notification while the poll takes answers — recorded before it is sent, carrying only the community, the poll’s identifier and the operation that opens it, never relayed — and withdraws it when the poll closes or the member leaves its audience; it holds whether the member or their agent gave an answer, tells it to that member alone (<code>vtc/events/polls/show</code> and <code>answer</code> 0.2), counts both alike, and refuses an agent’s answer with <code>memberAnswered</code> once the member answered (OpenVTC/verifiable-trust-infrastructure#2907)</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -15259,12 +15267,6 @@ requirements were drafted from the changes that closed them.</p>
 </thead>
 <tbody>
 <tr>
-<td>VTI-CAL-062 – VTI-CAL-066 <em>(reported)</em></td>
-<td>A VTA answers a community’s scheduling polls for its principal, where the principal chose so for that community, with one answer per candidate time computed from the principal’s calendar, stated as its own, and stops once the principal answers</td>
-<td>At one VTA no poll is answered for the principal: there is no answering choice, and the VTA neither learns of polls nor answers them</td>
-<td>Implement the choice (<code>vta/calendar/polls/settings/*</code>), learning of polls from <code>schedulingPoll</code> notifications, and answering with <code>vtc/events/polls/answer</code> 0.2 stated as the agent’s</td>
-</tr>
-<tr>
 <td>VTI-CAL-080 – VTI-CAL-084 <em>(reported)</em></td>
 <td>A VTA keeps its principal’s personal agenda of sessions itself, shows each at the session’s time, never sends it to any community, and reserves or releases a seat only when asked, as the identifier the registration was made by</td>
 <td>At one VTA there is no personal agenda</td>
@@ -15283,12 +15285,6 @@ requirements were drafted from the changes that closed them.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>VTI-EVT-274 – VTI-EVT-276, VTI-NTF-075 <em>(reported)</em></td>
-<td>A community notifies a poll’s audience with a <code>schedulingPoll</code> notification, holds whether the member or their agent gave an answer, tells it to that member alone, and refuses an agent’s answer once the member answered</td>
-<td>At one community node a poll notifies nobody, and every answer is taken as the member’s</td>
-<td>Implement the notification and <code>vtc/events/polls/show</code> and <code>answer</code> 0.2</td>
-</tr>
 <tr>
 <td>VTI-EVT-253 <em>(reported)</em></td>
 <td>A member’s agent makes, at its principal’s request, the attestation for a post to an anonymous event’s board, bound to the board’s event and the document, and signs the document with a key made for it alone</td>
@@ -15643,8 +15639,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-30T07:09:45.413Z">
-                            Generated: 2026-11-30T07:09:45.413Z
+                        <time class="timestamp" datetime="2026-11-30T07:15:27.625Z">
+                            Generated: 2026-11-30T07:15:27.625Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
