@@ -646,6 +646,21 @@ list the polls the member could see — which would tell the community when the
 agent looks, and for whom. The times are read from the poll itself, by the
 member's own read, so the notification says only where to look.
 
+**VTI-NTF-076** — A notification of the kind `eventFeedback` MUST name the
+community as the thing's holder, the feedback form's identifier as the thing's
+identifier, and the catalogue's operation for reading one feedback form as the
+operation that opens it. Its audience MUST be the identifier the respondent's
+check-in was recorded under (VTI-EVT-291), which MUST also be the notification's
+addressee. It MUST state no period, and MUST carry nothing else of the form: not
+its event, its questions or its mode (VTI-NTF-003). It MUST NOT be relayed: its
+audience is one respondent. It lapses when the form closes or the respondent
+answers.
+
+*Rationale for VTI-NTF-076.* The notification tells a respondent's agent where a
+form waits for them and nothing more. Which event it follows is read from the form
+by the respondent's own read; a notification naming the event would tell every
+party that carries it which evening the respondent came to.
+
 ### A community's received notifications
 
 **VTI-NTF-070** — A VTC MUST hold each notification it accepts, and MUST let an

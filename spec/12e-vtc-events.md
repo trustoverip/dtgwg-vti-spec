@@ -1222,6 +1222,105 @@ meeting VTI-EVT-280, at its next projection.
 engines and copied. An event's access details are shown to members of its
 audience (`public`) or to registrants; neither is the world.
 
+### Feedback forms
+
+**VTI-EVT-290** — An event's hosts MAY make a feedback form for it: up to twenty
+questions, each of the kinds a registration question has (VTI-EVT-034) or a
+rating on a stated scale of two to ten, and optionally a single occurrence of a
+series the form is for. A VTC MUST NOT accept a member portal's delegated key for
+making or closing a form (VTI-EVT-095).
+
+**VTI-EVT-291** — A form's respondents MUST be the parties with a recorded
+check-in for the event, or for its occurrence where the form names one
+(VTI-EVT-165): a member by the identifier they hold their membership under, a
+persona by the persona's identifier, a guest by its own identifier, and on an
+`anonymous` event the registration's tag. A VTC MUST take an answer from nobody
+else, and MUST take at most one answer per respondent: a later answer from the
+same respondent MUST replace their earlier one, and a respondent MAY withdraw
+theirs while the form is open.
+
+**VTI-EVT-292** — A form's mode MUST be fixed when it is made: `identified`, the
+hosts see each answer with the respondent who gave it; `hostsOnly`, the hosts see
+the answers without their respondents, and a VTC MUST hold who gave an answer only
+to keep one answer per respondent and to let them change or withdraw it, and MUST
+NOT disclose it to anyone; `anonymous`, nobody, the community included, can link
+an answer to its respondent (VTI-EVT-295). A form made without a mode MUST be
+`anonymous` where the community runs a predicate credential system for its
+members (VTI-EVT-210) and `hostsOnly` where it does not. A VTC MUST refuse
+`anonymous` where the community runs no such system.
+
+**VTI-EVT-293** — A form opens when its event, or its occurrence, ends, and
+closes when its hosts close it or at the closing time it states, which MUST be at
+most 30 days after it opens. A VTC MUST NOT take answers to a form that is not
+open. When a form opens, a VTC MUST notify each respondent it can address with an
+`eventFeedback` notification (VTI-NTF-076), and MUST withdraw it if the
+respondent's check-in is removed before they answer; on an `anonymous` event,
+whose registrations have no identifier to address, it MUST NOT notify, and a
+registrant's agent finds the form by reading the event's forms.
+
+**VTI-EVT-294** — A form MUST be shown to its event's hosts and to its
+respondents, as its questions, mode and state; a respondent MUST be shown whether
+they answered and, while the form is open, their own answer, and nothing of anyone
+else's.
+
+**VTI-EVT-295** — An `anonymous` form MUST have an identity of its own in the
+predicate credential system, used for that form alone. A respondent MUST first
+obtain, by blind issuance, a credential for the form's class — signed as the
+identifier their check-in was recorded under, or on an `anonymous` event by an
+attestation (VTI-EVT-213 – 215) whose tag a checked-in registration holds — and a
+VTC MUST issue at most one per respondent. An answer MUST carry an attestation,
+made by the respondent's agent with that credential, to the form's identity, bound
+as VTI-EVT-214 binds one, in a document signed by a key made for it alone; its tag
+MUST be the answer's only identifier. A VTC MUST NOT take an `anonymous` answer in
+a document signed by a key it knows as a member's, a persona's or a guest's, MUST
+refuse an attestation carried before, and MUST NOT show the tag to anyone.
+
+**VTI-EVT-296** — A VTC MUST NOT open an `anonymous` form unless at least the
+community's floor (VTI-EVT-217) of parties have a recorded check-in for what the
+form is for; a form below the floor MUST stay unopened and be shown to its hosts
+as such, and its hosts MAY close it and make another in another mode.
+
+**VTI-EVT-297** — A form's results MUST be shown only to its event's hosts: for
+each `choice`, `boolean` and rating question the number of each answer, and the
+text answers, each without its respondent unless the form is `identified`. Under
+`hostsOnly` and `anonymous` a VTC MUST NOT show results until the form closes, and
+MUST show the text answers in an order that does not follow the order they
+arrived in. A VTC MUST NOT show a text answer to any respondent but its own.
+
+**VTI-EVT-298** — A VTC MUST delete a form's answers, and every record linking an
+answer to a respondent, no later than the period of VTI-EVT-090 after the form
+closes, and MAY keep its counts.
+
+**VTI-EVT-299** — A VTC MUST audit the making and closing of a form, and each
+answer and withdrawal by the form's reference alone: never an answer's content,
+and under `hostsOnly` or `anonymous` never its respondent or tag. A VTC MUST charge
+each `anonymous` answer, and every operation a guest sends under this subsection,
+to the bounds for senders without standing (VTI-TRN-029).
+
+*Rationale for VTI-EVT-291.* Feedback is worth most from those who came. A
+check-in is the community's own record that they did (VTI-EVT-181); a
+registration is not, and asking people who stayed home about an evening they
+missed invites answers about something else.
+
+*Rationale for VTI-EVT-292.* The roster rule again (VTI-EVT-051): an answer given
+under one promise must not be read under another, so the mode is fixed before
+anyone answers. `hostsOnly` is what a community without the predicate credential
+system can honestly promise — the hosts do not learn who wrote what, though the
+community's node does, briefly; `anonymous` removes the node from what can be
+known.
+
+*Rationale for VTI-EVT-295 and VTI-EVT-296.* The attendance class credential is
+how a respondent proves they came without saying who they are: the community
+issues it to each attendee knowing who they are, as it already knows who checked
+in, but cannot see which credential an answer shows. Among a handful of
+attendees an anonymous answer is not anonymous — a turn of phrase identifies its
+writer — so the floor that holds an `anonymous` event (VTI-EVT-217) holds the form
+too.
+
+*Rationale for VTI-EVT-297.* Results seen while answers arrive tell a host who
+answered what by when they answered; results held until the form closes, and text
+shown out of its arrival order, do not.
+
 ### Operations
 
 *This subsection is informative.* The operations of this chapter are the
@@ -1271,6 +1370,9 @@ an event's or a registration's shape):
 | `vtc/events/polls/create`, `show`, `answer`, `close` | VTI-EVT-270 – 273 |
 | `vtc/events/polls/show`, `answer` 0.2 (answered by the member's agent) | VTI-EVT-274 – 276 |
 | `vtc/events/publication/set` | VTI-EVT-280 – 282 |
+| `vtc/events/feedback/create`, `show`, `answer`, `close`, `results` | VTI-EVT-290 – 294, 296 – 299 |
+| `vtc/events/feedback/enrol`, `feedback/anonymous/answer` | VTI-EVT-295 – 296 |
+| `vta/pcs/member/enrol-request`, `enrol-accept` 0.2 (a form's class) and `attest` 0.2 (`feedbackAnswer`) (the respondent's agent) | VTI-EVT-295 |
 
 ### Later phases
 
