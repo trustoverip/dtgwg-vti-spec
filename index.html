@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-30T09:40:51.742Z"
+      "lastUpdated": "2026-11-30T10:34:40.206Z"
     }
   ]
 };</script>
@@ -15241,6 +15241,10 @@ requirements were drafted from the changes that closed them.</p>
 <td>VTI-PEV-032 – VTI-PEV-036 <em>(reported, closed)</em></td>
 <td>A VTA now lists the invitations its principal holds from people hosting events (<code>vta/events/invited/list</code>, sending nothing to any host), and opens one (<code>invited/show</code>) or registers for or withdraws from it (<code>invited/respond</code>) only at the request of a party with standing in the invited identifier’s context, sending as the invited identifier. A retry under the same idempotency key resends the same document or is answered from the reply kept; the host’s reply is kept as a receipt, and its refusal is reported unchanged (OpenVTC/verifiable-trust-infrastructure#2909)</td>
 </tr>
+<tr>
+<td>VTI-EVT-290 – VTI-EVT-299, VTI-NTF-076 <em>(reported, closed in part)</em></td>
+<td>A community node now serves <code>vtc/events/feedback/*</code> 0.1. A form’s respondents are the parties with a recorded check-in for what it is for, one answer each, changeable and withdrawable while it is open; its mode is fixed at its making, absent <code>anonymous</code> where the community runs its predicate credential system and <code>hostsOnly</code> where it does not, and <code>hostsOnly</code> holds a respondent only as the key of their one answer. A form opens when its event or occurrence ends and closes at most 30 days later; an <code>anonymous</code> form opens only at the floor of check-ins, with its own identity and class, issues its credential blind once per respondent — as the check-in’s identifier, or on an <code>anonymous</code> event by an attestation whose tag a checked-in registration holds — and takes answers by tag. Results go to the hosts alone, withheld under <code>hostsOnly</code> and <code>anonymous</code> until the form closes, text answers out of arrival order; answers are deleted on the retention schedule and counts kept; every act is audited by the form’s reference alone. Each respondent the community can address is sent an <code>eventFeedback</code> notification when the form opens, recorded before it is sent and never relayed. (OpenVTC/verifiable-trust-infrastructure#2911.) The member’s agent’s half of an anonymous answer remains open in F.5d (VTI-EVT-295).</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -15311,10 +15315,10 @@ requirements were drafted from the changes that closed them.</p>
 </thead>
 <tbody>
 <tr>
-<td>VTI-EVT-290 – VTI-EVT-299, VTI-NTF-076 <em>(reported)</em></td>
-<td>An event’s hosts may make a feedback form, answered once each by those with a recorded check-in, in a mode fixed at its making — <code>identified</code>, <code>hostsOnly</code> or <code>anonymous</code> through the predicate credential system — with results to the hosts alone</td>
-<td>At one community node no event has a feedback form</td>
-<td>Implement <code>vtc/events/feedback/*</code> 0.1 and the <code>eventFeedback</code> notification; and, for <code>anonymous</code> answers, the member’s agent’s <code>vta/pcs/member/enrol-request</code> and <code>enrol-accept</code> 0.2 and <code>attest</code> 0.2 <code>feedbackAnswer</code></td>
+<td>VTI-EVT-295 <em>(reported, narrowed)</em></td>
+<td>A respondent’s agent obtains an <code>anonymous</code> form’s credential blind and answers it with an attestation to the form’s identity, in a document signed by a key made for it alone</td>
+<td>At one community node an <code>anonymous</code> form is served — its own identity and class, enrolment, answers by tag — but no member’s agent yet makes the documents: the VTA does not serve <code>vta/pcs/member/enrol-request</code> or <code>enrol-accept</code> 0.2 for a form, nor <code>attest</code> 0.2 <code>feedbackAnswer</code></td>
+<td>Implement them in the member’s VTA</td>
 </tr>
 <tr>
 <td>VTI-EVT-300 – VTI-EVT-312, VTI-NTF-077 <em>(reported)</em></td>
@@ -15642,8 +15646,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-30T09:40:51.366Z">
-                            Generated: 2026-11-30T09:40:51.366Z
+                        <time class="timestamp" datetime="2026-11-30T10:34:39.725Z">
+                            Generated: 2026-11-30T10:34:39.725Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
