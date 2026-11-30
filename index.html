@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-30T05:52:39.730Z"
+      "lastUpdated": "2026-11-30T06:58:47.578Z"
     }
   ]
 };</script>
@@ -12223,6 +12223,22 @@ standalone, or both, and the shortest and longest booking it takes. A booking
 for an event MUST take the event’s whole span — or, for a series, one
 occurrence’s (VTI-EVT-191) — and MUST be refused where that span is shorter or
 longer than the resource takes.</p>
+<p><strong>VTI-RES-013</strong> — A resource that offers the <code>guests</code> tier MUST have a guest
+link: a Trigger Link (VTI-LNK-*) whose code carries at least 256 bits of
+entropy, issued when the resource first offers <code>guests</code> and answered only to the
+resource’s managers. A guest MUST be placed in the <code>guests</code> tier of a resource
+only by presenting the code of that resource’s current link, and a VTC MUST NOT
+answer the link, or show that one exists, to any party but a manager.</p>
+<p><strong>VTI-RES-014</strong> — A manager MUST be able to rotate a resource’s guest link: a new
+link is issued and the old one revoked in the same change. A VTC MUST revoke the
+link when the resource stops offering <code>guests</code> or is retired, and MUST answer a
+code that is not the current link’s as it answers a resource the caller may not
+book (VTI-RES-051). Revoking a link MUST NOT cancel a booking made with it.</p>
+<p><em>Rationale for VTI-RES-013.</em> The <code>guests</code> tier admits parties the community does
+not otherwise know, so the only proof a guest can offer is that a manager handed
+them the link. A link is a bearer secret and travels further than intended;
+rotation is the remedy, and leaving earlier bookings standing keeps a rotation
+from becoming a way to cancel someone’s booking quietly.</p>
 <p><em>Rationale for VTI-RES-011.</em> A resource is shared, and the tiers are how a
 community keeps its van for members while letting a partner’s members book the
 hall. A booker asserting a tier would book around that promise.</p>
@@ -12328,11 +12344,11 @@ bookings an event holds:</p>
 <tbody>
 <tr>
 <td><code>vtc/resources/create</code>, <code>update</code>, <code>retire</code></td>
-<td>VTI-RES-001 – 004, 010 – 012, 041, 060, 063</td>
+<td>VTI-RES-001 – 004, 010 – 014, 041, 060, 063</td>
 </tr>
 <tr>
 <td><code>vtc/resources/show</code>, <code>list</code></td>
-<td>VTI-RES-001, 011, 051</td>
+<td>VTI-RES-001, 011, 013, 014, 051</td>
 </tr>
 <tr>
 <td><code>vtc/resources/slots/list</code></td>
@@ -15336,6 +15352,12 @@ requirements were drafted from the changes that closed them.</p>
 <td>At one community node no resources are offered: the <code>vtc/resources/*</code> operations are not served, and the events operations take no account of resource bookings</td>
 <td>Implement: serve <code>vtc/resources/*</code> 0.1 under <code>vtc.resources.manage</code>, reuse the booking pages’ availability, tier and slot rules, keep each booking with its event (move, refuse with <code>resourceTaken</code>, release), check a room’s capacity at publication, and disclose bookings only to managers, the booker and the event’s hosts</td>
 </tr>
+<tr>
+<td>VTI-RES-013, VTI-RES-014 <em>(reported)</em></td>
+<td>A resource offering the <code>guests</code> tier has a guest link, issued and rotated by its managers and shown only to them; a guest is placed in that tier only by presenting the current link’s code</td>
+<td>At one community node a resource’s <code>guests</code> tier cannot be reached: the <code>vtc/resources/*</code> 0.1 operations accept a <code>linkCode</code> but no operation issues, shows or rotates one, and the <code>Resource</code> it answers carries no link</td>
+<td>Implement: serve <code>vtc/resources/create</code>, <code>update</code>, <code>show</code> and <code>list</code> 0.2 (trustoverip/dtgwg-trust-tasks-tf), issuing the link with the <code>guests</code> tier, answering it to managers only, rotating it on <code>rotateLink</code> and revoking it when <code>guests</code> is withdrawn or the resource retired</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.8-how-to-add-an-entry" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.8-how-to-add-an-entry">§</a> F.8 How to add an entry</h4>
@@ -15623,8 +15645,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-30T05:52:39.197Z">
-                            Generated: 2026-11-30T05:52:39.197Z
+                        <time class="timestamp" datetime="2026-11-30T06:58:47.020Z">
+                            Generated: 2026-11-30T06:58:47.020Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
