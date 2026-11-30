@@ -191,6 +191,112 @@ see it as an invitee does, its time and place included, so the VTA reads that
 view from the host with the same request; it reads it only then, because reading
 it tells the host the principal looked (VTI-PEV-033).
 
+### Finding a time
+
+A principal may ask the people they would meet when they are free before holding
+an event: the host's VTA proposes candidate times, and each invitee's agent — or
+the invitee — answers each one `yes`, `ifNeedBe` or `no`. It is a community's
+scheduling poll (VTI-EVT-270 – 276) held by a person, across whatever communities
+the parties share or none. Its answers are about the invitees' calendars, so the
+rules that keep a community's poll from becoming a view of a member's calendar
+(VTI-CAL-062 – 066) hold here too.
+
+**VTI-PEV-050** — A VTA MUST hold each request to find a time in the trust context
+of the persona that holds it (the host, VTI-PEV-001), with between 2 and 30
+candidate times, each a start in an IANA time zone and a duration, the invitees,
+and a voters setting — `visible`, `hostsOnly` or `hidden` — fixed when the request
+is made. Only a party with authority in the host's context MUST be able to make,
+read, close or delete one (VTI-PEV-003).
+
+**VTI-PEV-051** — A VTA MUST invite to a request only parties the principal names,
+and only as VTI-PEV-010 allows an invitation to an event; it MUST tell each by a
+`findTime` notification (VTI-NTF-078) issued as the host (VTI-NTF-021), with the
+proof VTI-NTF-006 states for a persona, sent as the host (VTI-TRN-023,
+VTI-TRN-024). It MUST withdraw that notification when the request closes or the
+invitee is removed from it.
+
+**VTI-PEV-052** — A VTA MUST accept a find-time operation
+(`vta/findtime/invitee/*`) only as a signed Trust Task addressed to the host, whose
+proven signer is an invitee the request names, for the request it names; it MUST
+answer every other sender, and every request the sender is not invited to, as if
+the request did not exist, and MUST charge every such operation to the budget for
+senders without standing (VTI-PEV-021).
+
+**VTI-PEV-053** — A VTA MUST show an invitee the request's title, candidate times
+and voters setting, and the other invitees' answers only as the voters setting
+allows: under `visible`, each other invitee by the display name they answered
+with, or by none, never by an identifier (VTI-PEV-024); under `hostsOnly` and
+`hidden`, none. It MUST show an invitee their own answers and whether they were
+given by the invitee or by the invitee's agent.
+
+**VTI-PEV-054** — An answer MAY state that the invitee's agent gave it. A VTA MUST
+keep who gave each invitee's answers, MUST tell it to that invitee alone, and MUST
+count both alike. Once an invitee has answered a request themselves, a VTA MUST
+refuse an answer stated as their agent's for that request, and an agent's answer
+MUST replace only answers the agent gave (VTI-EVT-276).
+
+**VTI-PEV-055** — A VTA MUST show the host every invitee's answers under `visible`
+and `hostsOnly`, and under `hidden` only the count of each answer for each
+candidate time; it MUST NOT show the host who gave an answer, agent or invitee.
+
+**VTI-PEV-056** — Closing a request MAY name the candidate time chosen, in which
+case the VTA MUST make a draft event of that time held by the host (VTI-PEV-001),
+which the host then publishes and invites to as any other (VTI-PEV-010 –
+VTI-PEV-013); closing MUST NOT invite anyone by itself. A closed request MUST take
+no answer.
+
+**VTI-PEV-057** — A VTA MUST delete a request's answers a period after it closes
+that the principal sets, by default 30 days, keeping only the count of each answer
+for each candidate time, and MUST audit a request's creation, each invitation and
+its withdrawal, and its closing by reference, never a title, a candidate time or an
+answer (VTI-PEV-043).
+
+### Answering a request to find a time
+
+**VTI-PEV-060** — A VTA MAY answer a request to find a time (VTI-PEV-050) for its
+principal only where the principal has chosen to let it for that host — the
+identifier that sent the `findTime` notification — in the trust context of the
+invited identifier, and MUST stop when the principal withdraws the choice. Where
+the principal has not chosen, the VTA MUST NOT answer, and MUST hold the request
+for the principal (VTI-PEV-063). Withdrawing the choice MUST leave the answers
+already given as they stand.
+
+**VTI-PEV-061** — A VTA MUST learn of a request only from a `findTime`
+notification (VTI-NTF-078) addressed to an identifier it holds for its principal,
+and MUST read the request only with `vta/findtime/invitee/show`, signed as that
+identifier and addressed to the host (VTI-TRN-023, VTI-TRN-024). It MUST NOT ask a
+host for requests in any other way.
+
+**VTI-PEV-062** — A VTA MUST compute each candidate time's answer as VTI-CAL-064
+states, from the entries it holds for the principal in the context of the invited
+identifier and in any other context the principal's choice names, and MUST send
+one answer per candidate time and nothing else (VTI-CAL-066), stated as its own,
+signed as the invited identifier. It MAY send them again when the principal's
+calendar changes, while the request is open and the choice stands, and MUST stop
+once the principal has answered the request themselves or the request has closed.
+
+**VTI-PEV-063** — A VTA MUST let a party with authority in the context of an
+invited identifier list the requests held for it, read one, and answer it
+(`vta/findtime/invited/*`), sending the principal's answers as the invited
+identifier, stated as the principal's, with the same document identifier on a
+resend (VTI-PEV-034). It MUST NOT read a request from the host, or answer one, on
+its own account except as VTI-PEV-060 allows.
+
+*Rationale for VTI-PEV-050 – VTI-PEV-057.* A request to find a time is a scheduling
+poll a person holds, so it takes the poll's rules: the voters setting is fixed when
+made because the invitees answer on the strength of it, and the host decides what
+happens after, by making an event as any other. Its invitees are the host's own
+contacts, as an event's are, and every operation from them is charged to the
+budget for senders without standing because nothing they hold at the VTA confers
+anything there.
+
+*Rationale for VTI-PEV-060 – VTI-PEV-063.* An answer computed from a calendar
+tells the asker that the principal is busy or free at those times. The choice is
+per host, and off until made, because a person asking is a narrower and more
+personal audience than a community, and the principal decides whom their agent
+answers for them. Only one word per time leaves the VTA, as for a community's poll
+(VTI-CAL-066): the host learns whether a time suits, never why.
+
 ### What a VTA never does
 
 **VTI-PEV-040** — A VTA MUST NOT open an event to, answer an invitee operation
@@ -221,3 +327,7 @@ the `vta/events/*` family:
 | `vta/events/invitee/show`, `invitee/register`, `invitee/withdraw`, `invitee/access/show` | an invitee | VTI-PEV-020 – 024 |
 | `vta/events/invitee/mine/list` | an invitee's VTA | VTI-PEV-030, 031 |
 | `vta/events/invited/list`, `invited/show`, `invited/respond` | the invitee's client, to the invitee's own VTA | VTI-PEV-032 – 037 |
+| `vta/findtime/create`, `show`, `list`, `close`, `delete` | the principal's client | VTI-PEV-050, 051, 055 – 057 |
+| `vta/findtime/invitee/show`, `invitee/answer` | an invitee, or an invitee's VTA, to the host | VTI-PEV-052 – 054, 061, 062 |
+| `vta/findtime/invited/list`, `invited/show`, `invited/answer` | the invitee's client, to the invitee's own VTA | VTI-PEV-063 |
+| `vta/findtime/settings/set`, `settings/show` | the invitee's client, to the invitee's own VTA | VTI-PEV-060 |
