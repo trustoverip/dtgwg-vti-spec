@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-30T10:34:40.206Z"
+      "lastUpdated": "2026-11-30T12:57:24.778Z"
     }
   ]
 };</script>
@@ -7766,8 +7766,16 @@ principal changes it. Where the principal has not chosen, the VTA MUST NOT read.
 <p><strong>VTI-CAL-011</strong> — A VTA MUST read a community’s events for the principal only
 with the community’s operation for the caller’s own registrations
 (<code>vtc/events/mine/list</code>), signed as the identifier the principal holds their
-membership of that community under, and MUST NOT sign such a read as any other
-identifier it holds.</p>
+membership of that community under, and — for each persona identifier the VTA
+made a persona registration for at that community (VTI-EVT-230) — signed as that
+persona identifier alone. It MUST NOT sign such a read as any other identifier it
+holds, and MUST NOT ask for two identifiers’ registrations in one read.</p>
+<p><strong>VTI-CAL-015</strong> — A VTA MUST hold what it reads as a persona identifier apart
+from what it reads as the membership identifier, attributed to that persona, and
+MUST show such an event as <code>mine</code> under the persona. It SHOULD NOT read as a
+persona identifier in the same pass, or over the same connection, as it reads as
+the membership identifier or as another persona, and MUST stop reading as a
+persona once that persona holds no registration the community answers.</p>
 <p><strong>VTI-CAL-012</strong> — A VTA SHOULD read incrementally, asking only for what changed
 since the last read it completed for that community, and MUST keep each
 community’s answer apart from every other community’s.</p>
@@ -7783,6 +7791,13 @@ under two identifiers did so to keep them apart. A VTA that read one community�
 events as the other identifier would hand the first community the link the
 member chose not to make. Reading the member’s own registrations as the member
 tells the community nothing new: it already knows who registered.</p>
+<p><em>Rationale for VTI-CAL-015.</em> A persona registration exists so that a community
+does not learn which member stands behind a persona (VTI-EVT-230). Reading it as
+the persona tells the community only what it already holds — that the persona
+registered — but reading it beside the membership, in one request or one pass,
+would draw the very link the persona was made to withhold. The calendar still
+owes its principal the event, so it reads each identity as that identity alone,
+apart from the others.</p>
 <h3 id="what-the-calendar-shows" tabindex="-1"><a class="toc-anchor d-print-none" href="#what-the-calendar-shows">§</a> What the calendar shows</h3>
 <p><strong>VTI-CAL-020</strong> — A VTA MUST show an event in one of two tiers. An event the
 principal holds a registration for, read under VTI-CAL-011, is <strong>mine</strong> and MAY
@@ -8004,7 +8019,7 @@ the <code>vta/calendar/*</code> family:</p>
 </tr>
 <tr>
 <td><code>vta/calendar/sync</code></td>
-<td>VTI-CAL-010 – 014</td>
+<td>VTI-CAL-010 – 015</td>
 </tr>
 <tr>
 <td><code>vta/calendar/settings/show</code>, <code>settings/update</code></td>
@@ -11279,10 +11294,21 @@ counts members by role, and an event that expects a reply from its invitees
 cannot be proven anonymously (VTI-EVT-211). A persona registration MUST NOT count
 toward the member’s attendance, and an attendance badge MUST NOT be offered to the
 member for it.</p>
+<p><strong>VTI-EVT-233</strong> — A VTC MUST answer the operation for the caller’s own
+registrations (<code>vtc/events/mine/list</code>) signed as a persona identifier with that
+identifier’s persona registrations alone, though the identifier is no member’s,
+and MUST NOT answer it, or let it change, anything of the member behind the
+persona. A persona identifier holding no registration MUST be answered as any
+caller with none is.</p>
 <p><em>Rationale for VTI-EVT-230.</em> A member who does not want to be recognised at an
 event, on a <code>visible</code> roster (VTI-EVT-055), registers as another of their
 identities. The attestation proves that identity is a member’s without saying
 whose, and its tag stops one member taking two places.</p>
+<p><em>Rationale for VTI-EVT-233.</em> A persona’s registration is still the member’s plan,
+and the member’s agent owes them the event in their calendar (VTI-CAL-011,
+015). Answering a persona’s own read with its own registrations tells the
+community nothing it does not already hold, and asks it to link nothing; refusing
+it would leave a persona registration nowhere a member could see it.</p>
 <h3 id="event-rooms" tabindex="-1"><a class="toc-anchor d-print-none" href="#event-rooms">§</a> Event rooms</h3>
 <p>An event’s hosts MAY attach things to it: a community room, a board, a community
 election, or a material.</p>
@@ -11572,6 +11598,12 @@ as VTI-EVT-214 binds one, in a document signed by a key made for it alone; its t
 MUST be the answer’s only identifier. A VTC MUST NOT take an <code>anonymous</code> answer in
 a document signed by a key it knows as a member’s, a persona’s or a guest’s, MUST
 refuse an attestation carried before, and MUST NOT show the tag to anyone.</p>
+<p><strong>VTI-EVT-313</strong> — A VTC MUST show with an <code>anonymous</code> form, beside its identity,
+class and floor, the community’s verification key for class credentials and the
+deployment its predicate credential system is set up under, as it shows them to a
+member’s agent for anonymous registration, so that a respondent’s agent can obtain
+the form’s credential and attest under it without holding any credential of the
+community’s period.</p>
 <p><strong>VTI-EVT-296</strong> — A VTC MUST NOT open an <code>anonymous</code> form unless at least the
 community’s floor (VTI-EVT-217) of parties have a recorded check-in for what the
 form is for; a form below the floor MUST stay unopened and be shown to its hosts
@@ -11607,6 +11639,11 @@ in, but cannot see which credential an answer shows. Among a handful of
 attendees an anonymous answer is not anonymous — a turn of phrase identifies its
 writer — so the floor that holds an <code>anonymous</code> event (VTI-EVT-217) holds the form
 too.</p>
+<p><em>Rationale for VTI-EVT-313.</em> A form’s class credential is issued under the
+community’s verification key, which a member’s agent otherwise learns only from
+the period’s classes. A respondent need not hold those — a guest, a persona, a
+member who never registered anonymously — so the form shows the key itself, and
+its agent need fetch nothing else to answer.</p>
 <p><em>Rationale for VTI-EVT-297.</em> Results seen while answers arrive tell a host who
 answered what by when they answered; results held until the form closes, and text
 shown out of its arrival order, do not.</p>
@@ -11751,7 +11788,7 @@ an event’s or a registration’s shape):</p>
 </tr>
 <tr>
 <td><code>vtc/events/mine/list</code></td>
-<td>VTI-EVT-092, 095</td>
+<td>VTI-EVT-092, 095, 233</td>
 </tr>
 <tr>
 <td><code>vtc/events/access/show</code></td>
@@ -11904,6 +11941,10 @@ an event’s or a registration’s shape):</p>
 <tr>
 <td><code>vtc/events/feedback/create</code>, <code>show</code>, <code>answer</code>, <code>close</code>, <code>results</code></td>
 <td>VTI-EVT-290 – 294, 296 – 299</td>
+</tr>
+<tr>
+<td><code>vtc/events/feedback/show</code> 0.2 (an <code>anonymous</code> form’s verification key)</td>
+<td>VTI-EVT-313</td>
 </tr>
 <tr>
 <td><code>vtc/events/feedback/enrol</code>, <code>feedback/anonymous/answer</code></td>
@@ -15301,6 +15342,12 @@ requirements were drafted from the changes that closed them.</p>
 <td>At one VTA there is no personal agenda</td>
 <td>Implement <code>vta/calendar/agenda/*</code> 0.1 and <code>vta/calendar/list</code> 0.4</td>
 </tr>
+<tr>
+<td>VTI-CAL-011, VTI-CAL-015, VTI-EVT-233 <em>(reported)</em></td>
+<td>A VTA reads a community’s events as the membership identifier and, apart, as each persona identifier it made a persona registration for there, each read signed as that identifier alone; holds and shows a persona’s events as <code>mine</code> under the persona; and a community answers its operation for the caller’s own registrations signed as a persona identifier with that persona’s registrations</td>
+<td>At one community node <code>vtc/events/mine/list</code> answers only a member, so a persona registration is never read; at one VTA the calendar reads only as the membership identifier, so a persona’s event is not in the calendar and its sessions cannot go on the agenda</td>
+<td>Implement: answer a persona signer’s own registrations at the community; read as each persona apart at the VTA, attributing what it reads to the persona, and let the agenda take a persona registration’s sessions with seat requests sent as the persona</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5d-community-events%3A-guests-and-tickets" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5d-community-events%3A-guests-and-tickets">§</a> F.5d Community events: guests and tickets</h4>
@@ -15325,6 +15372,12 @@ requirements were drafted from the changes that closed them.</p>
 <td>An event may be a programme of sessions within its span, moving with it, with registration, tickets, check-in and attendance kept the event’s; speakers named only once they accept by their own signed request, as a persona if they choose; seats in sessions with limited room, shown as the roster setting allows and reserved by tag on an <code>anonymous</code> event; nothing else of a registrant’s plans recorded</td>
 <td>At one community node no event has sessions</td>
 <td>Implement <code>vtc/events/sessions/*</code>, <code>vtc/events/speakers/*</code> and <code>vtc/events/sessions/seats/*</code> 0.1, <code>vtc/events/update</code> 0.4’s <code>sessionOutsideEvent</code> and the <code>eventSpeaker</code> notification; and the member’s agent’s <code>vta/pcs/member/attest</code> 0.2 <code>seatReserve</code> and <code>seatRelease</code></td>
+</tr>
+<tr>
+<td>VTI-EVT-313 <em>(reported)</em></td>
+<td>An <code>anonymous</code> form shows the community’s verification key for class credentials and its deployment beside its identity, class and floor</td>
+<td>At one community node an <code>anonymous</code> form’s <code>anonymity</code> (<code>vtc/events/feedback/show</code> 0.1) names no verification key, so a respondent’s agent uses one its client passes or the period enrolment’s</td>
+<td>Implement: serve <code>vtc/events/feedback/show</code> 0.2, whose <code>anonymity</code> carries <code>verificationKey</code> and <code>deployment</code> (trustoverip/dtgwg-trust-tasks-tf <code>vtc/events/feedback/_shared/0.2</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -15646,8 +15699,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-30T10:34:39.725Z">
-                            Generated: 2026-11-30T10:34:39.725Z
+                        <time class="timestamp" datetime="2026-11-30T12:57:24.107Z">
+                            Generated: 2026-11-30T12:57:24.107Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
