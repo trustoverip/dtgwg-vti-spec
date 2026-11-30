@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-30T06:58:47.578Z"
+      "lastUpdated": "2026-11-30T07:09:45.937Z"
     }
   ]
 };</script>
@@ -15204,6 +15204,10 @@ requirements were drafted from the changes that closed them.</p>
 <td>VTI-BKG-068, VTI-NTF-069 <em>(reported, closed)</em></td>
 <td>A community node now tells each invitee of a team page by a <code>bookingHost</code> notification when the page is created naming them or its owner invites them, carrying only the community, the page’s identifier, the operation that opens it and the invitee as audience, with no period and never relayable; it withdraws it when the owner removes an invitee who had not accepted, the page is deleted or the invitee stops being an active member before accepting, and withdraws nothing when the member accepts or leaves. The notice is recorded before it is sent, by one sender. A member’s agent holds and lists it as notified and acts on it only at the member’s choice, as for any notification (OpenVTC/verifiable-trust-infrastructure#2894)</td>
 </tr>
+<tr>
+<td>VTI-RES-001 – VTI-RES-063 <em>(reported, closed)</em></td>
+<td>A community node now serves the <code>vtc/resources/*</code> 0.1 operations under <code>vtc.resources.manage</code>, unqualified or qualified by resource, its managers’ acts and a booking for an event taking the signer’s own key only. A resource offers time by the booking pages’ availability, tier and approval rules, with its own lengths and step; a booking is made only where the time is still free under one lock with every other booking, buffers and all, and a pending one holds its slot. A member’s standalone booking is an unlisted event of its own with the member its only host and party; a non-member’s is a booking alone. The events operations keep a booking with its event: an update, an occurrence’s change and a series split move or carry it or are refused <code>resourceTaken</code>, and a cancellation, a deletion, a cancelled occurrence and a retirement release it. A room’s capacity is checked at publication, at a published event’s change of capacity, at booking and at approval, and a capacity is never lowered below an event booked into it. Bookings are read only by the resource’s managers, the booker and the event’s hosts, an event only by its identifier. A resource’s link for guests is not yet answered by any operation, so its <code>guests</code> tier admits nobody (OpenVTC/verifiable-trust-infrastructure#2908)</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -15346,12 +15350,6 @@ requirements were drafted from the changes that closed them.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td>VTI-RES-001 – VTI-RES-063 <em>(reported)</em></td>
-<td>A community that offers bookable resources serves them as this chapter states, and its events operations keep the bookings an event holds with the event</td>
-<td>At one community node no resources are offered: the <code>vtc/resources/*</code> operations are not served, and the events operations take no account of resource bookings</td>
-<td>Implement: serve <code>vtc/resources/*</code> 0.1 under <code>vtc.resources.manage</code>, reuse the booking pages’ availability, tier and slot rules, keep each booking with its event (move, refuse with <code>resourceTaken</code>, release), check a room’s capacity at publication, and disclose bookings only to managers, the booker and the event’s hosts</td>
-</tr>
 <tr>
 <td>VTI-RES-013, VTI-RES-014 <em>(reported)</em></td>
 <td>A resource offering the <code>guests</code> tier has a guest link, issued and rotated by its managers and shown only to them; a guest is placed in that tier only by presenting the current link’s code</td>
@@ -15645,8 +15643,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-30T06:58:47.020Z">
-                            Generated: 2026-11-30T06:58:47.020Z
+                        <time class="timestamp" datetime="2026-11-30T07:09:45.413Z">
+                            Generated: 2026-11-30T07:09:45.413Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
