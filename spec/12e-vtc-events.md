@@ -1157,6 +1157,35 @@ VTI-EVT-090 after the poll closes, and MAY keep its counts.
 (VTI-EVT-051) again: an answer given under one promise of privacy must not be
 shown under another.
 
+#### Answered by the member's agent
+
+**VTI-EVT-274** — When a poll opens, a VTC SHOULD notify each member its audience
+admits with a `schedulingPoll` notification (VTI-NTF-075), and MUST withdraw a
+notification it sent when the poll closes or the member it was sent to is no
+longer in the poll's audience.
+
+**VTI-EVT-275** — An answer MAY state that the member's agent gave it, computed
+from the member's calendar (VTI-CAL-062 – 066), rather than the member; an answer
+that does not state so is the member's. A VTC MUST hold with a member's answers
+which of the two gave them, MUST answer it to that member, and MUST NOT disclose
+it to anyone else: the counts and the voters setting (VTI-EVT-271) treat both
+alike.
+
+**VTI-EVT-276** — Once a member has answered a poll themselves, a VTC MUST refuse
+every later answer to that poll stated as their agent's, so that the agent never
+replaces what the member chose. An answer stated as the agent's replaces only
+earlier answers the agent gave, as VTI-EVT-270 states for a member's.
+
+*Rationale for VTI-EVT-274 – 276.* Finding a time that suits a group is the poll
+answered from each person's calendar. The member's agent already holds that
+calendar, so it can answer for them — but only with the answer, never with the
+calendar: the community learns `yes`, `ifNeedBe` or `no` per time, as it would
+from the member. Who gave the answer is told to the member alone, because a
+member who lets their agent answer has said something about how they keep their
+calendar, and nobody else needs to know it. The member's own answer always wins,
+and wins for good, so an agent that recomputes after a calendar change cannot
+undo a choice the member made.
+
 ### Public pages
 
 **VTI-EVT-280** — A party with authority over a calendar MAY make it public, and an
@@ -1224,6 +1253,7 @@ an event's or a registration's shape):
 | `vtc/events/meeting/minutes/record`, `minutes/approve` | VTI-EVT-265 |
 | `vtc/events/meeting/actions/add`, `actions/update`, `actions/list` | VTI-EVT-266 – 267 |
 | `vtc/events/polls/create`, `show`, `answer`, `close` | VTI-EVT-270 – 273 |
+| `vtc/events/polls/show`, `answer` 0.2 (answered by the member's agent) | VTI-EVT-274 – 276 |
 | `vtc/events/publication/set` | VTI-EVT-280 – 282 |
 
 ### Later phases

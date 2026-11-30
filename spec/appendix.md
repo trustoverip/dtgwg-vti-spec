@@ -717,11 +717,13 @@ requirements were drafted from the changes that closed them.
 
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
+| VTI-CAL-062 – VTI-CAL-066 *(reported)* | A VTA answers a community's scheduling polls for its principal, where the principal chose so for that community, with one answer per candidate time computed from the principal's calendar, stated as its own, and stops once the principal answers | At one VTA no poll is answered for the principal: there is no answering choice, and the VTA neither learns of polls nor answers them | Implement the choice (`vta/calendar/polls/settings/*`), learning of polls from `schedulingPoll` notifications, and answering with `vtc/events/polls/answer` 0.2 stated as the agent's |
 
 #### F.5d Community events: guests and tickets
 
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
+| VTI-EVT-274 – VTI-EVT-276, VTI-NTF-075 *(reported)* | A community notifies a poll's audience with a `schedulingPoll` notification, holds whether the member or their agent gave an answer, tells it to that member alone, and refuses an agent's answer once the member answered | At one community node a poll notifies nobody, and every answer is taken as the member's | Implement the notification and `vtc/events/polls/show` and `answer` 0.2 |
 
 #### F.5e Community booking pages
 
@@ -778,6 +780,7 @@ kind names as it does to requirement identifiers).
 |---|---|---|---|---|---|---|---|---|---|
 | `election` | an election, poll or survey of a community | the community / the election's identifier | the catalogue's operation for reading one election | the identifier a credential roll names, or the community's own | nothing; the period is the voting period | yes | that the relayer is a member of the community | when voting closes | VTI-NTF-060 – VTI-NTF-063 |
 | `event` | an event of a community | the community / the event's identifier | the catalogue's operation for reading one event | the invited member's membership identifier, or a partner community's identifier | nothing; the period is the event's start and end | yes | that the relayer is a member of the community, or a partner it named | when the event ends | VTI-NTF-064 – VTI-NTF-067 |
+| `schedulingPoll` | a community's scheduling poll the member may answer | the community / the poll's identifier | the catalogue's operation for reading one poll | the member's membership identifier | nothing; no period | no | — | when the poll closes | VTI-NTF-075; issued as VTI-EVT-274 states |
 | `bookingHost` | an invitation to host a community member's team booking page | the community / the booking page's identifier | the catalogue's operation for reading one booking page | the invited member's membership identifier | nothing; no period | no | — | when the member accepts the invitation or leaves the page | VTI-NTF-069; issued as VTI-BKG-068 – VTI-BKG-069 state |
 
 ### Appendix H: Purpose registry
