@@ -630,6 +630,22 @@ or departure rather than being withdrawn, because the member's agent made that
 request and already knows the invitation is answered; a withdrawal is kept for
 what the member did not do.
 
+**VTI-NTF-075** — A notification of the kind `schedulingPoll` MUST name the
+community as the thing's holder, the poll's identifier as the thing's identifier,
+and the catalogue's operation for reading one poll as the operation that opens
+it. Its audience MUST be the identifier the member holds their membership under,
+which MUST also be the notification's addressee. It MUST state no period, and
+MUST carry nothing else of the poll: not its title, its candidate times, its
+creator or its audience (VTI-NTF-003). It MUST NOT be relayed: a poll's answers
+come only from the community's own members (VTI-EVT-270). It lapses when the poll
+closes.
+
+*Rationale for VTI-NTF-075.* The notification exists so that a member's agent can
+find a poll it may answer for them (VTI-CAL-063) without asking the community to
+list the polls the member could see — which would tell the community when the
+agent looks, and for whom. The times are read from the poll itself, by the
+member's own read, so the notification says only where to look.
+
 ### A community's received notifications
 
 **VTI-NTF-070** — A VTC MUST hold each notification it accepts, and MUST let an
