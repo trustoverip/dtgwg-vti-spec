@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-11-30T08:23:32.049Z"
+      "lastUpdated": "2026-11-30T09:04:04.352Z"
     }
   ]
 };</script>
@@ -15229,6 +15229,14 @@ requirements were drafted from the changes that closed them.</p>
 <td>VTI-EVT-274 – VTI-EVT-276, VTI-NTF-075 <em>(reported, closed)</em></td>
 <td>A community node now notifies each member a poll’s audience admits with a <code>schedulingPoll</code> notification while the poll takes answers — recorded before it is sent, carrying only the community, the poll’s identifier and the operation that opens it, never relayed — and withdraws it when the poll closes or the member leaves its audience; it holds whether the member or their agent gave an answer, tells it to that member alone (<code>vtc/events/polls/show</code> and <code>answer</code> 0.2), counts both alike, and refuses an agent’s answer with <code>memberAnswered</code> once the member answered (OpenVTC/verifiable-trust-infrastructure#2907)</td>
 </tr>
+<tr>
+<td>VTI-EVT-253 <em>(reported, closed)</em></td>
+<td>A VTA’s member engine now makes the attestation for a post to an anonymous event’s board (<code>vta/pcs/member/attest</code> 0.2: <code>boardPropose</code>, <code>boardNote</code>, <code>boardWithdraw</code>), bound to the board’s event, the board operation’s task name, the document’s <code>id</code> and a key made for that document alone, under the tag the member’s registration holds; the payload names the board and never the event, and a board whose event’s roster is not <code>anonymous</code> is refused <code>notAnonymous</code>. The VTA never sends the document; its client carries it (OpenVTC/verifiable-trust-infrastructure#2909)</td>
+</tr>
+<tr>
+<td>VTI-PEV-032 – VTI-PEV-036 <em>(reported, closed)</em></td>
+<td>A VTA now lists the invitations its principal holds from people hosting events (<code>vta/events/invited/list</code>, sending nothing to any host), and opens one (<code>invited/show</code>) or registers for or withdraws from it (<code>invited/respond</code>) only at the request of a party with standing in the invited identifier’s context, sending as the invited identifier. A retry under the same idempotency key resends the same document or is answered from the reply kept; the host’s reply is kept as a receipt, and its refusal is reported unchanged (OpenVTC/verifiable-trust-infrastructure#2909)</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -15299,12 +15307,6 @@ requirements were drafted from the changes that closed them.</p>
 </thead>
 <tbody>
 <tr>
-<td>VTI-EVT-253 <em>(reported)</em></td>
-<td>A member’s agent makes, at its principal’s request, the attestation for a post to an anonymous event’s board, bound to the board’s event and the document, and signs the document with a key made for it alone</td>
-<td>At one VTA the PCS engine makes attestations for anonymous registration, withdrawal and check-in and for persona registration only, so no agent can make the document an anonymous event’s board takes, and that board takes posts from nobody</td>
-<td>Implement <code>vta/pcs/member/attest</code> 0.2, whose operations include <code>boardPropose</code>, <code>boardNote</code> and <code>boardWithdraw</code></td>
-</tr>
-<tr>
 <td>VTI-EVT-290 – VTI-EVT-299, VTI-NTF-076 <em>(reported)</em></td>
 <td>An event’s hosts may make a feedback form, answered once each by those with a recorded check-in, in a mode fixed at its making — <code>identified</code>, <code>hostsOnly</code> or <code>anonymous</code> through the predicate credential system — with results to the hosts alone</td>
 <td>At one community node no event has a feedback form</td>
@@ -15339,14 +15341,6 @@ requirements were drafted from the changes that closed them.</p>
 <th>Resolution</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>VTI-PEV-032 – VTI-PEV-036 <em>(reported)</em></td>
-<td>A VTA lists the invitations its principal holds from people hosting events, and opens, registers for or withdraws from one only at the request of a party with authority in the invited identifier’s context, sending as the invited identifier and keeping the host’s reply as a receipt</td>
-<td>At one VTA an invitation from a person is held but nothing can answer it: no client task asks the VTA to send an invitee operation, so the invitee’s agent never registers for a person’s event</td>
-<td>Implement <code>vta/events/invited/list</code>, <code>invited/show</code> and <code>invited/respond</code> over the send-as-identifier path</td>
-</tr>
-</tbody>
 </table>
 </div><h4 id="f.5g-community-resources" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5g-community-resources">§</a> F.5g Community resources</h4>
 <div class="table-responsive-md"><table class="table table-striped table-bordered table-hover">
@@ -15652,8 +15646,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-11-30T08:23:31.593Z">
-                            Generated: 2026-11-30T08:23:31.593Z
+                        <time class="timestamp" datetime="2026-11-30T09:04:03.699Z">
+                            Generated: 2026-11-30T09:04:03.699Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
