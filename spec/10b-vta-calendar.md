@@ -28,7 +28,9 @@ community the member was interested.
 This chapter specifies the **member's calendar**: what a VTA that keeps one for
 its principal reads from the communities the principal belongs to, what it keeps,
 what it shows to whom, the reminders it fires, the feeds it serves to calendar
-applications, and the busy times it may share.
+applications, the busy times it may share, and the connectors through which it
+writes the calendar into, and reads busy time back from, a calendar the principal
+holds at a provider.
 
 A VTA is not required to keep a calendar. A VTA that keeps one MUST satisfy the
 requirements of this chapter; a VTA that does not is not bound by them. A VTA
@@ -346,6 +348,153 @@ private plan, and the agent that already holds their calendar is the place for
 it. The community needs to know only where room is short, so a seat is the one
 thing that leaves the VTA, and only when asked for.
 
+### Calendar connectors
+
+A principal who keeps a calendar at a provider — Google Calendar, Microsoft 365 or
+Outlook, or a CalDAV server such as Apple iCloud, Fastmail or Nextcloud — can have
+their VTA write their calendar there and read their free/busy back. A **connector**
+is that arrangement for one provider account. A feed (VTI-CAL-050) is read by the
+provider on its own schedule and cannot be updated in between; a connector is
+written by the VTA when something changes, and is the only way the VTA learns when
+the principal is busy elsewhere.
+
+**VTI-CAL-100** — A connector MUST belong to one trust context. A VTA MUST let only
+a party with standing in every context a connector writes or counts busy time in
+create, read, change or remove it, MUST answer any other party as though the
+connector did not exist, and MUST stop writing a context's entries, and remove what
+it wrote of them, when the party that configured that context loses standing in it.
+
+**VTI-CAL-101** — Where the provider is authorized by OAuth 2.0, a VTA MUST use the
+authorization code grant with PKCE (RFC 7636, method `S256`). It MUST mint the code
+verifier and keep it to itself, MUST bind the request to the connector with a
+`state` carrying at least 256 bits of randomness, accepted once and only for that
+connector, and MUST let the request expire within ten minutes. A VTA MUST NOT write
+to or read from the provider for a connector before its grant completes.
+
+**VTI-CAL-102** — The provider MUST redirect the principal's browser to an address
+the principal's client controls — a loopback address (RFC 8252 §7.3) or the
+client's own redirect address — and the client MUST relay the code to the VTA in a
+catalogue task. A VTA MAY instead receive the redirect itself, only as a
+foreign-protocol interface (VTI-OPS-095 – VTI-OPS-099) serving the exchange the
+connector's creation began. A VTA MUST NOT accept a code outside an exchange it
+began.
+
+**VTI-CAL-103** — A VTA MUST write only into a calendar it created at the provider
+for the connector, and MUST NOT create, change or delete anything in any other of
+the principal's calendars there. What it writes of each community's entries MUST be
+what the principal chose for that community: `off`, nothing; `busy`, the entry's
+times marked busy and nothing else; `titles`, the entry's title and times. A
+context the principal did not name MUST be written as `off`.
+
+**VTI-CAL-104** — A VTA MUST NOT write access details (VTI-EVT-060), registrants,
+answers, receipts, a description, a place, attendees, any identifier of the
+principal or any identifier of a community. It MUST write a `notified` entry, if at
+all, only as busy time with no title, and MUST NOT ask the provider to invite
+anyone or to remind the principal: the VTA reminds them itself (VTI-CAL-040).
+
+**VTI-CAL-105** — A VTA MUST ask the provider for the narrowest access that serves
+the connector: where the provider offers one, access limited to calendars the VTA
+itself created; free/busy access only where the principal turned on reading busy
+time back, and where the provider offers it, access to free/busy alone. A VTA MUST
+NOT ask for access to mail, contacts or the principal's identity at the provider.
+
+**VTI-CAL-106** — A VTA MUST keep a connector's credential — a refresh token, an
+access token, an app-specific password — encrypted at rest under a key only it
+holds, MUST NOT answer, log, audit or export it, and MUST erase it when it is
+replaced or the connector is removed. A client MUST carry a password to the VTA
+only sealed to the VTA, never as a member of a payload in the clear. A VTA MUST NOT
+carry a connector's credential in a backup: a restored VTA asks the principal to
+grant access again.
+
+**VTI-CAL-107** — A VTA MUST reach a provider only over HTTPS, only at the
+provider's published endpoints for authorization, tokens, calendars and free/busy
+— or, for CalDAV, at the server the principal named — and MUST bound each request's
+time and size and refuse a redirect to any other host. An operator MAY restrict the
+providers and CalDAV servers its VTA reaches; a VTA that cannot reach a provider
+MUST refuse to create a connector to it.
+
+**VTI-CAL-108** — A VTA MUST be the single owner of retrying every write: it MUST
+record each change before sending it, MUST make each write idempotent so that
+sending it again changes nothing, MUST wait longer between attempts after each
+failure and at least as long as the provider asks, and MUST show the connector as
+failing, with the class of the last failure and never the provider's message, while
+it retries. When the provider no longer honours the grant, a VTA MUST stop writing
+and reading for the connector until the principal grants access again.
+
+**VTI-CAL-109** — A VTA MUST give each entry it writes an identifier derived from the
+connector and the event (and occurrence), never stable across connectors or across
+feeds (VTI-CAL-053). It MUST update what it wrote when the entry changes, and MUST
+remove it when the event is cancelled, the notification is withdrawn, the
+principal's registration ends, or the community's mode becomes `off`; a change of
+mode from `titles` to `busy` MUST remove the titles.
+
+**VTI-CAL-110** — Where the principal turned on reading busy time back, a VTA MUST
+read from the provider only intervals: through the provider's free/busy facility
+where it has one, and otherwise by reading only start, end and whether the time is
+marked free, discarding everything else as it is read. A VTA MUST widen what it
+reads to whole quarter hours, merge it, and MUST NOT hold it more than ninety days
+ahead.
+
+**VTI-CAL-111** — A VTA SHOULD read busy time again at least every hour and MUST NOT
+read it more often than every fifteen minutes for one connector, except once when
+the principal turns reading on. It MUST discard what it read when the principal
+turns reading off or removes the connector.
+
+**VTI-CAL-112** — A VTA MUST NOT read busy time from a calendar it created for any
+connector, and MUST NOT count as busy an interval that only reflects an entry it
+wrote itself.
+
+**VTI-CAL-113** — Busy time read back MUST count only in the trust contexts the
+principal named for the connector — by default, the connector's own context — and
+there MUST count as an entry the principal is `going` to for VTI-CAL-061 and
+VTI-CAL-064. A VTA MAY show it to the principal as busy time, with no title,
+provider or calendar named, and MUST NOT disclose it except as VTI-CAL-061 and
+VTI-CAL-066 allow.
+
+**VTI-CAL-114** — A VTA SHOULD tell the principal, before they create a connector or
+choose `titles` for a community, that the provider will hold what is written and
+can read it, and that the provider learns that the account is connected to a VTA.
+
+**VTI-CAL-115** — A VTA MAY limit how many connectors a principal holds. Each
+connector MUST be independent: removing or failing one MUST NOT change what another
+writes or reads.
+
+**VTI-CAL-116** — When a connector is removed, a VTA MUST stop writing and reading at
+once, MUST delete the calendar it created at the provider unless the principal
+asked to keep it, MUST revoke the grant at the provider where the provider offers
+revocation, MUST erase the credential and discard the busy time read, and only then
+forget the connector.
+
+**VTI-CAL-117** — A VTA MUST NOT fail or delay a task of the principal's because a
+provider is unreachable: writing and reading a provider happen after, and apart
+from, the calendar's own operations.
+
+**VTI-CAL-118** — A VTA MUST audit the creation of a connector, the completion and
+renewal of its grant, a change of what it writes or counts, its removal, and its
+entering or leaving the failing and reauthorization states — by the connector's
+identifier and provider, and never with a credential, a code, the provider
+account's name or address, or an entry's title.
+
+*Rationale for VTI-CAL-100 – VTI-CAL-118.* A provider calendar is where a member's
+phone, laptop and colleagues already look, so a VTA that cannot reach it leaves
+the member copying events by hand or holding two calendars that disagree. But a
+connector hands the member's calendar to a company that reads what it holds, and
+gives the VTA a long-lived key to an account the member uses for everything else.
+Each rule narrows one of those. The VTA writes into a calendar of its own, so it
+never touches the member's other events and removing it removes everything it
+wrote; the mode is chosen per community and `off` is always there, so a community
+the member keeps quiet stays quiet; nothing that admits anyone to an event, or
+names the member or the community, is written at all. The grant is asked for at
+the narrowest scope the provider offers and is redeemed only by the VTA, whose
+verifier never leaves it, so the code the browser carries back is useless to
+anyone who copies it; the client relays it, so the VTA needs no inbound route,
+which a VTA running in an enclave or behind its operator's firewall does not have.
+Reading busy time back is the other half of booking pages (VTI-BKG-040) and
+scheduling polls (VTI-CAL-064): without it, a member booked solid at work is
+offered to everyone as free. It is read as intervals only, never kept beyond what
+VTI-CAL-061 may share, and counted only where the member says, because a work
+calendar's shape is exactly what a member may keep from a community.
+
 ### Settings and audit
 
 **VTI-CAL-070** — A VTA MUST let a party with authority in a context read and
@@ -375,3 +524,4 @@ the `vta/calendar/*` family:
 | `vta/calendar/busy/share` | VTI-CAL-060 – 061 |
 | `vta/calendar/polls/settings/set`, `polls/settings/show` | VTI-CAL-062 – 066 |
 | `vta/calendar/agenda/add`, `agenda/remove`, `agenda/list`, and `vta/calendar/list` 0.4 (session entries) | VTI-CAL-080 – 084 |
+| `vta/calendar/connectors/create`, `connectors/authorize/complete`, `connectors/list`, `connectors/show`, `connectors/update`, `connectors/remove` | VTI-CAL-100 – 118 |
