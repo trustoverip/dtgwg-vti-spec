@@ -734,6 +734,7 @@ requirements were drafted from the changes that closed them.
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
 | VTI-EVT-274 – VTI-EVT-276, VTI-NTF-075 *(reported)* | A community notifies a poll's audience with a `schedulingPoll` notification, holds whether the member or their agent gave an answer, tells it to that member alone, and refuses an agent's answer once the member answered | At one community node a poll notifies nobody, and every answer is taken as the member's | Implement the notification and `vtc/events/polls/show` and `answer` 0.2 |
+| VTI-EVT-253 *(reported)* | A member's agent makes, at its principal's request, the attestation for a post to an anonymous event's board, bound to the board's event and the document, and signs the document with a key made for it alone | At one VTA the PCS engine makes attestations for anonymous registration, withdrawal and check-in and for persona registration only, so no agent can make the document an anonymous event's board takes, and that board takes posts from nobody | Implement `vta/pcs/member/attest` 0.2, whose operations include `boardPropose`, `boardNote` and `boardWithdraw` |
 
 #### F.5e Community booking pages
 
@@ -744,6 +745,7 @@ requirements were drafted from the changes that closed them.
 
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
+| VTI-PEV-032 – VTI-PEV-036 *(reported)* | A VTA lists the invitations its principal holds from people hosting events, and opens, registers for or withdraws from one only at the request of a party with authority in the invited identifier's context, sending as the invited identifier and keeping the host's reply as a receipt | At one VTA an invitation from a person is held but nothing can answer it: no client task asks the VTA to send an invitee operation, so the invitee's agent never registers for a person's event | Implement `vta/events/invited/list`, `invited/show` and `invited/respond` over the send-as-identifier path |
 
 #### F.5g Community resources
 
