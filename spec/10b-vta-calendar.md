@@ -381,7 +381,8 @@ connector's creation began. A VTA MUST NOT accept a code outside an exchange it
 began.
 
 **VTI-CAL-103** — A VTA MUST write only into a calendar it created at the provider
-for the connector, and MUST NOT create, change or delete anything in any other of
+for the connector — one for each context the connector writes (VTI-CAL-127) — and
+MUST NOT create, change or delete anything in any other of
 the principal's calendars there. What it writes of each community's entries MUST be
 what the principal chose for that community: `off`, nothing; `busy`, the entry's
 times marked busy and nothing else; `titles`, the entry's title and times. A
@@ -580,6 +581,61 @@ a password, so it is sealed, never answered and never backed up, and only the
 intervals are kept of what it returns. Telling the client what will work lets it offer
 only that, rather than a choice that fails at the provider.
 
+#### One connector, several contexts
+
+A principal with several trust contexts — say, work and personal — signs in to a
+provider once, and that one connector serves every context they choose. Each context it
+writes gets a calendar of its own in that account, so the principal can show, hide or
+colour each there, and taking a context off removes only its calendar.
+
+**VTI-CAL-127** — A connector MUST serve every trust context its write coverage names,
+and a VTA MUST create at the provider, under the connector's one grant, a separate
+calendar for each context the connector writes, MUST write each context's entries only
+into that context's calendar, and MUST answer, for each, its name and whether it is
+being created, is written, is being removed or has gone missing at the provider. A VTA
+MUST name a context's calendar as the principal chose or, if they did not, from the
+context, and MUST NOT put an identifier of the principal or of a community in the name
+(VTI-CAL-104).
+
+**VTI-CAL-128** — A VTA MUST let a context be added to a connector only by a party with
+standing in it (VTI-CAL-100), MUST create that context's calendar before writing into it,
+and MUST NOT write into another context's calendar meanwhile.
+
+**VTI-CAL-129** — When a context stops being served — because the principal took it off,
+the party that configured it lost standing there (VTI-CAL-100), or the connector was
+removed — a VTA MUST stop writing that context at once and MUST delete that context's
+calendar at the provider with everything it wrote there, unless the principal asked to
+keep it when removing the connector (VTI-CAL-116). Busy time read back MUST stop
+counting in that context at the same moment (VTI-CAL-113).
+
+**VTI-CAL-130** — Asked for the connectors of no particular context, a VTA MUST answer
+each connector the caller has standing in every context of exactly once, however many
+contexts it serves, and MUST answer nothing of a connector serving a context the caller
+has no standing in (VTI-CAL-100).
+
+**VTI-CAL-131** — Before a principal adds a context to a connector, a VTA SHOULD tell
+them that the provider will hold that context's entries in the same account as the
+others, and so can relate them to one another and to everything else it holds there.
+
+**VTI-CAL-132** — For a provider or a way in that a VTA does not offer (VTI-CAL-119,
+125), it MUST answer why, as one of: no client is configured and its software ships
+none; its software ships one but the operator turned built-in clients off and configured
+none; no client admits that kind of redirect address; no client is enabled for device
+authorization; the provider's device flow does not admit calendar access; the operator
+turned the provider off; the provider cannot be reached. It MUST NOT answer anything of
+the client's configuration beyond the reason.
+
+*Rationale for VTI-CAL-127 – VTI-CAL-132.* Signing in again for every context would
+ask the principal to grant the same account several times and leave several grants to
+look after. One grant serving several contexts asks once. Keeping a calendar per context
+in that account keeps the contexts as separable at the provider as the principal wants
+— shown together, hidden, coloured — and makes taking one away exact: its calendar goes,
+the others stay. The trade is stated plainly before it is made: the provider sees every
+context sent to that account and can relate them, which a principal keeping work and
+personal apart may not want. And a member whose VTA offers only some providers should
+be told what would change that, so the reason is answered precisely enough for a client
+to show the operator the fix — and no more, so it reveals nothing of the configuration.
+
 ### Settings and audit
 
 **VTI-CAL-070** — A VTA MUST let a party with authority in a context read and
@@ -611,3 +667,4 @@ the `vta/calendar/*` family:
 | `vta/calendar/agenda/add`, `agenda/remove`, `agenda/list`, and `vta/calendar/list` 0.4 (session entries) | VTI-CAL-080 – 084 |
 | `vta/calendar/connectors/create`, `connectors/authorize/complete`, `connectors/list`, `connectors/show`, `connectors/update`, `connectors/remove` | VTI-CAL-100 – 118 |
 | `vta/calendar/connectors/create`, `connectors/update`, `connectors/list`, `connectors/show` 0.2 (device code, `icsBusy`), `connectors/providers/list` | VTI-CAL-119 – 126 |
+| `vta/calendar/connectors/create`, `connectors/update`, `connectors/list`, `connectors/show`, `connectors/remove` 0.3 (a calendar per context), `connectors/providers/list` 0.2 (reasons) | VTI-CAL-127 – 132 |
