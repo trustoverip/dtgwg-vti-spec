@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-01T18:38:09.892Z"
+      "lastUpdated": "2026-12-01T20:50:22.175Z"
     }
   ]
 };</script>
@@ -15651,6 +15651,10 @@ requirements were drafted from the changes that closed them.</p>
 <td>VTI-CAL-100 – VTI-CAL-118 <em>(reported, closed)</em></td>
 <td>A VTA now serves <code>vta/calendar/connectors/*</code> 0.1 with Google Calendar, Microsoft Graph and CalDAV adapters (OpenVTC/verifiable-trust-infrastructure#2949, #2951): an OAuth 2.0 grant with PKCE whose code the client relays and the VTA alone redeems, or a CalDAV password sealed to the VTA; the credential wrapped at rest, never answered, logged or backed up, a rotated Microsoft refresh token replacing the kept one; writing only into a calendar it created, per community <code>off</code>, <code>busy</code> or <code>titles</code>, under identifiers derived from the connector and the event, with itself as the single retry owner; that calendar found again rather than made twice, a CalDAV connector recorded before its calendar is made and an interrupted creation undone; free/busy read back as quarter-hour intervals from every calendar but its own and counted only in the contexts the principal names; and removal deleting its calendar, revoking the grant where the provider offers it and erasing the credential</td>
 </tr>
+<tr>
+<td>VTI-CAL-119 – VTI-CAL-126 <em>(reported, closed)</em></td>
+<td>A VTA now serves <code>vta/calendar/connectors/*</code> 0.2 and <code>vta/calendar/connectors/providers/list/0.1</code> (OpenVTC/verifiable-trust-infrastructure#2972): it answers a party with standing which providers it offers and by which ways in, never a client identifier or secret and never a device code for Google; it takes a Microsoft grant by a device code only through a client allowed public client flows, answers the user code once to the party that asked and never records it, keeps the device code sealed, polls the token endpoint itself no sooner than the provider’s interval and more slowly after each <code>slow_down</code>, shows the connector <code>awaitingUser</code> meanwhile, and on a refusal or expiry shows the class and needs a grant again — a renewal keeping the earlier grant; an <code>icsBusy</code> connector reads a sealed private iCalendar address over HTTPS for start, end and free or cancelled alone, refuses an address answering no iCalendar object and writes nothing; and the device authorization’s opening and outcome and an address’s replacement are audited by connector and provider alone. The client offers a device code first where the VTA does and an authorization code when an organisation refuses it. Removing an <code>icsBusy</code> connector is listed in F.5c</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -15702,10 +15706,10 @@ requirements were drafted from the changes that closed them.</p>
 </thead>
 <tbody>
 <tr>
-<td>VTI-CAL-119 – VTI-CAL-126 <em>(reported)</em></td>
-<td>A VTA offers each provider by the ways in it can complete — an authorization code, a device code it polls for itself where the provider’s device flow admits calendar access (never for Google), a CalDAV password, or a private iCalendar address for busy time alone, sealed, writing nothing — answers a party with standing which ways it offers, and keeps a device authorization’s user code to the party that asked, unrecorded for redelivery</td>
-<td>At one VTA, connectors take a grant only by an authorization code the client relays; <code>vta/calendar/connectors/*</code> 0.2 and <code>vta/calendar/connectors/providers/list/0.1</code> (trustoverip/dtgwg-trust-tasks-tf, connectors by device code, provider discovery and busy time from an iCal address) are not served</td>
-<td>Implement: serve the 0.2 connector tasks and <code>providers/list</code>; a device-code grant for Microsoft polled by the VTA; an <code>icsBusy</code> connector reading a sealed iCalendar address for intervals only; and move this row to F.7</td>
+<td>VTI-CAL-116, VTI-CAL-123 <em>(reported)</em></td>
+<td>The principal can remove any connector, a connector for busy time alone included, and a node answers each operation in the shape its version publishes</td>
+<td><code>vta/calendar/connectors/remove</code> has only a 0.1, whose connector cannot name the <code>icsBusy</code> provider; at one VTA such a connector is removed and answered in the 0.2 connector shape (OpenVTC/verifiable-trust-infrastructure#2972)</td>
+<td>Publish <code>vta/calendar/connectors/remove/0.2</code> answering the 0.2 connector (trustoverip/dtgwg-trust-tasks-tf), serve it, and close this row</td>
 </tr>
 </tbody>
 </table>
@@ -16050,8 +16054,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-01T18:38:09.413Z">
-                            Generated: 2026-12-01T18:38:09.413Z
+                        <time class="timestamp" datetime="2026-12-01T20:50:21.613Z">
+                            Generated: 2026-12-01T20:50:21.613Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
