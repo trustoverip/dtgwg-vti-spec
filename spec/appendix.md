@@ -741,6 +741,7 @@ requirements were drafted from the changes that closed them.
 
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
+| VTI-CAL-119 – VTI-CAL-126 *(reported)* | A VTA offers each provider by the ways in it can complete — an authorization code, a device code it polls for itself where the provider's device flow admits calendar access (never for Google), a CalDAV password, or a private iCalendar address for busy time alone, sealed, writing nothing — answers a party with standing which ways it offers, and keeps a device authorization's user code to the party that asked, unrecorded for redelivery | At one VTA, connectors take a grant only by an authorization code the client relays; `vta/calendar/connectors/*` 0.2 and `vta/calendar/connectors/providers/list/0.1` (trustoverip/dtgwg-trust-tasks-tf, connectors by device code, provider discovery and busy time from an iCal address) are not served | Implement: serve the 0.2 connector tasks and `providers/list`; a device-code grant for Microsoft polled by the VTA; an `icsBusy` connector reading a sealed iCalendar address for intervals only; and move this row to F.7 |
 
 #### F.5d Community events: guests and tickets
 
