@@ -743,6 +743,7 @@ requirements were drafted from the changes that closed them.
 
 | Requirement | This specification requires | Reported behaviour | Resolution |
 |---|---|---|---|
+| VTI-CAL-127 – VTI-CAL-132 *(reported)* | One connector serves every context it writes, with a calendar of its own at the provider for each, created before it is written, deleted with what was written when the context stops being served; listed once across contexts; and, for a provider or way in not offered, the precise reason | At one VTA a connector already writes several contexts (`coverage`) and counts busy time in several (`busy.contextIds`), but writes them all into one calendar at the provider, answers no per-context calendar, cannot drop one context's entries by deleting a calendar, and answers only `notConfigured`, `disabledByOperator` or `unreachable` for what it does not offer | Implement `vta/calendar/connectors/*` 0.3 and `connectors/providers/list` 0.2 (trustoverip/dtgwg-trust-tasks-tf#1471): a calendar per covered context; create on add, delete on drop or loss of standing; `calendars` in every answer; the reasons of VTI-CAL-132 |
 
 #### F.5d Community events: guests and tickets
 
