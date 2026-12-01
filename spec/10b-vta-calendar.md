@@ -364,8 +364,9 @@ create, read, change or remove it, MUST answer any other party as though the
 connector did not exist, and MUST stop writing a context's entries, and remove what
 it wrote of them, when the party that configured that context loses standing in it.
 
-**VTI-CAL-101** — Where the provider is authorized by OAuth 2.0, a VTA MUST use the
-authorization code grant with PKCE (RFC 7636, method `S256`). It MUST mint the code
+**VTI-CAL-101** — Where the provider is authorized by OAuth 2.0 and the grant is taken
+by an authorization code, a VTA MUST use the authorization code grant with PKCE
+(RFC 7636, method `S256`); a grant taken by a device code follows VTI-CAL-120 instead. It MUST mint the code
 verifier and keep it to itself, MUST bind the request to the connector with a
 `state` carrying at least 256 bits of randomness, accepted once and only for that
 connector, and MUST let the request expire within ten minutes. A VTA MUST NOT write
@@ -495,6 +496,90 @@ offered to everyone as free. It is read as intervals only, never kept beyond wha
 VTI-CAL-061 may share, and counted only where the member says, because a work
 calendar's shape is exactly what a member may keep from a community.
 
+#### Ways in
+
+A provider is reached by whatever costs the principal least while meeting the
+requirements above, and the ways differ by provider: an authorization code relayed by
+the principal's client (VTI-CAL-101, 102); a device code the principal enters at the
+provider while the VTA, wherever it runs, takes the grant itself (the OAuth 2.0 Device
+Authorization Grant, RFC 8628); an app-specific password for a CalDAV server; or — for
+busy time alone — a private iCalendar address the principal already holds, such as a
+Google calendar's secret address in iCal format or a calendar published as ICS.
+
+**VTI-CAL-119** — A VTA MUST offer for each provider only the ways in it can complete
+for the scopes of VTI-CAL-105, and SHOULD recommend first the one that asks least of
+the principal. It MUST NOT offer a device code for a provider whose device flow does
+not admit those scopes; Google's device flow admits no calendar scope, so a VTA MUST
+NOT offer one for Google. A client SHOULD offer the principal only the ways the VTA
+offers, in the order it recommends them.
+
+**VTI-CAL-120** — Where a VTA takes a grant by a device code, it MUST ask the provider
+for a device authorization only at the request of a party with standing under
+VTI-CAL-100, for the scopes of VTI-CAL-105 alone, and MUST answer that party the user
+code, the address where it is entered (and the address with the code in it, where the
+provider gives one) and when it expires. The VTA itself MUST poll the provider's token
+endpoint, no more often than the provider's interval, and more slowly each time the
+provider asks it to (RFC 8628 §3.5); it MUST NOT accept a device code or a grant
+relayed by any party, and MUST NOT write to or read from the provider before the
+grant is issued. While the device authorization is open the connector MUST show as
+awaiting the principal.
+
+**VTI-CAL-121** — A user code admits whoever enters it to the grant, so a VTA MUST
+answer it only to the party that asked, in the answer to that request; MUST NOT record
+that answer for redelivery, log it or audit it; and MUST NOT hold more than one open
+device authorization for a connector. A client SHOULD show the user code only to the
+principal and tell them to enter it only at the provider's own address, and only when
+their own client is showing it to them.
+
+**VTI-CAL-122** — A VTA MUST stop polling when the provider issues the grant, refuses
+it or lets the device authorization expire, and MUST show a refused or expired one as
+needing a grant again, with the class of the outcome. Where a device authorization was
+opened to renew a grant, a refused or expired one MUST leave the earlier grant in use.
+An organisation can forbid the device flow for its accounts; a refusal for that reason
+is shown as a refusal, and the client SHOULD then offer an authorization code.
+
+**VTI-CAL-123** — A connector for busy time alone reads a private iCalendar address
+the principal supplies and MUST write nothing. It has no grant and no provider
+calendar of its own; what it reads follows VTI-CAL-110 – 113 as for any connector.
+
+**VTI-CAL-124** — Whoever holds a private iCalendar address reads the calendar, so a
+VTA MUST treat it as a connector's credential under VTI-CAL-106: a client MUST carry it
+to the VTA only sealed to the VTA, and a VTA MUST NOT answer, log, audit, export or
+back it up. A VTA MUST fetch it only over HTTPS under VTI-CAL-107, with the cadence of
+VTI-CAL-111, MUST keep of each event only its start, its end and whether it is marked
+free or cancelled, discarding everything else as it is read, and MUST refuse an address
+that does not answer with an iCalendar object.
+
+**VTI-CAL-125** — A VTA MUST answer a party with standing which providers it offers and
+by which ways in — for an authorization code, the kinds of redirect address its clients
+accept; whether a client its software ships with stands behind a way; and, for CalDAV,
+the servers its operator lets it reach — and MUST NOT answer a client identifier, a
+client secret or anything of another party's connector.
+
+**VTI-CAL-126** — The audit of VTI-CAL-118 MUST also record the opening of a device
+authorization and its outcome, and the replacement of an iCalendar address, by the
+connector's identifier and provider, never with a user code, a device code or an
+address.
+
+*Rationale for VTI-CAL-119 – VTI-CAL-126.* A VTA is the principal's agent, but it runs
+elsewhere, and asking the principal to register an application with each provider, or
+to catch a redirect on the machine the VTA runs on, would keep most members from
+connecting at all. Each provider leaves a different easiest way that is still safe.
+Apple issues app-specific passwords for exactly this purpose. Microsoft lets a public
+client take a grant by a device code: the principal enters a short code at
+microsoft.com/devicelogin on any device, and the VTA, which holds no browser, polls for
+the grant itself, so nothing passes through the client at all. Google does not admit
+calendar access by that flow, so a Google grant is an authorization code caught by the
+principal's own client. And a member who wants only to stop being offered when they
+are busy can hand over a private iCalendar address with no grant at all. The device
+code carries the flow's known weakness — whoever enters a code grants their account to
+whoever asked for it — which is why it is opened only for a party with standing,
+shown only to that party, never redelivered, and why an organisation that forbids it is
+answered with an authorization code instead. An iCalendar address is as much a key as
+a password, so it is sealed, never answered and never backed up, and only the
+intervals are kept of what it returns. Telling the client what will work lets it offer
+only that, rather than a choice that fails at the provider.
+
 ### Settings and audit
 
 **VTI-CAL-070** — A VTA MUST let a party with authority in a context read and
@@ -525,3 +610,4 @@ the `vta/calendar/*` family:
 | `vta/calendar/polls/settings/set`, `polls/settings/show` | VTI-CAL-062 – 066 |
 | `vta/calendar/agenda/add`, `agenda/remove`, `agenda/list`, and `vta/calendar/list` 0.4 (session entries) | VTI-CAL-080 – 084 |
 | `vta/calendar/connectors/create`, `connectors/authorize/complete`, `connectors/list`, `connectors/show`, `connectors/update`, `connectors/remove` | VTI-CAL-100 – 118 |
+| `vta/calendar/connectors/create`, `connectors/update`, `connectors/list`, `connectors/show` 0.2 (device code, `icsBusy`), `connectors/providers/list` | VTI-CAL-119 – 126 |
