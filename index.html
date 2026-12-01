@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-01T20:50:22.175Z"
+      "lastUpdated": "2026-12-01T21:30:49.612Z"
     }
   ]
 };</script>
@@ -15655,6 +15655,10 @@ requirements were drafted from the changes that closed them.</p>
 <td>VTI-CAL-119 – VTI-CAL-126 <em>(reported, closed)</em></td>
 <td>A VTA now serves <code>vta/calendar/connectors/*</code> 0.2 and <code>vta/calendar/connectors/providers/list/0.1</code> (OpenVTC/verifiable-trust-infrastructure#2972): it answers a party with standing which providers it offers and by which ways in, never a client identifier or secret and never a device code for Google; it takes a Microsoft grant by a device code only through a client allowed public client flows, answers the user code once to the party that asked and never records it, keeps the device code sealed, polls the token endpoint itself no sooner than the provider’s interval and more slowly after each <code>slow_down</code>, shows the connector <code>awaitingUser</code> meanwhile, and on a refusal or expiry shows the class and needs a grant again — a renewal keeping the earlier grant; an <code>icsBusy</code> connector reads a sealed private iCalendar address over HTTPS for start, end and free or cancelled alone, refuses an address answering no iCalendar object and writes nothing; and the device authorization’s opening and outcome and an address’s replacement are audited by connector and provider alone. The client offers a device code first where the VTA does and an authorization code when an organisation refuses it. Removing an <code>icsBusy</code> connector is listed in F.5c</td>
 </tr>
+<tr>
+<td>VTI-CAL-116, VTI-CAL-123 <em>(reported, closed)</em></td>
+<td>A VTA now serves <code>vta/calendar/connectors/remove/0.2</code> (trustoverip/dtgwg-trust-tasks-tf#1469), answering any connector, one for busy time alone included, in the 0.2 shape, and closing an open device authorization at once; <code>remove/0.1</code>, still served, answers a connector its version cannot describe as <code>notFound</code> (OpenVTC/verifiable-trust-infrastructure#2978)</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -15704,14 +15708,6 @@ requirements were drafted from the changes that closed them.</p>
 <th>Resolution</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>VTI-CAL-116, VTI-CAL-123 <em>(reported)</em></td>
-<td>The principal can remove any connector, a connector for busy time alone included, and a node answers each operation in the shape its version publishes</td>
-<td><code>vta/calendar/connectors/remove</code> has only a 0.1, whose connector cannot name the <code>icsBusy</code> provider; at one VTA such a connector is removed and answered in the 0.2 connector shape (OpenVTC/verifiable-trust-infrastructure#2972)</td>
-<td>Publish <code>vta/calendar/connectors/remove/0.2</code> answering the 0.2 connector (trustoverip/dtgwg-trust-tasks-tf), serve it, and close this row</td>
-</tr>
-</tbody>
 </table>
 </div><h4 id="f.5d-community-events%3A-guests-and-tickets" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5d-community-events%3A-guests-and-tickets">§</a> F.5d Community events: guests and tickets</h4>
 <div class="table-responsive-md"><table class="table table-striped table-bordered table-hover">
@@ -16054,8 +16050,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-01T20:50:21.613Z">
-                            Generated: 2026-12-01T20:50:21.613Z
+                        <time class="timestamp" datetime="2026-12-01T21:30:49.107Z">
+                            Generated: 2026-12-01T21:30:49.107Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
