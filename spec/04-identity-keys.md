@@ -670,6 +670,8 @@ requirement not listed binds every service DID whatever its level.
 | VTI-KEY-170 – VTI-KEY-173 (method eligibility) | — : VTI-KEY-004 | ✓ | ✓ |
 | VTI-KEY-180 – VTI-KEY-183 (approving changes) | — | ✓ | ✓ |
 | VTI-KEY-184, its X25519 clause (no X25519 key computed from an Ed25519 key) | SHOULD, for a new identity | ✓ | ✓ |
+| VTI-KEY-222 (requiring a published cryptosuite's proof) | — : one key signs all | ✓ | ✓ |
+| VTI-KEY-223 (post-quantum keys beside classical ones) | — | SHOULD | SHOULD |
 
 VTI-KEY-210 to VTI-KEY-221 bind wherever a threshold custodian is used.
 
@@ -682,6 +684,11 @@ is, so that an operator receives it without choosing, and MAY let the descriptio
 of a kind of service — such as a DID template — set a floor below which that kind
 is not created. Neither the default nor the floor MAY exceed what the operator can
 raise: a level is always the operator's to increase.
+
+**VTI-KEY-224** — Where an identifier method supports next-key commitments, a VTA
+SHOULD commit a next update key in every version it publishes of an identity it
+holds the update key of, at every level, and SHOULD do so by default without the
+operator choosing it.
 
 **VTI-KEY-197** — A service DID at level 2 or 3 MUST declare its level in its
 identifier document, in a top-level `keyAssurance` member: an object whose `level`
@@ -1028,6 +1035,30 @@ of its algorithms — a verifier that has not implemented ML-DSA checks the
 Ed25519 proof — without letting an algorithm the verifier has retired veto an
 artefact it can otherwise establish.
 
+**VTI-KEY-222** — Where an identity's current document binds to `attestation`
+keys of more than one algorithm, those keys are the publication VTI-KEY-105 asks
+for: each names a cryptosuite the identity's attestation artefacts carry. A
+verifier that implements the cryptosuite of such a key SHOULD require a verifying
+proof under it (VTI-KEY-104). A VTA, a VTC and a VTN MUST apply that policy when
+they verify an attestation artefact, so that an artefact from which a proof has
+been stripped is refused by every node able to check the stripped proof.
+
+**VTI-KEY-223** — An identity at level 2 or 3 SHOULD bind to `attestation`, beside
+its classical signing key, a key of a post-quantum signature algorithm for which a
+cryptosuite is defined, and SHOULD bind to `messaging`, beside its classical key,
+a key for a post-quantum or hybrid key-encapsulation mechanism wherever a
+transport it advertises defines one. A node MUST NOT bind a key of an algorithm
+whose cryptosuite or transport binding it cannot itself use.
+
+*Note — choosing post-quantum algorithms.* The choice is the one the
+specifications a node speaks define, not the strongest parameter set available:
+a key no verifier can check protects nothing. At the time of writing that is
+ML-DSA-44 for attestation, whose Data Integrity cryptosuites
+(`mldsa44-jcs-2024`, `mldsa44-rdfc-2024`) are defined, and the hybrid
+MLKEM768-X25519 KEM for messaging, which the Trust Spanning Protocol defines.
+Stronger parameter sets are added beside these as their bindings are defined,
+under VTI-KEY-013.
+
 *Rationale for VTI-KEY-104 and VTI-KEY-105.* The same exemption means that an
 artefact stripped of the proof a verifier cannot evaluate looks, to that
 verifier, like an artefact that never carried it — harmless to a verifier that
@@ -1194,9 +1225,13 @@ backup, so its loss needs no recovery key; a level-3 identity's do not, so witho
 one its loss would be permanent. Commitment to a next key protects an identity
 against compromise only if the key that authorizes the next change is out of reach
 of whoever compromised the current one; a successor key generated and held by the
-same VTA is pre-rotation in form and nothing in substance, which is why VTI-KEY-116
-requires the recovery key to be held elsewhere and VTI-KEY-118 says what elsewhere
-means. A lost `attestation` key is destroyed rather than stolen, so what it signed
+same VTA is pre-rotation in form and nothing in substance against compromise,
+which is why VTI-KEY-116 requires the recovery key to be held elsewhere and
+VTI-KEY-118 says what elsewhere means. Against a different adversary it is
+substance: one able to forge a signature from a published public key — a
+quantum-capable one — cannot forge under a key whose public half has never been
+published, because the commitment is a hash. That is why VTI-KEY-224 asks for a
+commitment at every level. A lost `attestation` key is destroyed rather than stolen, so what it signed
 before the loss stays valid under VTI-KEY-132 and is replaced at renewal; only the
 status lists, which must go on being updated, need re-signing at once.
 
