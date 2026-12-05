@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-02T01:06:46.454Z"
+      "lastUpdated": "2026-12-05T20:48:14.494Z"
     }
   ]
 };</script>
@@ -2930,6 +2930,18 @@ requirement not listed binds every service DID whatever its level.</p>
 <td>✓</td>
 <td>✓</td>
 </tr>
+<tr>
+<td>VTI-KEY-222 (requiring a published cryptosuite’s proof)</td>
+<td>— : one key signs all</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>VTI-KEY-223 (post-quantum keys beside classical ones)</td>
+<td>—</td>
+<td>SHOULD</td>
+<td>SHOULD</td>
+</tr>
 </tbody>
 </table>
 </div><p>VTI-KEY-210 to VTI-KEY-221 bind wherever a threshold custodian is used.</p>
@@ -2942,6 +2954,10 @@ is, so that an operator receives it without choosing, and MAY let the descriptio
 of a kind of service — such as a DID template — set a floor below which that kind
 is not created. Neither the default nor the floor MAY exceed what the operator can
 raise: a level is always the operator’s to increase.</p>
+<p><strong>VTI-KEY-224</strong> — Where an identifier method supports next-key commitments, a VTA
+SHOULD commit a next update key in every version it publishes of an identity it
+holds the update key of, at every level, and SHOULD do so by default without the
+operator choosing it.</p>
 <p><strong>VTI-KEY-197</strong> — A service DID at level 2 or 3 MUST declare its level in its
 identifier document, in a top-level <code>keyAssurance</code> member: an object whose <code>level</code>
 is the integer 2 or 3. At level 3, <code>keyAssurance</code> MUST also carry
@@ -3235,6 +3251,27 @@ cryptosuite is what lets a hybrid set reach verifiers that implement only one
 of its algorithms — a verifier that has not implemented ML-DSA checks the
 Ed25519 proof — without letting an algorithm the verifier has retired veto an
 artefact it can otherwise establish.</p>
+<p><strong>VTI-KEY-222</strong> — Where an identity’s current document binds to <code>attestation</code>
+keys of more than one algorithm, those keys are the publication VTI-KEY-105 asks
+for: each names a cryptosuite the identity’s attestation artefacts carry. A
+verifier that implements the cryptosuite of such a key SHOULD require a verifying
+proof under it (VTI-KEY-104). A VTA, a VTC and a VTN MUST apply that policy when
+they verify an attestation artefact, so that an artefact from which a proof has
+been stripped is refused by every node able to check the stripped proof.</p>
+<p><strong>VTI-KEY-223</strong> — An identity at level 2 or 3 SHOULD bind to <code>attestation</code>, beside
+its classical signing key, a key of a post-quantum signature algorithm for which a
+cryptosuite is defined, and SHOULD bind to <code>messaging</code>, beside its classical key,
+a key for a post-quantum or hybrid key-encapsulation mechanism wherever a
+transport it advertises defines one. A node MUST NOT bind a key of an algorithm
+whose cryptosuite or transport binding it cannot itself use.</p>
+<p><em>Note — choosing post-quantum algorithms.</em> The choice is the one the
+specifications a node speaks define, not the strongest parameter set available:
+a key no verifier can check protects nothing. At the time of writing that is
+ML-DSA-44 for attestation, whose Data Integrity cryptosuites
+(<code>mldsa44-jcs-2024</code>, <code>mldsa44-rdfc-2024</code>) are defined, and the hybrid
+MLKEM768-X25519 KEM for messaging, which the Trust Spanning Protocol defines.
+Stronger parameter sets are added beside these as their bindings are defined,
+under VTI-KEY-013.</p>
 <p><em>Rationale for VTI-KEY-104 and VTI-KEY-105.</em> The same exemption means that an
 artefact stripped of the proof a verifier cannot evaluate looks, to that
 verifier, like an artefact that never carried it — harmless to a verifier that
@@ -3381,9 +3418,13 @@ backup, so its loss needs no recovery key; a level-3 identity’s do not, so wit
 one its loss would be permanent. Commitment to a next key protects an identity
 against compromise only if the key that authorizes the next change is out of reach
 of whoever compromised the current one; a successor key generated and held by the
-same VTA is pre-rotation in form and nothing in substance, which is why VTI-KEY-116
-requires the recovery key to be held elsewhere and VTI-KEY-118 says what elsewhere
-means. A lost <code>attestation</code> key is destroyed rather than stolen, so what it signed
+same VTA is pre-rotation in form and nothing in substance against compromise,
+which is why VTI-KEY-116 requires the recovery key to be held elsewhere and
+VTI-KEY-118 says what elsewhere means. Against a different adversary it is
+substance: one able to forge a signature from a published public key — a
+quantum-capable one — cannot forge under a key whose public half has never been
+published, because the commitment is a hash. That is why VTI-KEY-224 asks for a
+commitment at every level. A lost <code>attestation</code> key is destroyed rather than stolen, so what it signed
 before the loss stays valid under VTI-KEY-132 and is replaced at renewal; only the
 status lists, which must go on being updated, need re-signing at once.</p>
 <p><em>Open issue.</em> Signing an attestation artefact is a constrained signing capability
@@ -15489,6 +15530,30 @@ different thing from a requirement that is met.</p>
 <td>No key-role operation exists. The agent serves step-up approval at a version of the approve-response definition that requires the approver’s own <code>assertionMethod</code> proof on every answer, a passkey answer included, so a delegated key is not counted, but a passkey alone cannot answer. Whether its existing identity update and rotation operations require a step-up bound to the plan they compute has not been established</td>
 <td>Establish, and implement the preview-bound approval with the key-role operations. Move the agent to the approve-response version in which a passkey assertion by the approver is evidence on its own</td>
 </tr>
+<tr>
+<td>VTI-OPR-010, VTI-OPR-011 <em>(observed)</em></td>
+<td>Secret material is encrypted at rest, and the material protecting it is not obtained with the protected data</td>
+<td>The agent’s store is in plaintext unless its operator enables encryption, and its session-token signing key may be held in its configuration in clear. Where encryption is enabled, the store key is derived from the seed, and the seed may be held in a plaintext file beside the store</td>
+<td>Encrypt every store by default, with no plaintext mode; migrate existing stores in place on upgrade; move a seed held in a plaintext file to a protected backend on upgrade, and refuse to start where none is available</td>
+</tr>
+<tr>
+<td>VTI-KEY-104, VTI-KEY-222 <em>(observed)</em></td>
+<td>A node verifying an attestation artefact requires a verifying proof under each cryptosuite the issuer’s <code>attestation</code> keys publish and the node implements</td>
+<td>The verifiers evaluate every proof they implement and set aside proofs under cryptosuites they do not, as VTI-KEY-102 requires, but no verifier requires a cryptosuite: a credential from an issuer publishing Ed25519 and ML-DSA-44 keys, stripped of its ML-DSA-44 proof, is accepted</td>
+<td>Derive the required cryptosuites from the issuer’s document in the shared proof-set verifier, so that every verifier applies the policy</td>
+</tr>
+<tr>
+<td>VTI-KEY-224 <em>(observed)</em></td>
+<td>A VTA commits a next update key in every version by default</td>
+<td>Identities are created without next-key commitments unless the operator asks for them</td>
+<td>Commit one next key by default</td>
+</tr>
+<tr>
+<td>VTI-KEY-223 <em>(observed)</em></td>
+<td>An identity at level 2 or 3 binds post-quantum keys beside its classical ones</td>
+<td>The agent’s own identity publishes Ed25519 and X25519 keys only; a community node’s may publish an ML-DSA-44 key beside its Ed25519 key in <code>assertionMethod</code>, and nothing publishes a post-quantum key-agreement key</td>
+<td>Add the post-quantum keys with the key-role layout (VTI-KEY-196 row above)</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.7-closed" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.7-closed">§</a> F.7 Closed</h4>
@@ -16087,15 +16152,15 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 </div>
             </div>
             <hr id="external-ref-changes-divider" style="display: none;">
-            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 02 December 2026</p>
+            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 05 December 2026</p>
             <!-- Build Information Section -->
             <div class="ps-3 pe-3">
                 <p class="mb-2 fw-bold">Build Information:</p>
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-02T01:06:46.066Z">
-                            Generated: 2026-12-02T01:06:46.066Z
+                        <time class="timestamp" datetime="2026-12-05T20:48:14.135Z">
+                            Generated: 2026-12-05T20:48:14.135Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
