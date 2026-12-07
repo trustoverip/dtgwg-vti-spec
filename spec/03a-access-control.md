@@ -38,7 +38,9 @@ Authority is held in **access control entries**. An entry names a subject and
 states what that subject may do.
 
 **VTI-ACL-001** — A node MUST derive every authorization decision from an
-access control entry. Configuration, deployment state, network position and
+access control entry, or, for the `hcp/*` tasks a Context Client sends and only
+for them, from an HCP grant under the Human Context Protocol at an Agent
+chapter (VTI-HCP-001). Configuration, deployment state, network position and
 possession of a transport credential MUST NOT confer authority.
 
 **VTI-ACL-002** — An entry MUST carry at least: the subject identifier; the

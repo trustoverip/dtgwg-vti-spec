@@ -22,20 +22,21 @@ requirement identifiers.
 | `Notifications` | Notifications |
 | `Community` | The Verifiable Trust Community; Membership lifecycle and community credentials; The community directory and groups; Community voting; Trust registries and cross-community recognition |
 | `Network` | The Verifiable Trust Network |
+| `HCP` | The Human Context Protocol at an agent |
 | `Composition` | Composition requirements |
 | `Operations` | Operational and assurance requirements |
 
 ### Targets
 
-| Target | `Core` | `Delivery` | `Links` | `Notifications` | `Community` | `Network` | `Composition` | `Operations` |
-|---|---|---|---|---|---|---|---|---|
-| VTA | MUST | MUST | MAY | MUST | MAY | MAY | MUST | MUST |
-| VTC | MUST | MUST | MAY | MUST | MUST | MAY | MUST | MUST |
-| VTN *(provisional)* | MUST | MUST | MAY | MUST | MAY | MUST | MUST | MUST |
-| Client | MUST | MUST | MAY | MAY | MAY | MAY | MUST | MAY |
-| Mediator | MAY | MUST | MAY | MAY | MAY | MAY | MAY | MUST |
-| Host service | MAY | MUST | MAY | MAY | MAY | MAY | MAY | MUST |
-| Trust registry | MAY | MAY | MAY | MAY | MUST | MAY | MUST | MUST |
+| Target | `Core` | `Delivery` | `Links` | `Notifications` | `Community` | `Network` | `HCP` | `Composition` | `Operations` |
+|---|---|---|---|---|---|---|---|---|---|
+| VTA | MUST | MUST | MAY | MUST | MAY | MAY | MAY | MUST | MUST |
+| VTC | MUST | MUST | MAY | MUST | MUST | MAY | MAY | MUST | MUST |
+| VTN *(provisional)* | MUST | MUST | MAY | MUST | MAY | MUST | MAY | MUST | MUST |
+| Client | MUST | MUST | MAY | MAY | MAY | MAY | MAY | MUST | MAY |
+| Mediator | MAY | MUST | MAY | MAY | MAY | MAY | MAY | MAY | MUST |
+| Host service | MAY | MUST | MAY | MAY | MAY | MAY | MAY | MAY | MUST |
+| Trust registry | MAY | MAY | MAY | MAY | MUST | MAY | MAY | MUST | MUST |
 
 *Note on the `Links` profile.* It is MAY for every target because most
 implementations neither show nor read codes. A target that reads, produces or
@@ -56,6 +57,16 @@ VTN is bound by the requirements on an originator, a recipient and a relayer
 only where it sends, accepts or relays a notification; a VTC that accepts one
 is also bound by VTI-NTF-070 – VTI-NTF-074. One that does none of these
 satisfies the profile by doing none of them.
+
+*Note on the `HCP` profile.* It is MAY for every target because a VTA is not
+required to be an HCP provider, and its requirements (VTI-HCP-001 –
+VTI-HCP-100) bind no other target. A VTA that serves its principal's context to
+a Context Client over the `hcp/*` Trust Tasks implements it, and is then bound
+by every requirement in it, as its chapter states; a VTA that does not is bound
+by none of them. The chapter's amendments to VTI-ACL-001 and VTI-TRN-029 stay in
+the `Core` and `Delivery` profiles with the requirements they amend.
+Implementing the profile is not a claim of HCP conformance, which the chapter
+does not make.
 
 *Note on the community directory and groups.* The chapter is in the
 `Community` profile, and binds a VTC only for what it offers: a VTC that offers
@@ -101,6 +112,7 @@ Areas allocated:
 | `OPS` | Operation surface — precedence, documents, versioning, retry |
 | `CRD` | Credentials and presentations |
 | `VTA` | The Verifiable Trust Agent |
+| `HCP` | The Human Context Protocol at an agent — grants, persistent grants, the Management Client, admission, consent, disclosure, entries and their store, credential-backed entries, audit, revocation and notices |
 | `VTC` | The Verifiable Trust Community |
 | `VTN` | The Verifiable Trust Network |
 | `MEM` | Membership lifecycle and community credentials |

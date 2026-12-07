@@ -97,6 +97,13 @@ their current versions before this specification leaves Working Draft.
   <https://github.com/trustoverip/dtgwg-trust-tasks-spec>
 - [DIDCOMM] *DIDComm Messaging v2.*
 - [TSP] *Trust Spanning Protocol.* *(pending)*
+- [HCP] *Human Context Protocol*, version 2.0-draft-3 — the protocol a VTA
+  serves under the Human Context Protocol at an Agent chapter (VTI-HCP-*).
+  Cited at commit `b790561`.
+  <https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md>
+- [HCP-TASKS] *The `hcp/*` Trust Tasks*, status `draft` — the Trust Task
+  specifications that carry HCP's operations (VTI-HCP-*), published in the
+  Trust Tasks registry. <https://github.com/trustoverip/dtgwg-trust-tasks-tf/tree/main/specs/hcp>
 
 **Cryptography**
 
