@@ -151,6 +151,9 @@ their current versions before this specification leaves Working Draft.
   <https://www.firstperson.network/> — named in the Verifiable Trust Network
   chapter to illustrate a curation criterion that is neither a sector nor a
   jurisdiction.
+- [DTG-PURPOSES] *DTG purpose registry*, Trust Over IP Decentralized Trust
+  Graph Working Group — the purpose entries whose IRIs Appendix H names as
+  canonical identifiers. <https://github.com/trustoverip/dtgwg-vsc-registry/tree/main/purposes>
 - [TOIP-GLOSSARY] *ToIP Main Glossary.* <https://glossary.trustoverip.org>
 - [TOIP-IT-GLOSSARY] *ToIP General IT Glossary.*
   <https://trustoverip.github.io/ctwg-general-glossary>

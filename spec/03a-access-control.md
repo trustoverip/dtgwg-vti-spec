@@ -551,8 +551,10 @@ purpose. Such a refusal MUST be made when the entry is written, naming the
 purpose, and MUST NOT be made by writing the entry without it (VTI-ACL-031
 applies to purposes as it does to capabilities).
 
-**VTI-ACL-109** — A purpose is either a name registered in Appendix H or an
-absolute IRI, such as a purpose of the Data Privacy Vocabulary. A node MUST NOT
+**VTI-ACL-109** — A purpose is either an identifier registered in Appendix H or
+an absolute IRI, such as a purpose of the Data Privacy Vocabulary. Before
+comparing purposes, a node MUST replace a deprecated alias registered in
+Appendix H with the canonical identifier Appendix H maps it to. A node MUST NOT
 treat a purpose it does not recognise as equal to any other purpose: it grants
 only a request that names exactly that purpose.
 

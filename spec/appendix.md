@@ -163,7 +163,7 @@ A representative entry:
   "keys": ["key-3f2a"],
   "approve": "none",
   "stepUp": { "require": "consent", "approver": "acme-approvers" },
-  "purposes": ["taskExecution"],
+  "purposes": ["https://registry.trustoverip.org/dtg/purpose/task-execution/1"],
   "expiresAt": "2026-10-10T00:00:00Z",
   "label": "summariser agent, laptop",
   "createdAt": "2026-09-10T09:14:00Z",
@@ -842,15 +842,30 @@ kind names as it does to requirement identifiers).
 This appendix is normative. It is the registry of purposes that VTI-ACL-109
 names. A purpose is registered by a change to this appendix that adds its row; a
 purpose defined elsewhere is named by an absolute IRI and needs no row. A
-registered name MUST NOT be reused for another purpose, and a purpose withdrawn
-from use is marked withdrawn and keeps its row.
+registered identifier MUST NOT be reused for another purpose, and a purpose
+withdrawn from use is marked withdrawn and keeps its row.
 
-| Purpose | The subject uses the content to | Notes |
-|---|---|---|
-| `personalisation` | adapt what it does for the principal to the principal: tone, preferences, context carried between sessions | |
-| `taskExecution` | carry out a task the principal asked of it | |
-| `analytics` | derive aggregate measures or statistics, about the principal or across principals | |
-| `modelTraining` | train, fine-tune or evaluate a machine-learning model | never granted by `any` (VTI-ACL-105) |
+A purpose's **canonical identifier** is the IRI of its entry in the DTG purpose
+registry [DTG-PURPOSES] where this appendix names one, and otherwise its
+registered name. A registered name that is no longer canonical is kept as a
+**deprecated alias**: a node accepts it wherever a purpose is named, and maps it
+to the canonical identifier before any comparison (VTI-ACL-109). A node SHOULD
+write the canonical identifier in the entries, grants and credentials it issues,
+and MUST NOT write a deprecated alias in a new one.
+
+| Canonical identifier | Deprecated alias | The subject uses the content to | Notes |
+|---|---|---|---|
+| `https://registry.trustoverip.org/dtg/purpose/personalisation/1` | `personalisation` | adapt what it does for the principal to the principal: tone, preferences, context carried between sessions | |
+| `https://registry.trustoverip.org/dtg/purpose/task-execution/1` | `taskExecution` | carry out a task the principal asked of it | |
+| `analytics` | | derive aggregate measures or statistics, about the principal or across principals | |
+| `modelTraining` | | train, fine-tune or evaluate a machine-learning model | never granted by `any` (VTI-ACL-105) |
+
+*Note.* A DTG registry entry carries its version in its IRI (`/1`). A later
+version is a different purpose for the comparison of VTI-ACL-109 until a change
+to this appendix maps one to the other; a node does not infer it. `analytics`
+and `modelTraining` keep their registered names as canonical until the DTG
+registry publishes entries for them; a later change gives each its IRI the same
+way.
 
 ### Appendix I: Acknowledgements
 
