@@ -123,22 +123,24 @@ principal either by an HCP token issued for management, or by a proof made for
 reason. A request authenticated by proof alone MUST NOT carry authority beyond
 what that identifier's access control entry grants.
 
-**VTI-HCP-021** — A VTA MUST hold its principal's Management Client as a list
-of identifiers, bounded by a number the VTA states, each the subject of an
-unexpired super-administrator entry (VTI-ACL-022), one of them designated the
-primary. Any listed identifier MUST be accepted as the
-Management Client; a held grant request MUST be put to the primary. A VTA MUST
-NOT choose a Management Client among several candidates the principal has not
-listed: with no list and more than one candidate, it MUST refuse grant requests,
-stating that no Management Client is set, rather than choose one.
+**VTI-HCP-021** — A VTA MUST take its principal's Management Client from, in
+order: its configuration, where that names an identifier; else the list of
+identifiers the principal set, bounded by a number the VTA states, one of them
+designated the primary; else the one candidate, where there is exactly one. A
+candidate is the subject of an unexpired super-administrator entry
+(VTI-ACL-022), and a listed identifier that is no longer a candidate is not in
+effect. Every identifier in effect MUST be accepted as the Management Client,
+and a held grant request MUST be put to the primary. A VTA MUST NOT choose among
+several candidates: with no Management Client in effect, it MUST refuse grant
+requests, stating that no Management Client is set.
 
-**VTI-HCP-022** — A change to the list MUST be accepted only from a listed
-identifier, or, while no list is held, from the one candidate. An identifier
-that removes itself leaves the list at once. A removal of another listed
-identifier MUST take effect only after a delay the VTA states, of at least one
-hour, during which any listed identifier MAY cancel it and the identifier being
-removed keeps its authority. A VTA MUST refuse a change that would leave the
-list empty once every pending removal took effect.
+**VTI-HCP-022** — A change to the list in effect MUST be accepted only from an
+identifier in it; while there is none, a candidate MAY set the first list. An
+identifier that removes itself leaves the list at once. A removal of another
+listed identifier MUST take effect only after a delay the VTA states, of at
+least one hour, during which any listed identifier MAY cancel it and the
+identifier being removed keeps its authority. A VTA MUST refuse a change that
+would leave the list empty once every pending removal took effect.
 
 **VTI-HCP-023** — Where the VTA's configuration, rather than the principal's
 list, names the Management Client, a VTA MUST refuse every change to the list
@@ -187,8 +189,9 @@ token names (VTI-HCP-001), by the principal's consent for a grant request
 
 **VTI-HCP-031** — The tasks such an admission covers MUST be fixed in the
 implementation, not configurable, and every refusal of an admitted request MUST
-be audited (VTI-AUD-003). Discovery answered to such a sender MUST name only the
-tasks it may invoke.
+be audited (VTI-AUD-003). Discovery answered to such a sender MUST NOT name a
+task outside the `hcp/*` family other than discovery itself and tasks open to
+any sender.
 
 **VTI-HCP-032** — A VTA MUST check that a token was issued to the identifier
 presenting it before checking whether the token is live, and a refusal of a
@@ -248,8 +251,8 @@ the principal made MUST bind every read of the entry, over HCP and through
 agent memory alike.
 
 **VTI-HCP-053** — A VTA MUST NOT replay a recorded response that discloses an
-entry at or after the time the disclosure may be used until; it MUST answer a
-re-delivered request then with the completion of the act alone.
+entry once that disclosure's use-until time has passed; it MUST answer such a
+re-delivered request with the completion of the act alone.
 
 ### Entries and the store that holds them
 
@@ -287,8 +290,8 @@ entry MUST withdraw the entry, keeping its versions until a hard delete
 (HCP 5.2.5).
 
 **VTI-HCP-066** — A VTA MUST refuse to delete a trust context, or any subtree,
-that holds an entry unless the request comes from an identifier on the
-Management Client list in effect, whatever the requester's administrative
+that holds an entry unless the request comes from an identifier in effect as
+the Management Client (VTI-HCP-021), whatever the requester's administrative
 scope, and MUST refuse when it cannot establish whether the subtree holds one.
 The refusal MUST NOT state which entries are held.
 
@@ -398,8 +401,9 @@ the `hcp/*` family [HCP-TASKS]:
 | `hcp/grants/request` | a Context Client | VTI-HCP-030, 040 – 044 |
 | `hcp/grants/elect` | the Management Client | VTI-HCP-010, 011 |
 | `hcp/grants/renew` | a Context Client | VTI-HCP-012 |
-| `hcp/grants/revoke`, `hcp/grants/list` | the Management Client | VTI-HCP-002, 090, 091 |
-| `hcp/grants/read-own`, `hcp/grants/relinquish` | a Context Client | VTI-HCP-001, 092 |
+| `hcp/grants/revoke` | the Management Client | VTI-HCP-090, 091 |
+| `hcp/grants/list` | the Management Client; a Context Client, for its own grant | VTI-HCP-002 |
+| `hcp/grants/read-own`, `hcp/grants/relinquish`, `hcp/shares/report` | a Context Client | VTI-HCP-001, 092 |
 | `hcp/grants/revoked` | the VTA, to a Context Client | VTI-HCP-093 |
 | `hcp/grants/fetch-request`, `hcp/grants/issued` | the Management Client; the VTA, to the requesting site | VTI-HCP-040, 043 |
 | `hcp/management-client/get`, `set` | an administrator; a listed identifier | VTI-HCP-021 – 026 |
