@@ -101,6 +101,7 @@ Areas allocated:
 | `OPS` | Operation surface — precedence, documents, versioning, retry |
 | `CRD` | Credentials and presentations |
 | `VTA` | The Verifiable Trust Agent |
+| `HCP` | The Human Context Protocol at an agent — grants, persistent grants, the Management Client, admission, consent, disclosure, entries and their store, credential-backed entries, audit, revocation and notices |
 | `VTC` | The Verifiable Trust Community |
 | `VTN` | The Verifiable Trust Network |
 | `MEM` | Membership lifecycle and community credentials |
