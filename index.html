@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-07T18:04:42.900Z"
+      "lastUpdated": "2026-12-07T18:05:15.922Z"
     }
   ]
 };</script>
@@ -1829,8 +1829,10 @@ stating <code>any</code> MAY delegate a list; an entry stating a list MUST NOT d
 purpose. Such a refusal MUST be made when the entry is written, naming the
 purpose, and MUST NOT be made by writing the entry without it (VTI-ACL-031
 applies to purposes as it does to capabilities).</p>
-<p><strong>VTI-ACL-109</strong> — A purpose is either a name registered in Appendix H or an
-absolute IRI, such as a purpose of the Data Privacy Vocabulary. A node MUST NOT
+<p><strong>VTI-ACL-109</strong> — A purpose is either an identifier registered in Appendix H or
+an absolute IRI, such as a purpose of the Data Privacy Vocabulary. Before
+comparing purposes, a node MUST replace a deprecated alias registered in
+Appendix H with the canonical identifier Appendix H maps it to. A node MUST NOT
 treat a purpose it does not recognise as equal to any other purpose: it grants
 only a request that names exactly that purpose.</p>
 <p><strong>VTI-ACL-110</strong> — Where authority over a resource is carried by a credential
@@ -14509,6 +14511,9 @@ position of a network owner.</li>
 <a href="https://www.firstperson.network/">https://www.firstperson.network/</a> — named in the Verifiable Trust Network
 chapter to illustrate a curation criterion that is neither a sector nor a
 jurisdiction.</li>
+<li>[DTG-PURPOSES] <em>DTG purpose registry</em>, Trust Over IP Decentralized Trust
+Graph Working Group — the purpose entries whose IRIs Appendix H names as
+canonical identifiers. <a href="https://github.com/trustoverip/dtgwg-vsc-registry/tree/main/purposes">https://github.com/trustoverip/dtgwg-vsc-registry/tree/main/purposes</a></li>
 <li>[TOIP-GLOSSARY] <em>ToIP Main Glossary.</em> <a href="https://glossary.trustoverip.org">https://glossary.trustoverip.org</a></li>
 <li>[TOIP-IT-GLOSSARY] <em>ToIP General IT Glossary.</em>
 <a href="https://trustoverip.github.io/ctwg-general-glossary">https://trustoverip.github.io/ctwg-general-glossary</a></li>
@@ -14870,7 +14875,7 @@ Control and Authority chapter.</p>
   <span class="token property">"keys"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"key-3f2a"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
   <span class="token property">"approve"</span><span class="token operator">:</span> <span class="token string">"none"</span><span class="token punctuation">,</span>
   <span class="token property">"stepUp"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"require"</span><span class="token operator">:</span> <span class="token string">"consent"</span><span class="token punctuation">,</span> <span class="token property">"approver"</span><span class="token operator">:</span> <span class="token string">"acme-approvers"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
-  <span class="token property">"purposes"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"taskExecution"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+  <span class="token property">"purposes"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"https://registry.trustoverip.org/dtg/purpose/task-execution/1"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
   <span class="token property">"expiresAt"</span><span class="token operator">:</span> <span class="token string">"2026-10-10T00:00:00Z"</span><span class="token punctuation">,</span>
   <span class="token property">"label"</span><span class="token operator">:</span> <span class="token string">"summariser agent, laptop"</span><span class="token punctuation">,</span>
   <span class="token property">"createdAt"</span><span class="token operator">:</span> <span class="token string">"2026-09-10T09:14:00Z"</span><span class="token punctuation">,</span>
@@ -16498,40 +16503,58 @@ kind names as it does to requirement identifiers).</p>
 <p>This appendix is normative. It is the registry of purposes that VTI-ACL-109
 names. A purpose is registered by a change to this appendix that adds its row; a
 purpose defined elsewhere is named by an absolute IRI and needs no row. A
-registered name MUST NOT be reused for another purpose, and a purpose withdrawn
-from use is marked withdrawn and keeps its row.</p>
+registered identifier MUST NOT be reused for another purpose, and a purpose
+withdrawn from use is marked withdrawn and keeps its row.</p>
+<p>A purpose’s <strong>canonical identifier</strong> is the IRI of its entry in the DTG purpose
+registry [DTG-PURPOSES] where this appendix names one, and otherwise its
+registered name. A registered name that is no longer canonical is kept as a
+<strong>deprecated alias</strong>: a node accepts it wherever a purpose is named, and maps it
+to the canonical identifier before any comparison (VTI-ACL-109). A node SHOULD
+write the canonical identifier in the entries, grants and credentials it issues,
+and MUST NOT write a deprecated alias in a new one.</p>
 <div class="table-responsive-md"><table class="table table-striped table-bordered table-hover">
 <thead>
 <tr>
-<th>Purpose</th>
+<th>Canonical identifier</th>
+<th>Deprecated alias</th>
 <th>The subject uses the content to</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td><code>https://registry.trustoverip.org/dtg/purpose/personalisation/1</code></td>
 <td><code>personalisation</code></td>
 <td>adapt what it does for the principal to the principal: tone, preferences, context carried between sessions</td>
 <td></td>
 </tr>
 <tr>
+<td><code>https://registry.trustoverip.org/dtg/purpose/task-execution/1</code></td>
 <td><code>taskExecution</code></td>
 <td>carry out a task the principal asked of it</td>
 <td></td>
 </tr>
 <tr>
 <td><code>analytics</code></td>
+<td></td>
 <td>derive aggregate measures or statistics, about the principal or across principals</td>
 <td></td>
 </tr>
 <tr>
 <td><code>modelTraining</code></td>
+<td></td>
 <td>train, fine-tune or evaluate a machine-learning model</td>
 <td>never granted by <code>any</code> (VTI-ACL-105)</td>
 </tr>
 </tbody>
 </table>
-</div><h3 id="appendix-i%3A-acknowledgements" tabindex="-1"><a class="toc-anchor d-print-none" href="#appendix-i%3A-acknowledgements">§</a> Appendix I: Acknowledgements</h3>
+</div><p><em>Note.</em> A DTG registry entry carries its version in its IRI (<code>/1</code>). A later
+version is a different purpose for the comparison of VTI-ACL-109 until a change
+to this appendix maps one to the other; a node does not infer it. <code>analytics</code>
+and <code>modelTraining</code> keep their registered names as canonical until the DTG
+registry publishes entries for them; a later change gives each its IRI the same
+way.</p>
+<h3 id="appendix-i%3A-acknowledgements" tabindex="-1"><a class="toc-anchor d-print-none" href="#appendix-i%3A-acknowledgements">§</a> Appendix I: Acknowledgements</h3>
 <p>This specification draws on composition-assurance work carried out elsewhere in
 the DTG portfolio, recorded in Appendix E, and on operational experience from
 implementations of the infrastructure it describes, recorded in Appendix F.</p>
@@ -16656,8 +16679,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-07T18:04:42.450Z">
-                            Generated: 2026-12-07T18:04:42.450Z
+                        <time class="timestamp" datetime="2026-12-07T18:05:15.467Z">
+                            Generated: 2026-12-07T18:05:15.467Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
