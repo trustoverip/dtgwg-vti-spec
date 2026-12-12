@@ -29,7 +29,10 @@ requirements of its own; each item names the requirements that carry it.
    that a self-service operation cannot escalate.
 7. **Revocation must reach every grant beneath it.** A sweep that reports
    success while a descendant grant survives (VTI-ACL-082) ends the incident
-   response that would have found it.
+   response that would have found it. And it must stay done: a revoked
+   identifier is refused re-enrolment in the scope it was revoked from until an
+   administrator lifts the record, on the audit trail (VTI-ACL-086,
+   VTI-ACL-087).
 8. **Consent is bound to what was approved.** Elevating the requester's session
    on the strength of another party's approval (VTI-APV-005) converts approval
    of one act into a window in which every gated act passes.

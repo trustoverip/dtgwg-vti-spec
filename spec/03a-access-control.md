@@ -468,6 +468,122 @@ whether authority within the scope still exists, rather than the question the
 implementation happened to answer, which is whether the entries it found were
 deleted.
 
+#### Revocation records
+
+Removing an entry withdraws authority from the credential it named, but the
+credential itself survives: its holder still has the key, and so may every
+copy of it — a backup, a configuration file, a tool that keeps the last key it
+saw. A node that keeps no trace of the removal will accept that credential
+again from anyone who asks it to, by a grant, a rotation, or the successor
+of a hand-off, and nothing in the request distinguishes it from a credential
+the node has never seen. The revocation has then been undone by a party that
+never had the authority to undo it, often without knowing that it has.
+
+A **revocation** is the removal of an entry by the node's revoke operation
+(the `acl` family's delete), including every removal made by a sweep under
+VTI-ACL-081. The following are removals but not revocations: the replacement
+of an entry by its successor in a rollover (VTI-ACL-056), the move of an entry
+to a new subject by a rotation (VTI-CLT-025), the lapse of an entry at its
+expiry, the removal of an entry because the context it was scoped to was
+deleted, and a node undoing its own write of an entry that it could not
+complete. Narrowing an entry is not a revocation.
+
+**VTI-ACL-083** — A node that removes an entry by revocation MUST, in the same
+atomic operation, write a **revocation record** for the entry's subject. The
+record MUST carry the subject identifier, the revoked scope (VTI-ACL-084), the
+identifier of the revoking caller, and the time. A node that cannot write the
+record MUST NOT remove the entry. Where the subject already has a revocation
+record, the node MUST widen its revoked scope to the union of the two, and
+MUST NOT narrow it.
+
+**VTI-ACL-084** — The **revoked scope** of a record, and the **reach** of an
+entry for the purposes of this section, is `all` where the entry's act scope
+or approve scope is `all`, or where neither names a context; otherwise it is
+the set of contexts named by the entry's act scope and its approve scope
+together.
+
+**VTI-ACL-085** — A revocation record MUST be durable. It MUST NOT expire, it
+MUST survive a restart, it MUST be carried with the node's entries by every
+backup and restore of them, and it MUST be removed by no operation other than
+the lift in VTI-ACL-087. A record MUST be stored and disclosed as VTI-ACL-009
+requires of an entry, and it confers no authority (VTI-ACL-001).
+
+**VTI-ACL-086** — A node MUST refuse any write that would leave a subject
+holding an entry whose reach overlaps that subject's revoked scope: a create
+or grant of an entry for the subject; a move of an entry to the subject, by a
+rotation (VTI-CLT-025) or as the successor of a rollover (VTI-ACL-055); and a
+change that widens an entry the subject already holds, including a grant that
+re-asserts one. Two scopes overlap where either is `all`, or where a context of
+one is the same as, an ancestor of, or a descendant of a context of the other
+(the ancestry predicate of the Trust Contexts chapter). The refusal MUST be
+distinguishable from a refusal of the caller's authority and from a conflict
+with a live entry, and an operation that defines a code for it MUST use that
+code, named `subjectRevoked`. The refusal MUST be audited (VTI-AUD-003), and
+MUST NOT disclose the revoked scope beyond the contexts the caller's act scope
+covers, the revoking party, or the time.
+
+**VTI-ACL-087** — A node MUST remove a revocation record only by **lifting**
+it, in an operation that does nothing else. A node MUST refuse a lift unless
+the caller holds an administrative role, the caller's act scope covers every
+context of the revoked scope (unrestricted act scope where the revoked scope
+is `all`), and the caller is not the record's subject. A lift removes the whole
+record. A node MUST NOT lift a record implicitly: not as part of a grant, a
+rotation, a rollover or a restore, and not in response to any member or flag
+of those operations.
+
+**VTI-ACL-088** — A node MUST durably record a lift in its audit log before
+committing it, at the node's highest severity, identifying the caller, the
+subject and the revoked scope lifted. A node that cannot record it MUST NOT
+commit it. A lift MUST NOT itself write an entry for the subject: re-enrolling
+the subject is a separate grant, made afterwards and bounded by VTI-ACL-053.
+
+**VTI-ACL-089** — VTI-ACL-083 to VTI-ACL-088 bind every writer of a node's
+entries, including an offline writer (*Offline writers*, above). An offline
+writer that lifts a record MUST record the lift as VTI-ACL-088 requires.
+
+*Rationale for VTI-ACL-083 – VTI-ACL-089.* The failure these close is specific
+and has been observed: a client that set up a new administrator reused the key
+it found in its output file, the file held a key that had since been revoked,
+and the node — holding no record that the key had ever been revoked —
+enrolled it again as the successor of a hand-off. The node already refuses a
+successor that holds a live entry. A revoked one has no entry, so it was
+indistinguishable from a key minted a moment earlier. The client has since
+been corrected; the node's refusal is what makes the next such client
+harmless.
+
+The record is scoped to what the revoked entry reached rather than to the
+whole node. VTI-ACL-050 lets a caller revoke an entry only where it
+administers every context the entry reaches, so a record of that scope binds
+only where the revoker already had authority. A node-wide record would let an
+administrator of one context, by enrolling and then revoking an identifier,
+bar it from contexts administered by someone else, and would tell those
+administrators that the identifier had been revoked somewhere they cannot see.
+An entry reaching no context holds authority that is not expressed over
+contexts at all, so its record reaches everywhere. The refusal covers a
+widening of an existing entry as well as a new one: a subject revoked in one
+context and later enrolled in an unrelated one must not be widened back into
+the first by an update.
+
+Only revocation writes a record. A rollover or a rotation moves a grant to an
+identifier the subject's holder chose, and leaves the identifier it retires
+without standing and without a holder who wants it back (VTI-CLT-034). An
+expiry, the deletion of a context and an undone write withdraw nothing anyone
+decided to withdraw, and a record would bar a legitimate re-enrolment with no
+decision behind the bar. Narrowing leaves the subject with an entry, and any
+later widening of it is bounded by VTI-ACL-053 and refused here where it reaches
+back into a revoked scope. There is deliberately no revoke that writes no
+record: an operator who removes an entry and wants the subject back lifts the
+record, explicitly and on the audit trail, which is the decision the absence of
+a record would otherwise have made silently.
+
+The lift is separate, administrative and audited because it is the one
+operation that undoes a revocation. Folded into a grant, as a flag, it would be
+set by the same tooling whose reuse of a stale credential the record exists to
+stop. The subject cannot lift its own record. That restriction matters little
+while the record names an identifier with no entry, but it holds when the same
+identifier is later enrolled in an unrelated context and could otherwise clear
+the bar on its way back.
+
 ### Where authority decisions live
 
 Two node types could each plausibly own several of the decisions in the

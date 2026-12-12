@@ -82,6 +82,7 @@ level would reach every purpose the team ever adds beneath it.
 | Enrolment never happens | No entry | Authentication is refused for want of an entry; report distinguishably (VTI-CLT-016) |
 | Reachability probe fails or times out | Bootstrap entry still authoritative | Report and retry when the transport is available (VTI-CLT-024, VTI-CLT-035) |
 | Swap refused (authority would change) | Bootstrap entry still authoritative | Do not retry as a transport failure; the request was wrong (VTI-CLT-029, VTI-CLT-043) |
+| Swap or hand-off refused: the new identifier was revoked | Bootstrap entry still authoritative | The client offered an identifier it did not mint for this operation (VTI-CLT-036). Mint a new one and retry; do not ask for the record to be lifted (VTI-ACL-086) |
 | Swap request lost, no reply | Unknown: the swap may have committed | Re-authenticate; if the replacement identifier has standing the swap committed, and the persisted key decides recoverability |
 | Crash after commit, before persist | Entry moved; replacement key lost | Unrecoverable for this client. Re-enrol (VTI-CLT-054). This is the case VTI-CLT-033 exists to make as small as possible |
 
@@ -595,6 +596,7 @@ different thing from a requirement that is met.
 | VTI-ACL-061 | A context-filtered listing without a direction is refused | An absent direction is treated as `acting-in` | Require the direction; a transition may warn before refusing, but MUST NOT ship as the long-term behaviour |
 | VTI-ACL-060 | Every context-filtered listing can express both directions | At least one canonical listing operation defines no direction member, and its payload is closed, so the subtree question cannot be asked through it at all | A change to the operation definition; until then a subtree sweep cannot be performed through that operation and MUST NOT be reported as complete |
 | VTI-ACL-066 | A pagination cursor binds the direction it was minted under | At least one paginated listing does not bind direction, so a resumed listing can change question mid-sweep | Include the direction in the cursor binding and refuse a mismatched resume |
+| VTI-ACL-083 – VTI-ACL-089 *(observed, 2026-12-12)* | A revocation writes a durable record; a write that would give the revoked subject an entry reaching the revoked scope is refused; the record is removed only by a separate, audited lift | Revoking an entry deletes it and keeps no record, at both the agent and the community implementations. A revoked identifier can be enrolled again by a grant, a rotation, or as the successor of a hand-off, and at the agent this has happened: a client reused a revoked key as a hand-off's successor | Implement the record and the refusal at the agent first, where the failure was observed, then at the community. Until then an operator re-checks the subject of every hand-off and rotation against the revocations it has made |
 
 #### F.2 Operations and versioning
 

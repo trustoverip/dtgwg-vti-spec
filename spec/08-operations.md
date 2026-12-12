@@ -295,7 +295,7 @@ to have.
 |---|---|
 | `discovery` | tasks and versions served; profiles and capabilities claimed |
 | `auth` | challenge; authenticate; refresh; terminate |
-| `acl` | create; get; update; delete; list *(scope filter, page)*; swap-key |
+| `acl` | create; get; update; delete; list *(scope filter, page)*; swap-key; lift revocation |
 | `contexts` | create; get; list *(scope filter, page)*; delete |
 | `keys` | create; get; list *(page)*; sign; rotate |
 | `credentials` | receive; get; list *(page)*; present; archival lifecycle |
