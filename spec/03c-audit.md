@@ -19,8 +19,9 @@ events to the set — sessions in the Sessions and Authentication chapter, and
 operator obligations in the Operational and Assurance Requirements chapter.
 
 **VTI-AUD-001** — A node MUST record an audit event for: the creation,
-modification, removal and rotation of an access control entry; the creation and
-deletion of a context; the creation, modification and removal of an approval
+modification, removal and rotation of an access control entry; the writing,
+widening and lifting of a revocation record; the creation and deletion of a
+context; the creation, modification and removal of an approval
 rule; and every approval decision.
 
 **VTI-AUD-002** — An audit event MUST identify the subject that acted, the

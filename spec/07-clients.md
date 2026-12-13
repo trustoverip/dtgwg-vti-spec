@@ -158,6 +158,21 @@ Where rotation is performed, it MUST follow the sequence in this section.
 **VTI-CLT-022** — The replacement key pair MUST be generated under the same
 requirements as Step 1 (VTI-CLT-001, VTI-CLT-002, VTI-CLT-006).
 
+**VTI-CLT-036** — The replacement identifier of a rotation, and the successor
+a hand-off's subject names (VTI-CLT-017), MUST be one the client minted for
+that rotation or hand-off. A client MUST NOT offer an identifier taken from an
+earlier credential, a file it finds in place, or another client, and MUST NOT
+report a rotation or hand-off as complete before it has established that the
+new identifier holds the authority the operation moved to it.
+
+*Rationale for VTI-CLT-036.* A client that reuses a key it finds in place has
+no way of knowing whose key it is, or whether the node revoked it. A node that
+keeps revocation records refuses a revoked one (VTI-ACL-086), but a key still
+held by a live entry, or one the node never revoked, is refused for a
+different reason or not at all, and the client then reports a change of key
+that did not happen. Minting the key for the operation is the only way the
+client knows that the identifier it is about to hand authority to is its own.
+
 #### Prove reachability before committing
 
 **VTI-CLT-023** — Where the client will reconnect over a mediated transport,
@@ -274,7 +289,9 @@ included in a machine image, template or backup from which further instances
 are created.
 
 **VTI-CLT-053** — Removing a client's entry MUST be sufficient to offboard it,
-and MUST take effect as required by VTI-ACL-080.
+and MUST take effect as required by VTI-ACL-080. Where the removal is a
+revocation, the client's identifier MUST NOT be enrolled again in the revoked
+scope unless the revocation record is first lifted (VTI-ACL-086, VTI-ACL-087).
 
 **VTI-CLT-054** — A node MUST NOT move an entry to a new subject without a proof
 of control from that subject. Recovery of a lost client key MUST be performed by
@@ -305,7 +322,7 @@ order:
 |---|---|
 | Mint | VTI-CLT-001 – VTI-CLT-006 |
 | Enrol | VTI-CLT-013, VTI-CLT-016 (the client's half; the rest bind the node and the administrator) |
-| Roll | VTI-CLT-021 – VTI-CLT-026, VTI-CLT-033 – VTI-CLT-035 |
+| Roll | VTI-CLT-021 – VTI-CLT-026, VTI-CLT-033 – VTI-CLT-036 |
 | Use | VTI-CLT-040 – VTI-CLT-045 |
 | Lifecycle | VTI-CLT-050 – VTI-CLT-052 |
 
