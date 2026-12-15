@@ -224,6 +224,7 @@ be settled without changing them.
 | `sign` | the generic signing oracle |
 | `sign-trust-task` | per-envelope task signing only |
 | `sign-sshsig` | SSHSIG signatures (git commit and tag signing) only |
+| `sign-attestation` | signing an attestation artefact as an identity the agent holds, with that identity's `attestation` keys, through the constrained attestation operation only (VTI-VTA-009; [TRUST-TASKS] `vta/dids/attest`) |
 | `proxy-login` | minting a session credential on the principal's behalf |
 | `fill-release` | releasing a stored value into an authorized flow |
 | `key-mint` | creating new keys within scope |
@@ -253,11 +254,58 @@ context itself holds; changing or clearing an established primary DID, or
 setting one on a context it did not create, remains an administrator's act. An administrator
 creating a child context does not need it.
 
+`sign-attestation` is implied by the `administrator` role, for the identities
+within the entry's act scope: an administrator whose act scope reaches the
+context a VTC's or VTN's identity belongs to holds it for that identity without
+a separate grant, and for the agent's own identity it is implied only by
+unrestricted act authority. Issuing a node's credentials is part of
+administering the node, and an administrator who could not cause it would have
+to grant the capability to itself or to a delegate to do so.
+
+Two role ceilings contain `sign-attestation` (VTI-ACL-030): `administrator`'s,
+which implies it as above, and `application`'s, which contains it only by an
+explicit grant qualified by the DID of one identity (VTI-ACL-035) and covering
+that identity alone, so that a VTC's or VTN's service process can be granted its
+own seal. It is outside every other role's ceiling, so a grant of it to an
+`initiator`, `reader` or `monitor` entry, or an unqualified grant to an
+`application` entry, is refused when written (VTI-ACL-031). For the agent's own
+identity, an explicit grant confers `sign-attestation` only when it is
+qualified by that DID (VTI-ACL-035) and written by an entry with unrestricted
+act authority; an unqualified grant never covers the agent's own identity. The
+writer's unrestricted act authority is checked when the grant is written and
+again at each use, so a grant whose writer has since lost it is no longer
+honoured. A qualified grant does not make its identity reachable: the grantee's
+act scope must still reach the context that identity belongs to. One
+consequence: once the agent's own identity has an `attestation` key (level 2 or
+3), provisioning an integration, whose authorization credential is an
+attestation artefact of that identity, requires `sign-attestation` for the
+agent's own DID, so a context administrator, an ephemeral bootstrap identifier
+enrolled as one included, cannot provision; at level 1 provisioning is
+authorized as before.
+Without that rule a context administrator who cannot use the agent's seal could
+hand it to an `application` entry of its own making: holding the capability by
+role within its scope, its grant would read as no wider than its own
+(VTI-ACL-037).
+
+Using the seal is not changing it:
+adding, rotating or retiring an `attestation` key stays the higher authority
+the key-role operations require ([TRUST-TASKS] `vta/dids/_shared` conventions,
+*Authorization*). Its usual explicit holder is a node's own service process,
+which obtains its credentials and status lists through it rather than holding
+the keys (VTI-KEY-111); what a compromise of that process then yields is a
+caller of the operation, bounded by its parsing and recorded (VTI-VTA-006),
+never the key. It is satisfied by no other signing capability and satisfies
+none (VTI-VTA-007), and the operation it gates is the only path by which an
+`attestation` key signs, including for the agent's own identity (VTI-VTA-009).
+
 The separations in this table are deliberate and each has a reason worth
 keeping: `sign-trust-task` exists so that an agent can sign an envelope without
 holding the generic oracle; `sign-sshsig` exists so that a commit signer can sign
 without either holding the generic oracle or exporting the key, the agent building
-the SSHSIG signed data itself so the signature verifies as nothing else; `credential-write` exists so that a consumer can
+the SSHSIG signed data itself so the signature verifies as nothing else; `sign-attestation`
+exists so that a node can obtain an attestation artefact without holding the generic oracle
+or the key, the agent parsing the artefact and choosing every key that signs it, so the
+signature verifies as nothing but that identity's artefact; `credential-write` exists so that a consumer can
 receive credentials without being able to destroy them; `memory-read` and
 `memory-write` are split so that a read-only consumer of a context cannot
 rewrite what it reads; `key-export` is distinct from `sign` because VTI-VTA-003
@@ -649,7 +697,7 @@ different thing from a requirement that is met.
 | VTI-KEY-196, VTI-VTC-040, VTI-VTA-008 *(observed, re-filed)* | A VTC and a VTN are at key assurance level 2 or higher, and a VTA's own identity is | The identity a community node is provisioned with publishes three keys: an Ed25519 signing key listed in both `assertionMethod` and `authentication`; an X25519 key in `keyAgreement`; and an optional second signing key in `assertionMethod` only, ML-DSA-44 where the provisioning agent can generate one and a second Ed25519 key where it cannot. The first key signs everything the node signs — the credentials and status lists it issues and its own operational traffic alike. The agent's own identifier has the same one-key shape, signing everything the agent signs under its own identity and naming its public half as the update key of the agent's own identifier log. Both identities are at level 1, which is conformant (VTI-KEY-146); what they do not meet is the SHOULD of VTI-KEY-196. This entry was first recorded against an in-place migration (VTI-KEY-140 to VTI-KEY-145), then against VTI-KEY-146 to VTI-KEY-148 as non-conformance; both are withdrawn, and the behaviour is unchanged | Raise each identity to level 2 in place (VTI-KEY-147), or create new ones at level 2 or 3. The paths are specified — `vta/dids/upgrade` and `vta/dids/create` (levels 2 and 3), from a key-role (`schemaVersion` 3) DID template whose layout names roles and never relationships, with the key-role operations `vta/dids/keys/*`, `vta/dids/update` and `vta/dids/recover` and their method profiles ([TRUST-TASKS]) — and none of it is implemented. The order still matters: the relationship check in verifiers first (VTI-KEY-100 row below), then the attestation signing path (VTI-VTA-009 row), then the agent's own identity, then the nodes provisioned on it. A raise needs no new identifier, so members, registries and relying parties need not learn one |
 | VTI-KEY-150 *(observed, narrowed)* | Verification method identifiers do not reveal a key's role and should be derived from the key | Verification method identifiers are positional (`#key-0`, `#key-1`, `#key-2`) rather than derived from the key. They reveal no role, so VTI-KEY-150's MUST is met and its SHOULD is not. The agent's key rotation also keeps each verification method's identifier while replacing its material, so one identifier names different keys in different versions. This entry was first recorded also against VTI-KEY-090 to VTI-KEY-096; those bind only an identity at level 2 or 3, and every identity is at level 1 (VTI-KEY-196 row above) | Mint a fresh identifier, derived from the key, for every new key, including a rotation's successor and every key a raise in level publishes |
 | VTI-KEY-110, VTI-KEY-111, VTI-KEY-115, VTI-VTA-008, VTI-VTA-033, VTI-VTC-041 *(observed, at level 2 and 3)* | At level 2 and 3, `attestation` keys are held by the VTA, which alone signs with them; the node's service process holds none, and never receives one in a provisioning bundle; compromise of that process yields no attestation artefact except by a request the VTA authorizes and records | The community node's service process holds every private key of its identity, delivered to it in its provisioning bundle, and signs its credentials and status lists itself; the agent is not asked and holds no record of what was issued. A compromise of the service process therefore yields the key that signs the community's decisions, not a caller of a signing oracle, and what it signs is indistinguishable from what the node issued. At level 1 this is permitted; it is what keeps a community node from being raised to level 2 | Move attestation signing to the agent under VTI-VTC-041, with `attestation` keys generated there under VTI-KEY-110 and never delivered. This depends on the signing path in the next row. The keys the service process then holds are the `operational` and `messaging` keys VTI-VTA-033 permits |
-| VTI-VTA-009, VTI-KEY-111 *(observed)* | A VTA signs, with an `attestation` key, only material it has parsed as an attestation artefact of the identity whose key it is, requested under a capability that gates that signing | The agent's general signing operation frames every payload it cannot parse under a domain tag before signing — the change recorded as closing VTI-VTA-004 and VTI-VTA-005 in F.7 — and the agent offers no operation that parses a credential and adds a Data Integrity proof to it as the identity it signs for. A node can therefore obtain no attestation artefact from its agent today: the general operation's signatures are correctly unusable as a credential proof, and nothing else exists. Appendix C registers no capability for the signing, as the open issue in *Custody of role keys* records | Add a constrained operation that parses the request as an attestation artefact of the named identity, refuses anything else, adds the proof with the purpose `assertionMethod` under each `attestation` key, and records it under VTI-VTA-006, gated by a capability registered in Appendix C. It is distinct from the general operation, whose domain framing stays as it is |
+| VTI-VTA-009, VTI-KEY-111 *(observed; narrowed 2026-12-15)* | A VTA signs, with an `attestation` key, only material it has parsed as an attestation artefact of the identity whose key it is, requested under a capability that gates that signing | The operation and its capability are now specified: `vta/dids/attest` ([TRUST-TASKS]) parses the request as an attestation artefact of the named key-role identity, refuses anything else, signs it with every active `attestation` key as a proof set (VTI-KEY-103) and records it (VTI-VTA-006), gated by `sign-attestation` (Appendix C.2). The agent implements neither. Its general signing operation frames every payload it cannot parse under a domain tag before signing — the change recorded as closing VTI-VTA-004 and VTI-VTA-005 in F.7 — so a node can obtain no attestation artefact from its agent: the general operation's signatures are correctly unusable as a credential proof, and nothing else exists. The agent's own credentials, those it mints on request and the authorization credential it issues when it provisions an integration, are signed by an internal path that parses no request as an artefact, is gated by no attestation capability, and, on an agent identity with key roles, signs with the first `attestation` key alone, so an identity with a post-quantum `attestation` key would issue credentials that VTI-KEY-222 verifiers refuse | Implement `vta/dids/attest`, gated by `sign-attestation`, and move every signature the agent makes with an `attestation` key behind its rules, the agent's own issuance included, so that no other path reaches the key. The general operation's domain framing stays as it is. Until then a node's identity cannot be raised to level 2 without losing the means to issue (VTI-KEY-196 row) |
 | VTI-KEY-093, VTI-KEY-113 *(observed, at level 2 and 3)* | The identifier's update authority is held by an `update` key distinct from every other key, held by the VTA, never listed as a verification method; a process holding an `operational` or `messaging` key cannot produce a history entry | The genesis entry of the community node's identifier log names the public half of its Ed25519 signing key as the update key, so the key listed as a verification method in two relationships is also the update authority, and the service process holds its private half. The committed next update keys have since been established: they are Ed25519 keys derived from the agent's seed under the identity's own context path, held as records in the same agent, so the current and every committed update key share one protection boundary. Pre-rotation is off by default for an identity created by an operation request (no successor committed) and on, with one successor, for the agent's identity at setup | Transfer the update authority to an `update` key held by the agent (VTI-KEY-113) in the entry that raises the identity to level 2 (VTI-KEY-147); at level 3, generate it, and commit with it a recovery key held outside the agent (the VTI-KEY-116 row) |
 | VTI-KEY-114 *(observed)* | An `operational` or `messaging` key is not used to derive any other secret; storage, audit and enrolment secrets are generated or derived independently of every signing key | At the community node, the key that signs installation tokens, the key that chains the audit log and the storage encryption key are each derived by a key-derivation function from the private Ed25519 signing key, under distinct labels. The labels keep the three apart from one another, but they share an origin: each is exposed with the signing key, recoverable from any copy of it, and cannot be replaced independently of it | Generate each secret independently of every signing key, and migrate the state encrypted or chained under it. VTI-KEY-114 binds at every level, so this does not wait for a raise; it has to happen before the level-1 key is retired by a raise (VTI-KEY-147), or retiring the key also removes what the node's stored state and audit log depend on |
 | VTI-KEY-112, VTI-VTC-043 *(observed, at level 2 and 3)* | At level 2 and 3, no backup of a VTC contains an `attestation` or `update` key | The community node's backup export includes its key bundle, and with it the private key that signs its credentials and status lists and holds its identifier's update authority. A backup is therefore a second copy of the community's seal and of control of its identifier, kept wherever backups are kept | Exclude the keys from the export once the identity is raised to level 2: from then the node holds neither, and a backup may carry the `operational` and `messaging` keys and nothing else. At level 1 the export is permitted, and is what a restore of a level-1 identity relies on |

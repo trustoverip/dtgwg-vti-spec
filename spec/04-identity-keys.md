@@ -1235,9 +1235,13 @@ commitment at every level. A lost `attestation` key is destroyed rather than sto
 before the loss stays valid under VTI-KEY-132 and is replaced at renewal; only the
 status lists, which must go on being updated, need re-signing at once.
 
-*Open issue.* Signing an attestation artefact is a constrained signing capability
+*Note.* Signing an attestation artefact is a constrained signing capability
 under VTI-VTA-007, distinct from the generic `sign` and from `sign-trust-task`.
-Appendix C does not yet register a capability for it.
+Appendix C registers it as `sign-attestation`, and the operation it gates is
+`vta/dids/attest` ([TRUST-TASKS]): the agent parses the request as an attestation
+artefact of the named identity, refuses anything else, signs it with every active
+`attestation` key of that identity as a proof set (VTI-KEY-103), and records it
+(VTI-VTA-006).
 
 #### Recovery custodians
 
