@@ -260,11 +260,24 @@ context a VTC's or VTN's identity belongs to holds it for that identity without
 a separate grant, and for the agent's own identity it is implied only by
 unrestricted act authority. Issuing a node's credentials is part of
 administering the node, and an administrator who could not cause it would have
-to grant the capability to itself or to a delegate to do so. An entry of any
-other role holds it only by an explicit grant naming it, within its role's
-ceiling (VTI-ACL-030). A grant can be qualified by the DID of the identity it
-covers (VTI-ACL-035), and is best made that way: an unqualified grant covers
-every identity in the entry's act scope. Using the seal is not changing it:
+to grant the capability to itself or to a delegate to do so.
+
+Two role ceilings contain `sign-attestation` (VTI-ACL-030): `administrator`'s,
+which implies it as above, and `application`'s, which contains it only by an
+explicit grant qualified by the DID of one identity (VTI-ACL-035) and covering
+that identity alone, so that a VTC's or VTN's service process can be granted its
+own seal. It is outside every other role's ceiling, so a grant of it to an
+`initiator`, `reader` or `monitor` entry, or an unqualified grant to an
+`application` entry, is refused when written (VTI-ACL-031). For the agent's own
+identity, an explicit grant confers `sign-attestation` only when it is
+qualified by that DID (VTI-ACL-035) and written by an entry with unrestricted
+act authority; an unqualified grant never covers the agent's own identity.
+Without that rule a context administrator who cannot use the agent's seal could
+hand it to an `application` entry of its own making: holding the capability by
+role within its scope, its grant would read as no wider than its own
+(VTI-ACL-037).
+
+Using the seal is not changing it:
 adding, rotating or retiring an `attestation` key stays the higher authority
 the key-role operations require ([TRUST-TASKS] `vta/dids/_shared` conventions,
 *Authorization*). Its usual explicit holder is a node's own service process,
