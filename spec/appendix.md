@@ -271,7 +271,17 @@ own seal. It is outside every other role's ceiling, so a grant of it to an
 `application` entry, is refused when written (VTI-ACL-031). For the agent's own
 identity, an explicit grant confers `sign-attestation` only when it is
 qualified by that DID (VTI-ACL-035) and written by an entry with unrestricted
-act authority; an unqualified grant never covers the agent's own identity.
+act authority; an unqualified grant never covers the agent's own identity. The
+writer's unrestricted act authority is checked when the grant is written and
+again at each use, so a grant whose writer has since lost it is no longer
+honoured. A qualified grant does not make its identity reachable: the grantee's
+act scope must still reach the context that identity belongs to. One
+consequence: once the agent's own identity has an `attestation` key (level 2 or
+3), provisioning an integration, whose authorization credential is an
+attestation artefact of that identity, requires `sign-attestation` for the
+agent's own DID, so a context administrator, an ephemeral bootstrap identifier
+enrolled as one included, cannot provision; at level 1 provisioning is
+authorized as before.
 Without that rule a context administrator who cannot use the agent's seal could
 hand it to an `application` entry of its own making: holding the capability by
 role within its scope, its grant would read as no wider than its own
