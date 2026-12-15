@@ -224,7 +224,7 @@ be settled without changing them.
 | `sign` | the generic signing oracle |
 | `sign-trust-task` | per-envelope task signing only |
 | `sign-sshsig` | SSHSIG signatures (git commit and tag signing) only |
-| `sign-attestation` *(additive)* | signing an attestation artefact as an identity the agent holds, with that identity's `attestation` keys, through the constrained attestation operation only (VTI-VTA-009; [TRUST-TASKS] `vta/dids/attest`) |
+| `sign-attestation` | signing an attestation artefact as an identity the agent holds, with that identity's `attestation` keys, through the constrained attestation operation only (VTI-VTA-009; [TRUST-TASKS] `vta/dids/attest`) |
 | `proxy-login` | minting a session credential on the principal's behalf |
 | `fill-release` | releasing a stored value into an authorized flow |
 | `key-mint` | creating new keys within scope |
@@ -254,13 +254,20 @@ context itself holds; changing or clearing an established primary DID, or
 setting one on a context it did not create, remains an administrator's act. An administrator
 creating a child context does not need it.
 
-`sign-attestation` is marked additive because the seal of an identity is worth
-more than administering the context it sits in: a VTC's or VTN's `attestation`
-keys sign the decisions every relying party trusts without asking (VTI-KEY-080),
-so no role implies the capability, and granting it requires unrestricted act
-authority (VTI-ACL-033). It can be qualified by the DID of the identity it
-covers (VTI-ACL-035), and is best granted that way: an unqualified grant covers
-every identity in the entry's act scope. Its usual holder is a node's own service process,
+`sign-attestation` is implied by the `administrator` role, for the identities
+within the entry's act scope: an administrator whose act scope reaches the
+context a VTC's or VTN's identity belongs to holds it for that identity without
+a separate grant, and for the agent's own identity it is implied only by
+unrestricted act authority. Issuing a node's credentials is part of
+administering the node, and an administrator who could not cause it would have
+to grant the capability to itself or to a delegate to do so. An entry of any
+other role holds it only by an explicit grant naming it, within its role's
+ceiling (VTI-ACL-030). A grant can be qualified by the DID of the identity it
+covers (VTI-ACL-035), and is best made that way: an unqualified grant covers
+every identity in the entry's act scope. Using the seal is not changing it:
+adding, rotating or retiring an `attestation` key stays the higher authority
+the key-role operations require ([TRUST-TASKS] `vta/dids/_shared` conventions,
+*Authorization*). Its usual explicit holder is a node's own service process,
 which obtains its credentials and status lists through it rather than holding
 the keys (VTI-KEY-111); what a compromise of that process then yields is a
 caller of the operation, bounded by its parsing and recorded (VTI-VTA-006),
