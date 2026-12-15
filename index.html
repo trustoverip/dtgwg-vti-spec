@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-13T03:11:31.048Z"
+      "lastUpdated": "2026-12-15T14:07:37.132Z"
     }
   ]
 };</script>
@@ -3538,9 +3538,13 @@ published, because the commitment is a hash. That is why VTI-KEY-224 asks for a
 commitment at every level. A lost <code>attestation</code> key is destroyed rather than stolen, so what it signed
 before the loss stays valid under VTI-KEY-132 and is replaced at renewal; only the
 status lists, which must go on being updated, need re-signing at once.</p>
-<p><em>Open issue.</em> Signing an attestation artefact is a constrained signing capability
+<p><em>Note.</em> Signing an attestation artefact is a constrained signing capability
 under VTI-VTA-007, distinct from the generic <code>sign</code> and from <code>sign-trust-task</code>.
-Appendix C does not yet register a capability for it.</p>
+Appendix C registers it as <code>sign-attestation</code>, and the operation it gates is
+<code>vta/dids/attest</code> ([TRUST-TASKS]): the agent parses the request as an attestation
+artefact of the named identity, refuses anything else, signs it with every active
+<code>attestation</code> key of that identity as a proof set (VTI-KEY-103), and records it
+(VTI-VTA-006).</p>
 <h4 id="recovery-custodians" tabindex="-1"><a class="toc-anchor d-print-none" href="#recovery-custodians">§</a> Recovery custodians</h4>
 <p><strong>VTI-KEY-205</strong> — At level 3, the recovery key MUST be held by a recovery custodian
 of one of these kinds:</p>
@@ -15153,6 +15157,10 @@ be settled without changing them.</p>
 <td>SSHSIG signatures (git commit and tag signing) only</td>
 </tr>
 <tr>
+<td><code>sign-attestation</code></td>
+<td>signing an attestation artefact as an identity the agent holds, with that identity’s <code>attestation</code> keys, through the constrained attestation operation only (VTI-VTA-009; [TRUST-TASKS] <code>vta/dids/attest</code>)</td>
+</tr>
+<tr>
 <td><code>proxy-login</code></td>
 <td>minting a session credential on the principal’s behalf</td>
 </tr>
@@ -15216,11 +15224,55 @@ while that context has none, and only to a <code>did:key</code> of a signing key
 context itself holds; changing or clearing an established primary DID, or
 setting one on a context it did not create, remains an administrator’s act. An administrator
 creating a child context does not need it.</p>
+<p><code>sign-attestation</code> is implied by the <code>administrator</code> role, for the identities
+within the entry’s act scope: an administrator whose act scope reaches the
+context a VTC’s or VTN’s identity belongs to holds it for that identity without
+a separate grant, and for the agent’s own identity it is implied only by
+unrestricted act authority. Issuing a node’s credentials is part of
+administering the node, and an administrator who could not cause it would have
+to grant the capability to itself or to a delegate to do so.</p>
+<p>Two role ceilings contain <code>sign-attestation</code> (VTI-ACL-030): <code>administrator</code>’s,
+which implies it as above, and <code>application</code>’s, which contains it only by an
+explicit grant qualified by the DID of one identity (VTI-ACL-035) and covering
+that identity alone, so that a VTC’s or VTN’s service process can be granted its
+own seal. It is outside every other role’s ceiling, so a grant of it to an
+<code>initiator</code>, <code>reader</code> or <code>monitor</code> entry, or an unqualified grant to an
+<code>application</code> entry, is refused when written (VTI-ACL-031). For the agent’s own
+identity, an explicit grant confers <code>sign-attestation</code> only when it is
+qualified by that DID (VTI-ACL-035) and written by an entry with unrestricted
+act authority; an unqualified grant never covers the agent’s own identity. The
+writer’s unrestricted act authority is checked when the grant is written and
+again at each use, so a grant whose writer has since lost it is no longer
+honoured. A qualified grant does not make its identity reachable: the grantee’s
+act scope must still reach the context that identity belongs to. One
+consequence: once the agent’s own identity has an <code>attestation</code> key (level 2 or
+3), provisioning an integration, whose authorization credential is an
+attestation artefact of that identity, requires <code>sign-attestation</code> for the
+agent’s own DID, so a context administrator, an ephemeral bootstrap identifier
+enrolled as one included, cannot provision; at level 1 provisioning is
+authorized as before.
+Without that rule a context administrator who cannot use the agent’s seal could
+hand it to an <code>application</code> entry of its own making: holding the capability by
+role within its scope, its grant would read as no wider than its own
+(VTI-ACL-037).</p>
+<p>Using the seal is not changing it:
+adding, rotating or retiring an <code>attestation</code> key stays the higher authority
+the key-role operations require ([TRUST-TASKS] <code>vta/dids/_shared</code> conventions,
+<em>Authorization</em>). Its usual explicit holder is a node’s own service process,
+which obtains its credentials and status lists through it rather than holding
+the keys (VTI-KEY-111); what a compromise of that process then yields is a
+caller of the operation, bounded by its parsing and recorded (VTI-VTA-006),
+never the key. It is satisfied by no other signing capability and satisfies
+none (VTI-VTA-007), and the operation it gates is the only path by which an
+<code>attestation</code> key signs, including for the agent’s own identity (VTI-VTA-009).</p>
 <p>The separations in this table are deliberate and each has a reason worth
 keeping: <code>sign-trust-task</code> exists so that an agent can sign an envelope without
 holding the generic oracle; <code>sign-sshsig</code> exists so that a commit signer can sign
 without either holding the generic oracle or exporting the key, the agent building
-the SSHSIG signed data itself so the signature verifies as nothing else; <code>credential-write</code> exists so that a consumer can
+the SSHSIG signed data itself so the signature verifies as nothing else; <code>sign-attestation</code>
+exists so that a node can obtain an attestation artefact without holding the generic oracle
+or the key, the agent parsing the artefact and choosing every key that signs it, so the
+signature verifies as nothing but that identity’s artefact; <code>credential-write</code> exists so that a consumer can
 receive credentials without being able to destroy them; <code>memory-read</code> and
 <code>memory-write</code> are split so that a read-only consumer of a context cannot
 rewrite what it reads; <code>key-export</code> is distinct from <code>sign</code> because VTI-VTA-003
@@ -16056,10 +16108,10 @@ different thing from a requirement that is met.</p>
 <td>Move attestation signing to the agent under VTI-VTC-041, with <code>attestation</code> keys generated there under VTI-KEY-110 and never delivered. This depends on the signing path in the next row. The keys the service process then holds are the <code>operational</code> and <code>messaging</code> keys VTI-VTA-033 permits</td>
 </tr>
 <tr>
-<td>VTI-VTA-009, VTI-KEY-111 <em>(observed)</em></td>
+<td>VTI-VTA-009, VTI-KEY-111 <em>(observed; narrowed 2026-12-15)</em></td>
 <td>A VTA signs, with an <code>attestation</code> key, only material it has parsed as an attestation artefact of the identity whose key it is, requested under a capability that gates that signing</td>
-<td>The agent’s general signing operation frames every payload it cannot parse under a domain tag before signing — the change recorded as closing VTI-VTA-004 and VTI-VTA-005 in F.7 — and the agent offers no operation that parses a credential and adds a Data Integrity proof to it as the identity it signs for. A node can therefore obtain no attestation artefact from its agent today: the general operation’s signatures are correctly unusable as a credential proof, and nothing else exists. Appendix C registers no capability for the signing, as the open issue in <em>Custody of role keys</em> records</td>
-<td>Add a constrained operation that parses the request as an attestation artefact of the named identity, refuses anything else, adds the proof with the purpose <code>assertionMethod</code> under each <code>attestation</code> key, and records it under VTI-VTA-006, gated by a capability registered in Appendix C. It is distinct from the general operation, whose domain framing stays as it is</td>
+<td>The operation and its capability are now specified: <code>vta/dids/attest</code> ([TRUST-TASKS]) parses the request as an attestation artefact of the named key-role identity, refuses anything else, signs it with every active <code>attestation</code> key as a proof set (VTI-KEY-103) and records it (VTI-VTA-006), gated by <code>sign-attestation</code> (Appendix C.2). The agent implements neither. Its general signing operation frames every payload it cannot parse under a domain tag before signing — the change recorded as closing VTI-VTA-004 and VTI-VTA-005 in F.7 — so a node can obtain no attestation artefact from its agent: the general operation’s signatures are correctly unusable as a credential proof, and nothing else exists. The agent’s own credentials, those it mints on request and the authorization credential it issues when it provisions an integration, are signed by an internal path that parses no request as an artefact, is gated by no attestation capability, and, on an agent identity with key roles, signs with the first <code>attestation</code> key alone, so an identity with a post-quantum <code>attestation</code> key would issue credentials that VTI-KEY-222 verifiers refuse</td>
+<td>Implement <code>vta/dids/attest</code>, gated by <code>sign-attestation</code>, and move every signature the agent makes with an <code>attestation</code> key behind its rules, the agent’s own issuance included, so that no other path reaches the key. The general operation’s domain framing stays as it is. Until then a node’s identity cannot be raised to level 2 without losing the means to issue (VTI-KEY-196 row)</td>
 </tr>
 <tr>
 <td>VTI-KEY-093, VTI-KEY-113 <em>(observed, at level 2 and 3)</em></td>
@@ -16804,15 +16856,15 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 </div>
             </div>
             <hr id="external-ref-changes-divider" style="display: none;">
-            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 13 December 2026</p>
+            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 15 December 2026</p>
             <!-- Build Information Section -->
             <div class="ps-3 pe-3">
                 <p class="mb-2 fw-bold">Build Information:</p>
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-13T03:11:30.573Z">
-                            Generated: 2026-12-13T03:11:30.573Z
+                        <time class="timestamp" datetime="2026-12-15T14:07:36.627Z">
+                            Generated: 2026-12-15T14:07:36.627Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
