@@ -672,6 +672,7 @@ requirement not listed binds every service DID whatever its level.
 | VTI-KEY-184, its X25519 clause (no X25519 key computed from an Ed25519 key) | SHOULD, for a new identity | ✓ | ✓ |
 | VTI-KEY-222 (requiring a published cryptosuite's proof) | — : one key signs all | ✓ | ✓ |
 | VTI-KEY-223 (post-quantum keys beside classical ones) | — | SHOULD | SHOULD |
+| VTI-KEY-225 (one declared cryptographic posture) | — : `classical` only | SHOULD | SHOULD |
 
 VTI-KEY-210 to VTI-KEY-221 bind wherever a threshold custodian is used.
 
@@ -1045,19 +1046,38 @@ been stripped is refused by every node able to check the stripped proof.
 
 **VTI-KEY-223** — An identity at level 2 or 3 SHOULD bind to `attestation`, beside
 its classical signing key, a key of a post-quantum signature algorithm for which a
-cryptosuite is defined, and SHOULD bind to `messaging`, beside its classical key,
-a key for a post-quantum or hybrid key-encapsulation mechanism wherever a
-transport it advertises defines one. A node MUST NOT bind a key of an algorithm
-whose cryptosuite or transport binding it cannot itself use.
+cryptosuite is defined; SHOULD bind to `operational`, beside its classical key, a key
+of a post-quantum signature algorithm wherever it signs messages or Trust Task
+requests and replies under a binding that defines one; and SHOULD bind to
+`messaging`, beside its classical key, a key for a post-quantum or hybrid
+key-encapsulation mechanism wherever a transport it advertises defines one. A node
+MUST NOT bind a key of an algorithm whose cryptosuite or transport binding it cannot
+itself use.
 
 *Note — choosing post-quantum algorithms.* The choice is the one the
 specifications a node speaks define, not the strongest parameter set available:
 a key no verifier can check protects nothing. At the time of writing that is
 ML-DSA-44 for attestation, whose Data Integrity cryptosuites
-(`mldsa44-jcs-2024`, `mldsa44-rdfc-2024`) are defined, and the hybrid
-MLKEM768-X25519 KEM for messaging, which the Trust Spanning Protocol defines.
-Stronger parameter sets are added beside these as their bindings are defined,
-under VTI-KEY-013.
+(`mldsa44-jcs-2024`, `mldsa44-rdfc-2024`) are defined in the published W3C draft;
+ML-DSA-65 for `operational`, which the Trust Spanning Protocol mandates for its
+signatures and whose cryptosuite `mldsa65-jcs-2024` the W3C editor's draft adds;
+ML-KEM-1024 beside X25519 for DIDComm's hybrid envelope; and the hybrid
+MLKEM768-X25519 KEM for messaging over the Trust Spanning Protocol. ML-DSA-65 and
+ML-DSA-87 for `attestation` are offered as draft suites until a published W3C draft
+defines them. Stronger parameter sets are added beside these as their bindings are
+defined, under VTI-KEY-013.
+
+**VTI-KEY-225** — A VTA SHOULD manage the post-quantum keys of an identity it
+manages through one declared cryptographic posture — `classical`, `hybrid` or
+`pq` — rather than key by key, as the key-role conventions (`vta/dids/_shared/0.5`
+§21) define it: the posture determines the keys each role binds, the messaging
+profiles its services accept, and what the identity refuses. An identity
+declaring `hybrid` or `pq` MUST be at level 2 or 3 and MUST bind every key the
+posture's suite requires for the roles and services it has; a verifier MUST cap a
+declared posture at what the document binds. Under `pq` a node MUST refuse an
+inbound message, a Trust Task request or reply, or a sealed transfer that is not
+protected by a post-quantum or hybrid mechanism, and MUST NOT fall back to a
+classical one.
 
 *Rationale for VTI-KEY-104 and VTI-KEY-105.* The same exemption means that an
 artefact stripped of the proof a verifier cannot evaluate looks, to that
