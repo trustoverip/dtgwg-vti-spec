@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-16T13:52:51.541Z"
+      "lastUpdated": "2026-12-16T13:53:29.750Z"
     }
   ]
 };</script>
@@ -3053,6 +3053,12 @@ requirement not listed binds every service DID whatever its level.</p>
 <td>SHOULD</td>
 <td>SHOULD</td>
 </tr>
+<tr>
+<td>VTI-KEY-225 (one declared cryptographic posture)</td>
+<td>— : <code>classical</code> only</td>
+<td>SHOULD</td>
+<td>SHOULD</td>
+</tr>
 </tbody>
 </table>
 </div><p>VTI-KEY-210 to VTI-KEY-221 bind wherever a threshold custodian is used.</p>
@@ -3371,18 +3377,36 @@ they verify an attestation artefact, so that an artefact from which a proof has
 been stripped is refused by every node able to check the stripped proof.</p>
 <p><strong>VTI-KEY-223</strong> — An identity at level 2 or 3 SHOULD bind to <code>attestation</code>, beside
 its classical signing key, a key of a post-quantum signature algorithm for which a
-cryptosuite is defined, and SHOULD bind to <code>messaging</code>, beside its classical key,
-a key for a post-quantum or hybrid key-encapsulation mechanism wherever a
-transport it advertises defines one. A node MUST NOT bind a key of an algorithm
-whose cryptosuite or transport binding it cannot itself use.</p>
+cryptosuite is defined; SHOULD bind to <code>operational</code>, beside its classical key, a key
+of a post-quantum signature algorithm wherever it signs messages or Trust Task
+requests and replies under a binding that defines one; and SHOULD bind to
+<code>messaging</code>, beside its classical key, a key for a post-quantum or hybrid
+key-encapsulation mechanism wherever a transport it advertises defines one. A node
+MUST NOT bind a key of an algorithm whose cryptosuite or transport binding it cannot
+itself use.</p>
 <p><em>Note — choosing post-quantum algorithms.</em> The choice is the one the
 specifications a node speaks define, not the strongest parameter set available:
 a key no verifier can check protects nothing. At the time of writing that is
 ML-DSA-44 for attestation, whose Data Integrity cryptosuites
-(<code>mldsa44-jcs-2024</code>, <code>mldsa44-rdfc-2024</code>) are defined, and the hybrid
-MLKEM768-X25519 KEM for messaging, which the Trust Spanning Protocol defines.
-Stronger parameter sets are added beside these as their bindings are defined,
-under VTI-KEY-013.</p>
+(<code>mldsa44-jcs-2024</code>, <code>mldsa44-rdfc-2024</code>) are defined in the published W3C draft;
+ML-DSA-65 for <code>operational</code>, which the Trust Spanning Protocol mandates for its
+signatures and whose cryptosuite <code>mldsa65-jcs-2024</code> the W3C editor’s draft adds;
+ML-KEM-1024 beside X25519 for DIDComm’s hybrid envelope; and the hybrid
+MLKEM768-X25519 KEM for messaging over the Trust Spanning Protocol. ML-DSA-65 and
+ML-DSA-87 for <code>attestation</code> are offered as draft suites until a published W3C draft
+defines them. Stronger parameter sets are added beside these as their bindings are
+defined, under VTI-KEY-013.</p>
+<p><strong>VTI-KEY-225</strong> — A VTA SHOULD manage the post-quantum keys of an identity it
+manages through one declared cryptographic posture — <code>classical</code>, <code>hybrid</code> or
+<code>pq</code> — rather than key by key, as the key-role conventions (<code>vta/dids/_shared/0.5</code>
+§21) define it: the posture determines the keys each role binds, the messaging
+profiles its services accept, and what the identity refuses. An identity
+declaring <code>hybrid</code> or <code>pq</code> MUST be at level 2 or 3 and MUST bind every key the
+posture’s suite requires for the roles and services it has; a verifier MUST cap a
+declared posture at what the document binds. Under <code>pq</code> a node MUST refuse an
+inbound message, a Trust Task request or reply, or a sealed transfer that is not
+protected by a post-quantum or hybrid mechanism, and MUST NOT fall back to a
+classical one.</p>
 <p><em>Rationale for VTI-KEY-104 and VTI-KEY-105.</em> The same exemption means that an
 artefact stripped of the proof a verifier cannot evaluate looks, to that
 verifier, like an artefact that never carried it — harmless to a verifier that
@@ -16198,10 +16222,10 @@ different thing from a requirement that is met.</p>
 <td>Commit one next key by default</td>
 </tr>
 <tr>
-<td>VTI-KEY-223 <em>(observed)</em></td>
-<td>An identity at level 2 or 3 binds post-quantum keys beside its classical ones</td>
-<td>The agent’s own identity publishes Ed25519 and X25519 keys only; a community node’s may publish an ML-DSA-44 key beside its Ed25519 key in <code>assertionMethod</code>, and nothing publishes a post-quantum key-agreement key</td>
-<td>Add the post-quantum keys with the key-role layout (VTI-KEY-196 row above)</td>
+<td>VTI-KEY-223, VTI-KEY-225 <em>(observed)</em></td>
+<td>An identity at level 2 or 3 binds post-quantum keys beside its classical ones in each role that uses them, managed through one declared posture</td>
+<td>The agent’s own identity, once raised to level 2, binds ML-DSA-44 in <code>attestation</code> and ML-KEM-1024 in <code>messaging</code>; no identity binds ML-DSA-65 in <code>operational</code> or an MLKEM768-X25519 key for the Trust Spanning Protocol, and no identity declares a posture</td>
+<td>Implement <code>vta/dids/posture/set</code> and the posture’s suite, with the agent’s own identity moved through its own-identity change path</td>
 </tr>
 </tbody>
 </table>
@@ -16869,8 +16893,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-16T13:52:51.050Z">
-                            Generated: 2026-12-16T13:52:51.050Z
+                        <time class="timestamp" datetime="2026-12-16T13:53:29.216Z">
+                            Generated: 2026-12-16T13:53:29.216Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
