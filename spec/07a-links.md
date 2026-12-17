@@ -695,7 +695,10 @@ the service accepts locks the request to itself; every later claim for the same
 handle gets `alreadyClaimed`. Whatever the tasks, VTI-LNK-050 to VTI-LNK-057
 order them: the reader shows the service from its own records, the person
 continues (or, under VTI-LNK-106, has activated the code on the portal), and
-only then is anything signed sent.
+only then is anything signed sent. The responses the service signs in the
+exchange are its operational material, signed at key assurance level 2 or 3 with
+its `operational` key for `authentication` and verified as such (VTI-KEY-087,
+VTI-KEY-088).
 
 #### The `vta-claim` flow
 

@@ -616,6 +616,56 @@ indistinguishable from the node in every record. A service that signs as itself
 can be scoped, revoked and audited separately — which is the argument of
 VTI-VTA-040 applied to infrastructure rather than to agents.
 
+#### Protocol keys
+
+Some keys a node holds sign only under a protocol of their own, whose signatures
+are not Data Integrity proofs by the node's identifier and are verified against a
+public key the protocol publishes rather than against a verification method of the
+node's identifier document: the voting key a community issues tickets under
+(VTI-VOT-020), and the issuer keys of a predicate credential system [PCS] — those a
+community issues hidden-vetting credentials and the class credentials of
+anonymous registration under (VTI-EVT-212). Such a key is a **protocol key**.
+
+**VTI-KEY-078** — A protocol key is not bound to a key role, and VTI-KEY-070,
+VTI-KEY-090 and the custody of an `attestation` key (VTI-KEY-110 to VTI-KEY-112)
+do not bind it, at any level. A node MUST NOT list a protocol key as a
+verification method of its identifier document, and MUST use it only for the one
+protocol and purpose it was created for. What it signs under its protocol is not
+an attestation artefact under VTI-KEY-080 or VTI-KEY-082; the publication that
+binds the protocol key to the node is an artefact like any other the node signs,
+and VTI-KEY-080 to VTI-KEY-082 apply to it. A verifier MUST NOT accept a signature
+by a protocol key as a signature by any key role of the node, nor a signature by a
+key of a role as one made under the protocol.
+
+**VTI-KEY-079** — A protocol key MUST be generated, or derived from a derivation
+root from which no key of any role can be computed and which cannot be computed
+from any key of any role: a root generated for the purpose, or one the VTA derives
+from the context's derivation base under a path of its own (VTI-KEY-030). A
+protocol key MUST NOT be derived from, or used to derive, an `attestation`,
+`operational`, `messaging` or `update` key, another protocol key, or any secret
+VTI-KEY-114 names. It MAY be held by the node's service process. This requirement
+binds every service DID whatever its level: at level 1, the root MUST NOT be the
+identity's signing key or the seed it is generated from.
+
+*Rationale for VTI-KEY-078 and VTI-KEY-079.* VTI-KEY-110 protects an `attestation`
+key by letting only the VTA sign with it, and only what it has parsed as an
+attestation artefact. A protocol key cannot be protected that way: blind issuance
+signs a commitment the signer cannot open, so there is nothing for the VTA to
+parse, and the checks that matter — one ticket per eligible party, a roll rule, an
+enrolment record, a drip rate — are the protocol's, over the node's own records.
+Keeping the key out of the identifier document is what keeps a signature under it
+from being read as a Data Integrity proof by the node, and keeping its output out
+of VTI-KEY-082 is what keeps every blind-issued credential from becoming a request
+to the signing oracle. What protects the key instead is independence. A root no
+role key can produce, and that produces no role key, means that the compromise of
+the service process yields the protocol keys it holds and nothing from which an
+`attestation` or `update` key follows, so VTI-KEY-115 still holds; and it means that
+a rotation of any role key, including the replacement of a level-1 key when the
+identity is raised (VTI-KEY-147), leaves the protocol's published keys — and every
+credential issued under them — as they were. A root that is the identity's signing
+key ties the protocol to that key: whoever takes the key takes the protocol, and
+retiring the key retires every credential the protocol issued.
+
 ### Key assurance levels
 
 The protections of this chapter are layered, and each layer answers one threat:
@@ -656,7 +706,7 @@ requirement not listed binds every service DID whatever its level.
 | Requirements | Level 1 | Level 2 | Level 3 |
 |---|---|---|---|
 | VTI-KEY-070 – VTI-KEY-075 (binding key roles) | — | ✓ | ✓ |
-| VTI-KEY-080 – VTI-KEY-083, VTI-KEY-101 – VTI-KEY-105 (what each role signs; verifying by role) | — : one key signs all, judged by relationship (VTI-KEY-022) | ✓ | ✓ |
+| VTI-KEY-080 – VTI-KEY-083, VTI-KEY-087, VTI-KEY-088, VTI-KEY-101 – VTI-KEY-105 (what each role signs; verifying by role) | — : one key signs all, judged by relationship (VTI-KEY-022) | ✓ | ✓ |
 | VTI-KEY-090 – VTI-KEY-096 (`keyRoles`) | — | ✓ | ✓ |
 | VTI-KEY-110 (`attestation` custody) | — | held only by the VTA; MAY be derived; MAY be in the VTA's backup | generated, non-exportable, in no backup |
 | VTI-KEY-111, VTI-KEY-113, VTI-KEY-115 (the service process holds no `attestation` or `update` key) | — | ✓ | ✓ |
@@ -821,24 +871,55 @@ each with an `attestation` key and with no key of another role:
    endorse others;
 4. every status list credential, and every other artefact that states the
    status of an attestation artefact; and
-5. every other verifiable credential the node issues.
+5. every other verifiable credential the node issues, except an invitation,
+   which VTI-KEY-081 assigns to the `operational` role whatever its form.
 
 **VTI-KEY-081** — A node MUST sign the following with an `operational` key and
-with no key of another role: invitations; removal and departure notices; Trust
-Task request and response documents (VTI-OPS-020); signatures carried by
-DIDComm or TSP messages; and audit checkpoints.
+with no key of another role: invitations, including an invitation issued as a
+verifiable credential; removal and departure notices; Trust Task request and
+response documents (VTI-OPS-020), as VTI-KEY-087 states for a response its
+task's specification calls an attestation; signatures carried by DIDComm or TSP
+messages; and audit checkpoints.
 
-**VTI-KEY-082** — An artefact not named in VTI-KEY-080 or VTI-KEY-081 MUST be
-treated as an attestation artefact if it asserts, to any party other than its
-immediate recipient, a decision of the node about a subject's membership,
-standing, authority or status. Every other artefact the node signs MUST be
-signed with an `operational` key.
+**VTI-KEY-082** — An artefact not named in VTI-KEY-080 or VTI-KEY-081, and not
+signed by a protocol key under its protocol (VTI-KEY-078), MUST be treated as an
+attestation artefact if it asserts, to any party other than its immediate
+recipient, a decision of the node about a subject's membership, standing,
+authority or status. Every other artefact the node signs with a key of its
+identifier document MUST be signed with an `operational` key.
 
 **VTI-KEY-083** — A verifier MUST NOT treat material signed with an
 `operational` key as evidence of a decision that VTI-KEY-080 requires an
 attestation artefact to evidence. A removal notice informs its recipient; the
 removal takes effect for relying parties through the status an `attestation` key
 signs (VTI-MEM-030).
+
+**VTI-KEY-087** — A Trust Task response is operational material under VTI-KEY-081
+even where its task's specification calls the response the responder's
+attestation, unless VTI-KEY-080 or VTI-KEY-082 makes the response itself an
+attestation artefact. An attestation artefact the response carries keeps its own
+proof (VTI-KEY-106). A responder at level 2 or 3 MUST sign such a response with an
+`operational` key for `authentication`, and MUST NOT serve a version of the task
+whose specification requires the response to verify under `assertionMethod`. The
+step 1 and step 2 responses of the sign-in exchange (`auth/oob/claim` and
+`auth/oob/prove` [TRUST-TASKS]) and a room host's responses to `rooms/*` tasks,
+such as `rooms/epoch/chain`, are such responses. At level 1 the identity's one key
+is listed in both relationships, and VTI-KEY-022 judges the response by the
+relationship its proof names.
+
+**VTI-KEY-088** — A party verifying a response under VTI-KEY-087 from a responder
+at level 2 or 3 MUST accept it only under a method bound to `operational`
+(VTI-KEY-101), and MUST apply VTI-KEY-107 to it, with the party's own identifier
+for the exchange — for the sign-in exchange, the lock key — as the intended
+recipient. It MUST NOT treat the response as evidence of a decision that VTI-KEY-080
+requires an attestation artefact to evidence (VTI-KEY-083): the step 2 response of
+the sign-in exchange names the identifier the service identified, and is evidence
+to no one that the identifier is a member. Where a later document binds the
+response by a digest — as the sign-in grant binds step 2 — the digest covers the
+response as signed, proof included, and a party relying on the later document
+relies on that document's own proof, and MUST NOT make its reliance depend on the
+response's proof still verifying after the responder's `operational` key has been
+rotated, which VTI-KEY-135 would refuse.
 
 *Rationale for status lists in VTI-KEY-080.* A status list is the one artefact
 whose forgery reverses a decision rather than inventing one. A forged
@@ -855,6 +936,39 @@ decision is made, and the membership credential that follows is an attestation
 artefact. Keeping this material on a key the service process holds is what lets
 the service run without asking the VTA to sign every message, and VTI-KEY-083
 is what keeps that convenience from reaching the decisions.
+
+An invitation stays operational when it is issued as a verifiable credential,
+which is why item 5 of VTI-KEY-080 excepts it: the form of an artefact does not
+change what it decides. An invitation credential asserts an offer, made to its
+holder and consumed by the community the holder presents it to, and the decision
+it leads to — the admission — is evidenced by the membership credential that
+follows. Its revocation is published in a status list, which remains an
+attestation artefact under item 4. A community that admits on an invitation
+another party issued is making its own admission decision on the strength of that
+party's `operational` key, and its policy states the minimum level it accepts for
+that material (VTI-KEY-200).
+
+*Rationale for VTI-KEY-087 and VTI-KEY-088.* The sign-in exchange's specification
+signs step 1 and step 2 for `assertionMethod` so that the approver's wallet treats
+the community, the origin, the purpose and the request's details as the service's
+own statement rather than text from whoever answered, and so that the grant binds a
+statement of the service. Both survive an `operational` proof. The proof is by a
+key the service's identifier binds, so the statement is still the service's; the
+response names the approver's lock key as its recipient and carries its own
+identifier and time, so VTI-KEY-107 binds it to one exchange more tightly than an
+attestation is bound; and the grant's digest covers the response as signed. What
+does not survive is a reading of step 2 as the community's attestation, to anyone
+but the approver, that the identified identifier is a member — a reading nothing
+was meant to rest on, since membership is evidenced by the membership credential,
+and one that would cost too much to keep: at level 2 the VTA alone holds the
+`attestation` key and signs with it only an attestation artefact it has parsed as
+one (VTI-VTA-009), so every sign-in would be a request to the signing oracle for a
+signature under the community's seal on traffic no one should rely on after the
+exchange. A room host's responses are named for a different reason. The rooms
+tasks state no purpose for a host's response, so VTI-KEY-081 already governs
+them, but a response that carries the room's revocation list or a member's signed
+request is signed material of another party: that material keeps its own proof,
+and the host signs the response with its `operational` key.
 
 #### Registry records
 
@@ -1152,7 +1266,8 @@ identifier's verifiable history.
 **VTI-KEY-114** — An `operational` or `messaging` key MAY be held by the node's
 service process. It MUST NOT be derived from, or be used to derive, any other
 secret: a storage encryption key, an audit chaining key, an installation or
-enrolment secret, a session secret, or a key of another role. Each such secret
+enrolment secret, a session secret, a protocol key (VTI-KEY-078), or a key of
+another role. Each such secret
 MUST be generated or derived independently of every signing key. At level 1, this
 binds the identity's signing and key-agreement keys.
 
