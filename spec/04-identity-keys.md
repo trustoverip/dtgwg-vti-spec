@@ -505,7 +505,7 @@ A durable node identity signs two very different kinds of thing. Some of what
 it signs is a decision other parties rely on long after delivery, often without
 ever contacting the node: a membership credential, a role credential, an
 endorsement, a status list. The rest is the node's own traffic: a Trust Task
-response, a DIDComm or TSP message, an invitation, an audit checkpoint. A key
+response, a DIDComm or TSP message, an invitation link, an audit checkpoint. A key
 that signs both is a key whose theft converts the compromise of a running
 service — the process that answers messages, and therefore the process most
 exposed — into the ability to forge the community's decisions. This section
@@ -871,12 +871,13 @@ each with an `attestation` key and with no key of another role:
    endorse others;
 4. every status list credential, and every other artefact that states the
    status of an attestation artefact; and
-5. every other verifiable credential the node issues, except an invitation,
-   which VTI-KEY-081 assigns to the `operational` role whatever its form.
+5. every other verifiable credential the node issues, including an invitation
+   issued as a verifiable credential.
 
 **VTI-KEY-081** — A node MUST sign the following with an `operational` key and
-with no key of another role: invitations, including an invitation issued as a
-verifiable credential; removal and departure notices; Trust Task request and
+with no key of another role: invitations, other than an invitation issued as a
+verifiable credential, which item 5 of VTI-KEY-080 makes an attestation
+artefact; removal and departure notices; Trust Task request and
 response documents (VTI-OPS-020), as VTI-KEY-087 states for a response its
 task's specification calls an attestation; signatures carried by DIDComm or TSP
 messages; and audit checkpoints.
@@ -937,16 +938,22 @@ artefact. Keeping this material on a key the service process holds is what lets
 the service run without asking the VTA to sign every message, and VTI-KEY-083
 is what keeps that convenience from reaching the decisions.
 
-An invitation stays operational when it is issued as a verifiable credential,
-which is why item 5 of VTI-KEY-080 excepts it: the form of an artefact does not
-change what it decides. An invitation credential asserts an offer, made to its
-holder and consumed by the community the holder presents it to, and the decision
-it leads to — the admission — is evidenced by the membership credential that
-follows. Its revocation is published in a status list, which remains an
-attestation artefact under item 4. A community that admits on an invitation
-another party issued is making its own admission decision on the strength of that
-party's `operational` key, and its policy states the minimum level it accepts for
-that material (VTI-KEY-200).
+An invitation issued as a verifiable credential is the exception, and item 5 of
+VTI-KEY-080 makes it an attestation artefact. It is not consumed at once: its
+subject carries it back to the community, often days later and through other
+hands, and other communities may admit on it, so it is relied on after delivery
+by parties who never contact the node — the property that puts an artefact on
+the `attestation` key. Signed with an `operational` key it would also need a
+verification rule of its own, because VTI-KEY-107's checks for an
+`authentication` proof without challenge or domain — an intended recipient, an
+acceptance window, a single-use identifier — are the checks of a request, and an
+invitation credential can meet none of them. Signed with an `attestation` key it
+verifies like every other credential the node issues, and a compromise of the
+service process cannot mint one. The cost is a signing request to the VTA for
+each invitation credential at level 2 or 3 (VTI-KEY-111); invitations are issued
+by an administrator, and an admission at those levels already needs the VTA to
+sign its membership credential. An invitation in any other form — a trigger
+link, a notification, a message — stays operational.
 
 *Rationale for VTI-KEY-087 and VTI-KEY-088.* The sign-in exchange's specification
 signs step 1 and step 2 for `assertionMethod` so that the approver's wallet treats
