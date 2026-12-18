@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-17T17:44:48.485Z"
+      "lastUpdated": "2026-12-18T09:23:31.627Z"
     }
   ]
 };</script>
@@ -2742,7 +2742,7 @@ role of the service DID.</p>
 it signs is a decision other parties rely on long after delivery, often without
 ever contacting the node: a membership credential, a role credential, an
 endorsement, a status list. The rest is the node’s own traffic: a Trust Task
-response, a DIDComm or TSP message, an invitation, an audit checkpoint. A key
+response, a DIDComm or TSP message, an invitation link, an audit checkpoint. A key
 that signs both is a key whose theft converts the compromise of a running
 service — the process that answers messages, and therefore the process most
 exposed — into the ability to forge the community’s decisions. This section
@@ -3237,12 +3237,13 @@ endorsement type, and every grant that confers the standing to vet or
 endorse others;</li>
 <li>every status list credential, and every other artefact that states the
 status of an attestation artefact; and</li>
-<li>every other verifiable credential the node issues, except an invitation,
-which VTI-KEY-081 assigns to the <code>operational</code> role whatever its form.</li>
+<li>every other verifiable credential the node issues, including an invitation
+issued as a verifiable credential.</li>
 </ol>
 <p><strong>VTI-KEY-081</strong> — A node MUST sign the following with an <code>operational</code> key and
-with no key of another role: invitations, including an invitation issued as a
-verifiable credential; removal and departure notices; Trust Task request and
+with no key of another role: invitations, other than an invitation issued as a
+verifiable credential, which item 5 of VTI-KEY-080 makes an attestation
+artefact; removal and departure notices; Trust Task request and
 response documents (VTI-OPS-020), as VTI-KEY-087 states for a response its
 task’s specification calls an attestation; signatures carried by DIDComm or TSP
 messages; and audit checkpoints.</p>
@@ -3296,16 +3297,22 @@ decision is made, and the membership credential that follows is an attestation
 artefact. Keeping this material on a key the service process holds is what lets
 the service run without asking the VTA to sign every message, and VTI-KEY-083
 is what keeps that convenience from reaching the decisions.</p>
-<p>An invitation stays operational when it is issued as a verifiable credential,
-which is why item 5 of VTI-KEY-080 excepts it: the form of an artefact does not
-change what it decides. An invitation credential asserts an offer, made to its
-holder and consumed by the community the holder presents it to, and the decision
-it leads to — the admission — is evidenced by the membership credential that
-follows. Its revocation is published in a status list, which remains an
-attestation artefact under item 4. A community that admits on an invitation
-another party issued is making its own admission decision on the strength of that
-party’s <code>operational</code> key, and its policy states the minimum level it accepts for
-that material (VTI-KEY-200).</p>
+<p>An invitation issued as a verifiable credential is the exception, and item 5 of
+VTI-KEY-080 makes it an attestation artefact. It is not consumed at once: its
+subject carries it back to the community, often days later and through other
+hands, and other communities may admit on it, so it is relied on after delivery
+by parties who never contact the node — the property that puts an artefact on
+the <code>attestation</code> key. Signed with an <code>operational</code> key it would also need a
+verification rule of its own, because VTI-KEY-107’s checks for an
+<code>authentication</code> proof without challenge or domain — an intended recipient, an
+acceptance window, a single-use identifier — are the checks of a request, and an
+invitation credential can meet none of them. Signed with an <code>attestation</code> key it
+verifies like every other credential the node issues, and a compromise of the
+service process cannot mint one. The cost is a signing request to the VTA for
+each invitation credential at level 2 or 3 (VTI-KEY-111); invitations are issued
+by an administrator, and an admission at those levels already needs the VTA to
+sign its membership credential. An invitation in any other form — a trigger
+link, a notification, a message — stays operational.</p>
 <p><em>Rationale for VTI-KEY-087 and VTI-KEY-088.</em> The sign-in exchange’s specification
 signs step 1 and step 2 for <code>assertionMethod</code> so that the approver’s wallet treats
 the community, the origin, the purpose and the request’s details as the service’s
@@ -16343,10 +16350,10 @@ different thing from a requirement that is met.</p>
 <td>New versions of the two tasks that sign and verify the responses for <code>authentication</code> — <code>auth/oob/claim</code> 0.4 and <code>auth/oob/prove</code> 0.6, proposed in trustoverip/dtgwg-trust-tasks-tf#1595 ([TRUST-TASKS]); the community node serves them and signs with its <code>operational</code> key, and a level-2 community stops serving the earlier versions. Wallets verify the new versions as operational material</td>
 </tr>
 <tr>
-<td>VTI-KEY-080, VTI-KEY-081 <em>(observed, 2026-12-16)</em></td>
-<td>An invitation is operational material whatever its form: an invitation credential is signed with an <code>operational</code> key and verified under one</td>
-<td>The community node issues its invitation credentials through the path that issues its other credentials, signed with its <code>assertionMethod</code> key or keys, and verifies a presented one, its own or another issuer’s, under <code>assertionMethod</code>. At level 1 this is the one key either way; on a key-role identity it is the <code>attestation</code> key, so at level 2 every invitation would be a request to the agent’s attestation signing, which refuses it (VTI-VTA-009)</td>
-<td>At level 2 or 3, sign invitation credentials with the <code>operational</code> key for <code>authentication</code>, and verify a presented one under an <code>operational</code> key where its issuer is at level 2 or 3</td>
+<td>VTI-KEY-080, VTI-KEY-081 <em>(observed, 2026-12-18)</em></td>
+<td>An invitation issued as a verifiable credential is an attestation artefact: at level 2 or 3 it is signed with an <code>attestation</code> key, through a signing request to the VTA, and verified under <code>assertionMethod</code></td>
+<td>The community node signs an invitation credential with its <code>operational</code> key for <code>authentication</code> where its identity is at level 2 or 3, as an earlier text of these requirements assigned it, and with its one key at level 1. It verifies a presented invitation, its own or another issuer’s, under <code>assertionMethod</code>, so at level 2 it would refuse every invitation it issues</td>
+<td>Sign invitation credentials at level 2 or 3 through the VTA’s attestation signing (<code>vta/dids/attest</code> [TRUST-TASKS]), as the node’s other credentials are signed. The verifier needs no change. Until then a community at level 2 cannot admit on its own invitations</td>
 </tr>
 <tr>
 <td>VTI-KEY-078, VTI-KEY-079, VTI-KEY-114 <em>(observed, 2026-12-16)</em></td>
@@ -17013,15 +17020,15 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 </div>
             </div>
             <hr id="external-ref-changes-divider" style="display: none;">
-            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 17 December 2026</p>
+            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 18 December 2026</p>
             <!-- Build Information Section -->
             <div class="ps-3 pe-3">
                 <p class="mb-2 fw-bold">Build Information:</p>
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-17T17:44:47.985Z">
-                            Generated: 2026-12-17T17:44:47.985Z
+                        <time class="timestamp" datetime="2026-12-18T09:23:31.158Z">
+                            Generated: 2026-12-18T09:23:31.158Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
