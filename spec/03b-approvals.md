@@ -199,19 +199,33 @@ as community policy, the policy still MUST NOT confer authority
 **VTI-APV-025** — An operation that irreversibly destroys what a community
 holds in common — purging a data room the community owns, its content and its
 identity — MUST NOT take effect sooner than a minimum delay the node states
-after it is requested, and the node:
+after it is requested, unless it is brought forward under item 3 or item 4, and
+the node:
 
 1. MUST tell every other party eligible to request it, when it is requested,
-   what will be destroyed and when;
+   what will be destroyed and when, and tell them again of the new time if it
+   is brought forward;
 2. MUST let any party eligible to request it cancel it until it takes effect,
    and not only its requester;
 3. SHOULD require consent from a party other than the requester to bring it
    forward within the minimum delay; and
-4. MUST NOT let single-administrator mode (VTI-APV-022) shorten the minimum
-   delay: the mode waives item 3, and nothing else.
+4. in single-administrator mode (VTI-APV-022), MAY bring it forward within the
+   minimum delay on the requester's re-authentication bound to that operation
+   under VTI-APV-015 in place of the consent item 3 describes, and MUST then
+   audit it at the node's highest severity and report it to every
+   administrator. The mode waives that consent and nothing else: items 1 and 2
+   still apply.
 
-The minimum delay SHOULD be at least seven days. A governance framework MAY
-lengthen it (VTI-VTC-030).
+The minimum delay SHOULD be at least seven days. A node MAY state a minimum of
+zero, and items 1 and 2 still apply; a node stating a minimum under seven days
+MUST report it to every administrator. A governance framework MAY lengthen it
+(VTI-VTC-030). A change that lowers the stated minimum SHOULD require consent
+as VTI-APV-020 describes for lowering a consent requirement; made without that
+consent, the lower minimum MUST NOT take effect until the minimum it replaces
+has run from the change — except in single-administrator mode, where the
+requester's re-authentication bound to the change under VTI-APV-015 stands in
+for that consent, and the change MUST be audited at the node's highest
+severity.
 
 *Rationale for VTI-APV-025.* A community room is the community's, not its
 creator's, so any administrator holding the authority may remove one, and none
@@ -221,10 +235,20 @@ proves only that the requester meant it; it says nothing about whether the
 community agrees, and a compromised or departing administrator means it too.
 The delay is what turns one person's decision into one the others can see and
 reverse, and it costs nothing for a removal nobody objects to. Consent can
-shorten the delay because a second person has then seen it; single-administrator
-mode cannot, because it exists to stand in for a second person who does not
-exist, and a delay protects against the one who does — including the same person
-acting under a stolen key. Telling the other administrators is what makes the
+shorten the delay because a second person has then seen it. Single-administrator
+mode has no second person to ask, and its one administrator already holds every
+authority the community has; a delay that administrator could not shorten would
+protect the community from no one but the person who runs it, and would keep
+online for its whole length content the community may be liable for holding,
+such as material that is unlawful to host. So the mode lets the requester's
+bound re-authentication stand in for the consent, as it does for every consent
+it waives: it shows that the holder of the additional factor meant this purge,
+not merely that someone holds a key (VTI-APV-015), and the highest-severity
+audit and the notices still leave a record others can read. The same reasoning
+allows a minimum of zero where a deployment needs one, reported so that no
+administrator mistakes it for the recommended delay. Lowering the minimum is
+guarded as lowering a consent requirement is (VTI-APV-020), because a minimum
+anyone could cut at once without consent would be no minimum. Telling the other administrators is what makes the
 delay mean anything: a cancel nobody knows to make protects no one. Hardware
 key-destruction schedules follow the same rule for the same reason.
 
