@@ -420,6 +420,12 @@ identifier.
 **VTI-KEY-063** — A deactivated identifier MUST be treated as conferring
 nothing.
 
+**VTI-KEY-064** — A node that retires an identifier it holds, whose method
+defines deactivation, MUST deactivate it — publish the method's final,
+verifiable statement that the identifier is deactivated — and MUST NOT retire
+it only by ceasing to publish it or by withdrawing its record. A party that
+served the identifier's document SHOULD go on serving the deactivated one.
+
 *Rationale for VTI-KEY-061.* A negative cache entry outlives the condition that
 produced it, and the symptom is an identifier that cannot be resolved long
 after it can — indistinguishable, from the caller's side, from one that does
@@ -431,6 +437,16 @@ Caching a transport failure is the specific error the second half prohibits. A
 timeout is evidence about the network and none at all about the identifier, so
 recording it as a fact about the identifier converts a transient condition into
 a durable wrong answer.
+
+*Rationale for VTI-KEY-064.* An identifier that stops resolving tells a
+verifier nothing: a document that is no longer served is indistinguishable from
+a host that is down, so a resolver must not cache the failure (VTI-KEY-061) and
+every relying party keeps asking — and keeps trusting what it cached. A
+deactivation is an authoritative, signed answer that the identifier confers
+nothing (VTI-KEY-063), which a relying party can act on once and a node can
+stop collecting for (VTI-NTF-090). Withdrawing the record is a separate
+housekeeping act that may follow; done first, it destroys the key that could
+have deactivated the identifier.
 
 ### DID classes
 
