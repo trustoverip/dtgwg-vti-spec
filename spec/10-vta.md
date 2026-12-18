@@ -122,6 +122,33 @@ do the second.
 **VTI-VTA-020** — A VTA MUST be the only node that creates trust contexts and
 derives keys for its principal, as required by VTI-ACL-090.
 
+**VTI-VTA-021** — A VTA MUST record, with each identity it creates, the
+identifier of the access control entry that asked for it, and MUST NOT change
+that record except as VTI-VTA-022 requires. It MUST let that entry delete the
+identity, as well as an administrator of the identity's trust context, while the
+entry acts in that context and holds `key-mint` there. An identity created
+before the VTA recorded who asked for it MUST be deletable only by an
+administrator. The VTA's own identity MUST NOT be deleted this way, and a
+deletion MUST be refused while anything the VTA holds still depends on the
+identity, whoever asks.
+
+**VTI-VTA-022** — When an access control entry moves to a new identifier
+(VTI-CLT-029), a VTA MUST move to that identifier every record of VTI-VTA-021
+naming the old one, in the same change.
+
+*Rationale for VTI-VTA-021 and VTI-VTA-022.* An integration that is not an
+administrator — a community, an agent — creates identities for things it runs,
+such as a community's data rooms, under `key-mint`. When the thing ends, the
+integration has to be able to retire the identity it created. Otherwise every
+one stays at the VTA, its keys held and its messages still collected, until an
+administrator notices. The authority to delete is the authority it took to
+create, held by the same entry, so it confers nothing the entry did not already
+exercise: it reaches only identities that entry created, and ends with the
+entry's standing in the context. Recording the entry rather than inferring it
+afterwards is what makes the rule safe. An identity with no record keeps the
+earlier rule, because nothing then says who asked for it. VTI-VTA-022 keeps a
+rotation of the entry's own key from stranding what it created.
+
 ### Provisioning integrations
 
 A VTA provisions the identities of the infrastructure its principal depends on
