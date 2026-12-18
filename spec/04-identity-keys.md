@@ -1218,12 +1218,45 @@ carried inside it as evidence, where the carrying operation's definition says
 so (VTI-NTF-042), is not accepted by verifying its proof, and its replay is
 governed by that definition.
 
+**VTI-KEY-108** — An invitation issued as a verifiable credential (VTI-KEY-081)
+is presented to its verifier inside a presentation, and VTI-KEY-107 does not
+apply to the invitation's own proof. A verifier MUST instead:
+
+1. accept the invitation's proof only where it verifies under a method of the
+   invitation's issuer bound to `operational` (VTI-KEY-101) — at level 1, a
+   method listed in the relationship the proof's purpose names (VTI-KEY-100);
+2. refuse the invitation outside its validity period, or where the status it
+   names reads revoked;
+3. accept the invitation only inside a presentation that satisfies VTI-CRD-020,
+   VTI-CRD-021 and VTI-CRD-022, made by the invitation's subject; and
+4. treat the invitation only as an offer to its subject: never as evidence that
+   its issuer controls its identifier, never as the authentication of a request,
+   a session or a sign-in, and never as evidence of a decision VTI-KEY-080
+   requires an attestation artefact to evidence (VTI-KEY-083).
+
 *Rationale for VTI-KEY-107.* Challenge and domain are what bind an
 `authentication` proof to one verifier and one exchange. Without them the proof
 is bound by nothing but the document's own members and the verifier's checks on
 them, so those checks are the replay protection, and a verifier that skips any
 one accepts a proof that can be replayed to it, or to another recipient, or
 after its window has closed.
+
+*Rationale for VTI-KEY-108.* VTI-KEY-107 protects a request: a document whose
+acceptance is the act, so that its replay repeats the act. An invitation is not
+accepted as an act of its issuer. It is a credential its subject carries back,
+often days later and through other hands, and it cannot carry an intended
+recipient, an acceptance window of minutes or a single-use identifier without
+ceasing to be usable as an invitation at all. Under VTI-KEY-107 a verifier would
+have to refuse every invitation a node at level 2 or 3 issues. What stops its
+replay is the presentation it travels in, which item 3 binds to its subject and
+to one exchange with one verifier; replaying the invitation without that
+presentation gains nothing. What stops its misuse is item 4: an `authentication`
+proof over an invitation is read as an offer and as nothing else, so it cannot
+stand in for the issuer's proof of control in another exchange. Signing
+invitations under `attestation` through the VTA would also remove the special
+case, but it would put a VTA round trip on every invitation and contradict
+VTI-KEY-081, whose reasoning — an invitation confers nothing until an admission
+decision is made — is unchanged.
 
 *Note.* The examples in the Trust Tasks framework show task documents with the
 proof purpose `assertionMethod`, which VTI-KEY-091 forbids an `operational` key
