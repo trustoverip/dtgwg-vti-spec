@@ -163,7 +163,7 @@ single requester may hold, and SHOULD alert the other eligible approvers to a
 burst of requests from one requester.
 
 **VTI-APV-022** — Second-party consent (VTI-APV-014, VTI-APV-018 – 020,
-VTI-APV-023) is recommended practice, not every deployment's requirement: a
+VTI-APV-023, VTI-APV-025) is recommended practice, not every deployment's requirement: a
 community run by one person has no second party to ask, even where that person
 administers it under several identifiers, such as one per device. A node MAY
 operate in **single-administrator mode**, in which an operation those
@@ -195,6 +195,38 @@ criteria under this requirement. Such a change is
 configuration that alters trust semantics (VTI-CMP-090); where it is expressed
 as community policy, the policy still MUST NOT confer authority
 (VTI-VTC-022). VTI-APV-022 governs a node that does not apply it.
+
+**VTI-APV-025** — An operation that irreversibly destroys what a community
+holds in common — purging a data room the community owns, its content and its
+identity — MUST NOT take effect sooner than a minimum delay the node states
+after it is requested, and the node:
+
+1. MUST tell every other party eligible to request it, when it is requested,
+   what will be destroyed and when;
+2. MUST let any party eligible to request it cancel it until it takes effect,
+   and not only its requester;
+3. SHOULD require consent from a party other than the requester to bring it
+   forward within the minimum delay; and
+4. MUST NOT let single-administrator mode (VTI-APV-022) shorten the minimum
+   delay: the mode waives item 3, and nothing else.
+
+The minimum delay SHOULD be at least seven days. A governance framework MAY
+lengthen it (VTI-VTC-030).
+
+*Rationale for VTI-APV-025.* A community room is the community's, not its
+creator's, so any administrator holding the authority may remove one, and none
+should be able to destroy it alone and at once. Removal is already two acts
+(archive, then remove) and each is re-authenticated, but re-authentication
+proves only that the requester meant it; it says nothing about whether the
+community agrees, and a compromised or departing administrator means it too.
+The delay is what turns one person's decision into one the others can see and
+reverse, and it costs nothing for a removal nobody objects to. Consent can
+shorten the delay because a second person has then seen it; single-administrator
+mode cannot, because it exists to stand in for a second person who does not
+exist, and a delay protects against the one who does — including the same person
+acting under a stolen key. Telling the other administrators is what makes the
+delay mean anything: a cancel nobody knows to make protects no one. Hardware
+key-destruction schedules follow the same rule for the same reason.
 
 *Rationale for VTI-APV-013.* An approval is only as good as the correspondence
 between what the human saw and what the system committed to. Where the display

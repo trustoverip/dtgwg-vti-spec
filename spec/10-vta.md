@@ -122,6 +122,25 @@ do the second.
 **VTI-VTA-020** — A VTA MUST be the only node that creates trust contexts and
 derives keys for its principal, as required by VTI-ACL-090.
 
+**VTI-VTA-021** — A VTA MUST retire a data room's identity that it holds — its
+final revocation list withdrawing every credential the room issued, then the
+identity deactivated (VTI-KEY-064) — when the room's current owner asks it to,
+as the room's own authority establishes that owner, and MUST NOT decide who may
+retire a room from who created its identity. It MUST refuse when it does not
+hold the room's keys, and MUST answer a repeated request with the outcome of the
+first. Retiring a room MUST NOT require authority to delete identifiers in the
+room's trust context, and withdrawing the VTA's record of the retired identity
+remains an administrator's act.
+
+*Rationale for VTI-VTA-021.* A room's ownership can move — handed over, or
+claimed by a nominated successor — so the party that minted its identity is not
+necessarily the one that may end it, and the room's authority chain already says
+who is. Ending a room is a room operation, decided by its owner (for a community
+room, under the community's own governance, VTI-APV-025) and carried out by the
+custodian of its keys as one step, so that no caller sequences key operations it
+cannot finish. Deleting the identity instead would make it unresolvable, which is
+what VTI-KEY-064 forbids.
+
 ### Provisioning integrations
 
 A VTA provisions the identities of the infrastructure its principal depends on
