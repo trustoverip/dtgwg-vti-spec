@@ -237,6 +237,13 @@ be settled without changing them.
 | `room-open` | opening a sealed data-room record (`rooms/keys/open`) |
 | `holder` *(additive)* | acting for the holder over their own identity across every context |
 | `context-create` *(additive)* | creating child contexts beneath a context the entry acts in (VTI-CTX-020, VTI-CTX-026, VTI-CTX-027), and setting the primary DID of a context it so created (VTI-CTX-028, VTI-CTX-029) |
+| `payment-instrument-read` *(additive)* | reading the payment instruments in scope: label, brand, last four digits, scope and state (VTI-PAY-020) |
+| `payment-instrument-manage` *(additive)* | enrolling, suspending, resuming and deleting a payment instrument, from the owner's device only (VTI-PAY-010) |
+| `payment-policy-manage` *(additive)* | a payment instrument's limits, scope and mandates; an agent holding it may only lower a limit (VTI-PAY-032) |
+| `payment-pay` *(additive)* | asking the agent to pay, which it completes itself (VTI-PAY-021) |
+| `payment-request` *(additive)* | receiving a payment credential, for a client that is not an agent (VTI-PAY-022) |
+| `payment-history-read` *(additive)* | reading payment records and receipts in scope (VTI-PAY-091) |
+| `payment-history-export` *(additive)* | exporting payment records (VTI-PAY-091) |
 
 `holder` is marked additive because no role implies it: it reaches above the
 context tree rather than within it, so deriving it from an administrative role
@@ -352,6 +359,7 @@ marked *qualified* take a resource qualifier (VTI-ACL-035).
 | `vtc.events.manage` | the community's calendars and events: creating and changing calendars, creating, changing, publishing, cancelling and deleting events, deciding and removing registrations, appointing hosts and, unqualified, receiving reports of events (VTI-EVT-013, VTI-EVT-070, VTI-EVT-073, VTI-EVT-081) | — | by group (`group:<id>`) or by event (`event:<id>`) |
 | `vtc.events.checkin` | an event's door: obtaining door challenges, recording check-ins and reading the names the event's hosts see (VTI-EVT-160 – 163) | — | by event (`event:<id>`) |
 | `vtc.events.chair` | a meeting's chair: its agenda, opening its motions and approving its minutes (VTI-EVT-256, VTI-EVT-257, VTI-EVT-262, VTI-EVT-265) | — | by event (`event:<id>`) |
+| `vtc.payments.manage` | the community's payment cards: enrolling them, their limits, opening and closing them to groups, freezing, deciding payments outside a group's mandate, and seeing every payment and whom it was for (VTI-PAY-111, VTI-PAY-114) | — | by card (`card:<id>`) |
 | `vtc.events.secretary` | a meeting's secretary: its agenda, recording its minutes and its action items (VTI-EVT-256, VTI-EVT-257, VTI-EVT-265, VTI-EVT-266) | — | by event (`event:<id>`) |
 | `vtc.resources.manage` | the community's bookable resources: creating, changing and retiring them, deciding bookings that need approval, cancelling any booking of them, and reading who booked them and for which event (VTI-RES-002, VTI-RES-022, VTI-RES-024, VTI-RES-050) | — | by resource (`resource:<id>`) |
 | `vtc.notifications.read` | listing and reading the notifications addressed to the community (VTI-NTF-070) | — | — |

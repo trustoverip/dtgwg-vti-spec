@@ -104,6 +104,13 @@ their current versions before this specification leaves Working Draft.
 - [HCP-TASKS] *The `hcp/*` Trust Tasks*, status `draft` — the Trust Task
   specifications that carry HCP's operations (VTI-HCP-*), published in the
   Trust Tasks registry. <https://github.com/trustoverip/dtgwg-trust-tasks-tf/tree/main/specs/hcp>
+- [PAYMENTS-TASKS] *The `payments/*` Trust Tasks*, status `draft` — the Trust
+  Task specifications that carry agent payments (VTI-PAY-*), under the type URI
+  prefix `https://trust-tasks.affinidi.com`. Published outside the Trust Tasks
+  registry while in draft. *(pending: the repository that holds them)*
+- [MPP] *The `Payment` HTTP Authentication Scheme* (`draft-httpauth-payment`),
+  Internet-Draft — the HTTP 402 challenge and credential exchange a VTA pays a
+  seller over (VTI-PAY-073). *(pending: the draft version cited)*
 
 **Cryptography**
 

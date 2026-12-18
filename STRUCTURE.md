@@ -47,6 +47,7 @@ Three bodies of normative material:
 | | The member's calendar | `spec/10b-vta-calendar.md` |
 | | Events hosted by a person | `spec/10c-vta-events.md` |
 | | The Human Context Protocol at an agent | `spec/10d-vta-hcp.md` |
+| | Agent payments | `spec/10e-vta-payments.md` |
 | | The Verifiable Trust Community | `spec/11-vtc.md` |
 | | The Verifiable Trust Network | `spec/11a-vtn.md` |
 | | Membership lifecycle and community credentials | `spec/12-vtc-lifecycle.md` |
