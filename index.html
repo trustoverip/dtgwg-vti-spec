@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-18T21:15:18.164Z"
+      "lastUpdated": "2026-12-19T07:31:53.901Z"
     }
   ]
 };</script>
@@ -16759,12 +16759,6 @@ different thing from a requirement that is met.</p>
 <td>New versions of the two tasks that sign and verify the responses for <code>authentication</code> — <code>auth/oob/claim</code> 0.4 and <code>auth/oob/prove</code> 0.6, proposed in trustoverip/dtgwg-trust-tasks-tf#1595 ([TRUST-TASKS]); the community node serves them and signs with its <code>operational</code> key, and a level-2 community stops serving the earlier versions. Wallets verify the new versions as operational material</td>
 </tr>
 <tr>
-<td>VTI-KEY-080, VTI-KEY-081 <em>(observed, 2026-12-18)</em></td>
-<td>An invitation issued as a verifiable credential is an attestation artefact: at level 2 or 3 it is signed with an <code>attestation</code> key, through a signing request to the VTA, and verified under <code>assertionMethod</code></td>
-<td>The community node signs an invitation credential with its <code>operational</code> key for <code>authentication</code> where its identity is at level 2 or 3, as an earlier text of these requirements assigned it, and with its one key at level 1. It verifies a presented invitation, its own or another issuer’s, under <code>assertionMethod</code>, so at level 2 it would refuse every invitation it issues</td>
-<td>Sign invitation credentials at level 2 or 3 through the VTA’s attestation signing (<code>vta/dids/attest</code> [TRUST-TASKS]), as the node’s other credentials are signed. The verifier needs no change. Until then a community at level 2 cannot admit on its own invitations</td>
-</tr>
-<tr>
 <td>VTI-KEY-078, VTI-KEY-079, VTI-KEY-114 <em>(observed, 2026-12-16)</em></td>
 <td>A protocol key — the voting key, a predicate credential system’s issuer keys — is generated, or derived from a root no key of any role can produce and that produces none, never from the identity’s signing key</td>
 <td>The community node derives its hidden-vetting issuer keys and its voting key by a key-derivation function, under labels of their own, from a 32-byte derivation root. For a bundle that stores no root — every community at level 1 — the root is the private half of the identity’s Ed25519 signing key. A key-role bundle stores a root so that a rotation of the signing key leaves the derived keys unchanged, but the stored root is carried over from the signing key the community was set up with, which on a key-role identity is its <code>attestation</code> key, so each protocol key can be computed from a key of a role. The same root also derives the storage, installation-token and audit keys (VTI-KEY-114 row above)</td>
@@ -16994,6 +16988,11 @@ requirements were drafted from the changes that closed them.</p>
 <tr>
 <td>VTI-CAL-127 – VTI-CAL-132 <em>(reported, closed)</em></td>
 <td>A VTA now serves <code>vta/calendar/connectors/*</code> 0.3 and <code>vta/calendar/connectors/providers/list/0.2</code> (OpenVTC/verifiable-trust-infrastructure#2981): one connector serves every context its coverage writes, each in a calendar of its own at the provider, named as the principal chose or from the context and found again by a marker of the connector and the context, never its identifier there answered; a context added is answered <code>creating</code> and its calendar made before anything is written into it, and only by a party with standing there (<code>permissionDenied</code>); a context dropped, or one where the configuring party lost standing, stops being written and counted at once and its calendar is deleted with what was written there; a changed name is renamed at the provider; removing the connector deletes every context’s calendar unless kept; <code>calendars</code> is in every answer; a list answers each connector once; and a connector holding one calendar from before has it adopted by its home context. For what it does not offer it answers the reasons of VTI-CAL-132 from its configuration alone, and the client says the VTI-CAL-131 notice before a second context is added and maps each reason to the operator’s fix</td>
+</tr>
+<tr>
+<td>VTI-KEY-080, VTI-KEY-081 <em>(observed, 2026-12-18, closed)</em></td>
+<td>A community node signed an invitation credential with its <code>operational</code> key for <code>authentication</code> where its identity was at level 2 or 3, as an earlier text of these requirements assigned it, but verified a presented invitation under <code>assertionMethod</code>, so at level 2 it refused every invitation it issued. It now signs every credential it issues, invitations included, through the VTA’s attestation signing (<code>vta/dids/attest</code> [TRUST-TASKS]) at level 2 or 3, with its <code>attestation</code> key for <code>assertionMethod</code>, and with its one key at level 1; the verifier is unchanged (OpenVTC/verifiable-trust-infrastructure#3401)</td>
+<td>Closed by that change</td>
 </tr>
 </tbody>
 </table>
@@ -17429,15 +17428,15 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 </div>
             </div>
             <hr id="external-ref-changes-divider" style="display: none;">
-            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 18 December 2026</p>
+            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 19 December 2026</p>
             <!-- Build Information Section -->
             <div class="ps-3 pe-3">
                 <p class="mb-2 fw-bold">Build Information:</p>
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-18T21:15:17.752Z">
-                            Generated: 2026-12-18T21:15:17.752Z
+                        <time class="timestamp" datetime="2026-12-19T07:31:53.529Z">
+                            Generated: 2026-12-19T07:31:53.529Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
