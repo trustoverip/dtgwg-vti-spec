@@ -1148,15 +1148,15 @@ https://link.trustoverip.org/t#_from=did:webvh:QmPEQVM1JPTyrvEgBcDXwjK4TeyLGSX1P
 | The returned operation's payload differs by one member from the one the binding was computed over | `binding-mismatch` (`invalid`); nothing further is sent |
 
 An `hcp-fetch` link with a `did:peer` contact whose one service is a TSP
-mediator, 323 bytes:
+mediator, 324 bytes:
 
 ```
-https://link.trustoverip.org/t#_from=did:peer:2.Vz6Mkobd24SYZ2puALQeuvqJK1ejDTGGDsMLk94yyryZeQXEY.Ez6LSisDdE8w44iaavutJS7xwfxU8KhKL115rQGBq88NGGzGJ.SeyJ0IjoidHNwIiwicyI6ImRpZDp3ZWI6bWVkaWF0b3IuZXhhbXBsZS5vcmcifQ&_id=u3Zq7Xb1Kc9VmT2pNw4Lr8Hs6Ye0Ja5FdQ1aB2cD3c&_exp=1800000600&_label=Test%20site&_type=/vti/flow/hcp-fetch/0.1
+https://link.trustoverip.org/t#_from=did:peer:2.Vz6Mkf8TtQJcu4yRGkPeMGACtwMBPN2dbKgK48adQ2jWAE13B.Ez6LSjXk7cZuKujKSHp3KraSJCeUZAeyTKK6BfLK2ab5MnNCt.SeyJ0IjoidHNwIiwicyI6ImRpZDp3ZWI6bWVkaWF0b3IuZXhhbXBsZS5vcmcifQ&_id=u3Zq7Xb1Kc9VmT2pNw4Lr8Hs6Ye0Ja5FdQ1aB2cD3cE&_exp=1800000600&_label=Test%20site&_type=/vti/flow/hcp-fetch/0.1
 ```
 
 | Input, as it differs from the link above | Result |
 |---|---|
-| The link above, for a reader that is its VTA's Management Client, read before `_exp` | accepted; nothing is sent until the person approves, then `hcp/grants/fetch-request` to the VTA with `requestId` `u3Zq7Xb1Kc9VmT2pNw4Lr8Hs6Ye0Ja5FdQ1aB2cD3c` and `sitePeerDid` the value of `_from` |
+| The link above, for a reader that is its VTA's Management Client, read before `_exp` | accepted; nothing is sent until the person approves, then `hcp/grants/fetch-request` to the VTA with `requestId` `u3Zq7Xb1Kc9VmT2pNw4Lr8Hs6Ye0Ja5FdQ1aB2cD3cE` and `sitePeerDid` the value of `_from` |
 | `&_c=site` appended | accepted; a code the site says is shown on a website |
 | `&_c=app` appended | accepted; `_c` is ignored |
 | `_label` appears twice | accepted; no label is shown |
