@@ -203,6 +203,48 @@ may not create (VTI-ACL-090) or gives the label a meaning nothing enforces.
 Qualifying the capability keeps that authority in the one model, bounded the
 way every other delegation is.
 
+#### Signing as an identity
+
+**VTI-ACL-111** — The capability to obtain an attestation artefact signed as an
+identity the node holds, with that identity's `attestation` keys
+(`sign-attestation`, Appendix C.2; VTI-VTA-009), MUST be held in one of two ways
+only: implied by an administrative role, for the identities within the entry's
+act scope; or by an explicit grant qualified by the DID of one identity
+(VTI-ACL-035), to an entry whose role's ceiling admits such a grant. A node MUST
+refuse, when written, an unqualified explicit grant of it, and a qualified grant
+to an entry whose role's ceiling does not admit one (VTI-ACL-031). An explicit
+grant MUST confer the capability for the identity it names alone, and only while
+the grantee's act scope reaches the context that identity belongs to. It MUST NOT
+be implied by the grantee's role, by any other signing capability the entry
+holds (VTI-VTA-007), or by a grant for another identity.
+
+**VTI-ACL-112** — A node MUST refuse, when written, an explicit grant of
+`sign-attestation` for an identity unless the writer itself holds
+`sign-attestation` for that identity, and, where the identity is the node's own,
+unless the writer has a stored entry with unrestricted act authority. A node
+MUST NOT honour a grant for its own identity whose writer no longer has a live
+entry with unrestricted act authority that holds `sign-attestation`, and MUST
+check this at each use, not only when the grant is written.
+
+*Rationale for VTI-ACL-111 and VTI-ACL-112.* An identity's seal is the one key
+whose signatures others rely on as that identity's decisions, so the authority to
+use it is bounded by the identity, not by the role of the entry that holds it.
+What a qualified grant confers is the same on any entry that may carry one: one
+identity's artefacts, parsed and recorded by the agent, never the key and never
+another identity's. The role decides only what else the entry may do, which is
+why the roles that admit the grant are a matter for the annex. A node's service
+process needs its own seal and, often, other powers at the same agent, such as
+minting the keys of the rooms it owns; it has one entry, and forcing a choice
+between them would push an operator towards the administrative role, which
+implies the capability for every identity in its scope and carries much else
+besides. VTI-ACL-112 is what stops a holder from widening its own seal: it cannot
+write its own entry (VTI-ACL-052), and no writer can confer the capability for an
+identity it does not hold it for. For the agent's own identity that is not enough,
+because a context administrator holds the capability by role within its scope and
+a grant from it would read as no wider than its own (VTI-ACL-037); only an entry
+with unrestricted act authority confers that seal, and the grant lapses when its
+writer stops being one.
+
 ### Approve scope
 
 The **approve scope** of an entry answers a question independent of the act
