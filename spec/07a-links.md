@@ -1151,7 +1151,7 @@ An `hcp-fetch` link with a `did:peer` contact whose one service is a TSP
 mediator, 323 bytes:
 
 ```
-https://link.trustoverip.org/t#_from=did:peer:2.Vz6Mkk7tmxa1GoruGVwA4QP91fZKMS1hpSRagzhF6dknsZYkZ.Ez6LSdsZBLX5dFAQg6ihBcy3XMsQvic1syhpazdQGZw9rEKJC.SeyJ0IjoidHNwIiwicyI6ImRpZDp3ZWI6bWVkaWF0b3IuZXhhbXBsZS5vcmcifQ&_id=u3Zq7Xb1Kc9VmT2pNw4Lr8Hs6Ye0Ja5FdQ1aB2cD3c&_exp=1800000600&_label=Test%20site&_type=/vti/flow/hcp-fetch/0.1
+https://link.trustoverip.org/t#_from=did:peer:2.Vz6Mkobd24SYZ2puALQeuvqJK1ejDTGGDsMLk94yyryZeQXEY.Ez6LSisDdE8w44iaavutJS7xwfxU8KhKL115rQGBq88NGGzGJ.SeyJ0IjoidHNwIiwicyI6ImRpZDp3ZWI6bWVkaWF0b3IuZXhhbXBsZS5vcmcifQ&_id=u3Zq7Xb1Kc9VmT2pNw4Lr8Hs6Ye0Ja5FdQ1aB2cD3c&_exp=1800000600&_label=Test%20site&_type=/vti/flow/hcp-fetch/0.1
 ```
 
 | Input, as it differs from the link above | Result |
