@@ -209,22 +209,34 @@ way every other delegation is.
 identity the node holds, with that identity's `attestation` keys
 (`sign-attestation`, Appendix C.2; VTI-VTA-009), MUST be held in one of two ways
 only: implied by an administrative role, for the identities within the entry's
-act scope; or by an explicit grant qualified by the DID of one identity
-(VTI-ACL-035), to an entry whose role's ceiling admits such a grant. A node MUST
-refuse, when written, an unqualified explicit grant of it, and a qualified grant
-to an entry whose role's ceiling does not admit one (VTI-ACL-031). An explicit
-grant MUST confer the capability for the identity it names alone, and only while
-the grantee's act scope reaches the context that identity belongs to. It MUST NOT
-be implied by the grantee's role, by any other signing capability the entry
-holds (VTI-VTA-007), or by a grant for another identity.
+act scope and, for the node's own identity, only by unrestricted act authority;
+or by an explicit grant qualified by the DID of one identity (VTI-ACL-035), to a
+non-administrative entry whose role's ceiling admits such a grant. A node MUST
+refuse, when written, an unqualified explicit grant of it, a qualified grant to
+an entry whose role's ceiling does not admit one (VTI-ACL-031), and a qualified
+grant to, or kept on a change of role to, an administrative entry. The
+capability conferred by an explicit grant MUST cover the identity the grant
+names alone, and only while the grantee's act scope reaches the context that
+identity belongs to; it MUST NOT be implied by the grantee's role, by any other
+signing capability the entry holds (VTI-VTA-007), or by a grant for another
+identity.
 
-**VTI-ACL-112** — A node MUST refuse, when written, an explicit grant of
-`sign-attestation` for an identity unless the writer itself holds
-`sign-attestation` for that identity, and, where the identity is the node's own,
-unless the writer has a stored entry with unrestricted act authority. A node
-MUST NOT honour a grant for its own identity whose writer no longer has a live
-entry with unrestricted act authority that holds `sign-attestation`, and MUST
-check this at each use, not only when the grant is written.
+**VTI-ACL-112** — An explicit grant of `sign-attestation` for an identity is
+delegated authority, bounded by its **writer**: the entry that wrote it, followed
+through that entry's rotation (VTI-ACL-052 item 1, VTI-CLT-025) and through a
+hand-off rollover to the successor the rollover writes (VTI-ACL-054 –
+VTI-ACL-056). A node MUST refuse, when written, a grant whose writer does not
+itself hold `sign-attestation` for that identity, and, where the identity is the
+node's own, a grant whose writer is not a stored entry with unrestricted act
+authority. Under VTI-ACL-071, a node MUST NOT honour a grant whose writer no
+longer has a live entry holding `sign-attestation` for that identity, nor, for
+the node's own identity, one whose writer no longer has unrestricted act
+authority, and MUST check both at each use, not only when the grant is written.
+A write of the grantee's entry by another party, including a change of its
+role, MUST be refused unless that party holds `sign-attestation` for the identity of
+every grant the resulting entry carries (VTI-ACL-053); a grant the write leaves
+unchanged keeps its writer, and a grant the write states anew takes that party
+as its writer.
 
 *Rationale for VTI-ACL-111 and VTI-ACL-112.* An identity's seal is the one key
 whose signatures others rely on as that identity's decisions, so the authority to
@@ -237,13 +249,28 @@ process needs its own seal and, often, other powers at the same agent, such as
 minting the keys of the rooms it owns; it has one entry, and forcing a choice
 between them would push an operator towards the administrative role, which
 implies the capability for every identity in its scope and carries much else
-besides. VTI-ACL-112 is what stops a holder from widening its own seal: it cannot
-write its own entry (VTI-ACL-052), and no writer can confer the capability for an
-identity it does not hold it for. For the agent's own identity that is not enough,
-because a context administrator holds the capability by role within its scope and
-a grant from it would read as no wider than its own (VTI-ACL-037); only an entry
-with unrestricted act authority confers that seal, and the grant lapses when its
-writer stops being one.
+besides. An administrative entry never carries a qualified grant: for the
+identities in its scope the grant would be redundant, and for the node's own
+identity the route is unrestricted act authority, which a grant must not
+substitute for.
+
+VTI-ACL-112 is what stops a holder from widening its own seal: it cannot write
+its own entry (VTI-ACL-052), and no writer can confer the capability for an
+identity it does not hold it for. The lapse check is VTI-ACL-071 applied to this
+grant: a grant outlives no change in its writer's authority, so removing or
+narrowing the writer, or revoking it, ends the grants it wrote unless a party
+that still holds the capability states them anew. For the node's own identity
+holding the capability is not enough at write or at use, because a context
+administrator whose scope reaches the context of the node's identity would
+otherwise read a grant from it as no wider than its own (VTI-ACL-037); only an
+entry with unrestricted act authority confers that seal, and the grant lapses
+when its writer stops being one. The writer is followed through rotation and
+rollover because both carry the same authority to a new subject and are not
+losses of it: a rotation moves the entry itself, and a rollover's successor is
+bounded by the authority recorded with the marker (VTI-ACL-055), so the grant
+stays bounded by an authority no wider than the one that wrote it. A third party
+that rewrites the grantee's entry is held to VTI-ACL-053 like any other writer of
+it, so it cannot keep a grant it could not itself have written.
 
 ### Approve scope
 
