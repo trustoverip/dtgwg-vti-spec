@@ -201,8 +201,8 @@ member that says `"all"`, and neither can be produced by a serializer's default.
 
 This appendix is informative. **The contents are a proposal for working-group
 ratification**; the normative requirements that reference it (VTI-ACL-010,
-VTI-ACL-011, VTI-ACL-030 through VTI-ACL-034) are written so that the annex can
-be settled without changing them.
+VTI-ACL-011, VTI-ACL-030 through VTI-ACL-034, VTI-ACL-111) are written so that
+the annex can be settled without changing them.
 
 #### C.1 Roles
 
@@ -269,14 +269,25 @@ unrestricted act authority. Issuing a node's credentials is part of
 administering the node, and an administrator who could not cause it would have
 to grant the capability to itself or to a delegate to do so.
 
-Two role ceilings contain `sign-attestation` (VTI-ACL-030): `administrator`'s,
-which implies it as above, and `application`'s, which contains it only by an
-explicit grant qualified by the DID of one identity (VTI-ACL-035) and covering
-that identity alone, so that a VTC's or VTN's service process can be granted its
-own seal. It is outside every other role's ceiling, so a grant of it to an
-`initiator`, `reader` or `monitor` entry, or an unqualified grant to an
-`application` entry, is refused when written (VTI-ACL-031). For the agent's own
-identity, an explicit grant confers `sign-attestation` only when it is
+Three role ceilings contain `sign-attestation` (VTI-ACL-030):
+`administrator`'s, which implies it as above, and `initiator`'s and
+`application`'s, each of which contains it only by an explicit grant qualified
+by the DID of one identity (VTI-ACL-035, VTI-ACL-111) and covering that identity
+alone, so that a VTC's or VTN's service process can be granted its own seal on
+whichever of the two roles its other work needs. Neither role implies it, and an
+entry holding the whole of either ceiling holds it for no identity. It is outside
+the `reader` and `monitor` ceilings, so a grant of it to a `reader` or `monitor`
+entry, or an unqualified grant to an `initiator` or `application` entry, is
+refused when written (VTI-ACL-031). An `administrator` entry carries no
+qualified grant: one is refused when written to it, and a promotion of an entry
+holding one to `administrator` is refused (VTI-ACL-111), because for the
+identities in its scope the grant is redundant and for the agent's own identity
+the route is unrestricted act authority. A grant is written only by a party that
+itself holds `sign-attestation` for the identity, and lapses when that writer,
+the entry that wrote it, followed through its rotation and any hand-off
+rollover, no longer does; once that entry is removed the grant never revives,
+even if its subject is enrolled again (VTI-ACL-112, VTI-ACL-071). For the agent's
+own identity, an explicit grant confers `sign-attestation` only when it is
 qualified by that DID (VTI-ACL-035) and written by an entry with unrestricted
 act authority; an unqualified grant never covers the agent's own identity. The
 writer's unrestricted act authority is checked when the grant is written and
@@ -290,9 +301,32 @@ agent's own DID, so a context administrator, an ephemeral bootstrap identifier
 enrolled as one included, cannot provision; at level 1 provisioning is
 authorized as before.
 Without that rule a context administrator who cannot use the agent's seal could
-hand it to an `application` entry of its own making: holding the capability by
-role within its scope, its grant would read as no wider than its own
-(VTI-ACL-037).
+hand it to an `initiator` or `application` entry of its own making: holding the
+capability by role within its scope, its grant would read as no wider than its
+own (VTI-ACL-037).
+
+`initiator` admits the grant because a node's service process often needs both:
+its seal, and powers only `initiator` carries, such as minting the keys of the
+rooms it owns and writing their credentials and secrets to the vault. It has one
+entry at its agent, so a ceiling admitting the grant on `application` alone left
+it to choose, or to be given the `administrator` role, which implies the
+capability for every identity in its scope and `key-export` besides. Admitting it
+on `initiator` widens nothing a grant confers: the grant covers one named
+identity, its writer must hold the capability for that identity, and the
+operation it gates parses, signs and records the same artefacts whichever role
+the caller holds. Widening `application`'s ceiling with the room powers instead
+would hand them to every application entry, the narrow non-human consumers that
+role exists for. Admitting them on `application` only as qualified grants fits
+no better: the keys of a community's rooms are minted one per room, as rooms are
+created, so no qualifier written beforehand names them, and an unqualified
+grant is the widening just rejected. Admitting the grant on `reader` or `monitor` would let a role
+that changes nothing issue a node's decisions. Changing an entry's role between
+`initiator` and `application` keeps its qualified grants; changing it to
+`reader`, `monitor` or `administrator` is refused where the entry keeps one, as
+any write leaving a capability outside the new ceiling is (VTI-ACL-031); a write
+that changes the role and removes the grants together is not. The party
+making any such write must itself hold `sign-attestation` for each identity the
+entry's grants name (VTI-ACL-112).
 
 Using the seal is not changing it:
 adding, rotating or retiring an `attestation` key stays the higher authority
@@ -653,6 +687,7 @@ different thing from a requirement that is met.
 | VTI-ACL-060 | Every context-filtered listing can express both directions | At least one canonical listing operation defines no direction member, and its payload is closed, so the subtree question cannot be asked through it at all | A change to the operation definition; until then a subtree sweep cannot be performed through that operation and MUST NOT be reported as complete |
 | VTI-ACL-066 | A pagination cursor binds the direction it was minted under | At least one paginated listing does not bind direction, so a resumed listing can change question mid-sweep | Include the direction in the cursor binding and refuse a mismatched resume |
 | VTI-ACL-083 – VTI-ACL-089 *(observed, 2026-12-12)* | A revocation writes a durable record; a write that would give the revoked subject an entry reaching the revoked scope is refused; the record is removed only by a separate, audited lift | Revoking an entry deletes it and keeps no record, at both the agent and the community implementations. A revoked identifier can be enrolled again by a grant, a rotation, or as the successor of a hand-off, and at the agent this has happened: a client reused a revoked key as a hand-off's successor | Implement the record and the refusal at the agent first, where the failure was observed, then at the community. Until then an operator re-checks the subject of every hand-off and rotation against the revocations it has made |
+| VTI-ACL-111, VTI-ACL-112, Appendix C.2 *(observed, 2026-12-19, by inspection of the agent's source at commit 25740d64a)* | A DID-qualified `sign-attestation` grant is admitted on an `initiator` entry as on an `application` entry, and a change of role between the two keeps it; a grant lapses when its writer, followed through rotation and hand-off rollover, no longer holds `sign-attestation` for the identity it names, for every identity | The agent refuses, when written, a DID-qualified `sign-attestation` grant on any entry whose role is not `application`, at creation, update and change of role alike, so an `application` entry holding one cannot be moved to `initiator`. This diverges from Appendix C.2's ceilings rather than from VTI-ACL-111 itself, which names no roles. The community node's guidance for the rooms it owns tells operators to give its entry the `initiator` role with `key-mint`, `credential-write` and `vault-write`, which `application` lacks, so a community at level 2 cannot hold both its seal and its rooms on its one entry. Separately, the agent re-checks a grant's writer at each use only for its own identity; a grant for any other identity is not re-checked against its writer after it is written. The writer is recorded by its subject identifier, so it is not followed through its rotation, and a grant for the agent's own identity whose writer was removed counts again if that identifier is enrolled again; and a grant kept unchanged by a later write of the grantee's entry is not checked against the party making that write | Admit the grant on `initiator` entries and keep it across a change between the two roles; re-check every grant's writer at each use, following the writer's entry through rotation and rollover and never reviving a grant whose writing entry was removed; check a write of the grantee's entry against each grant it carries (VTI-ACL-112). The community node's guidance then names the grant beside the room capabilities |
 
 #### F.2 Operations and versioning
 
