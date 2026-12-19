@@ -228,15 +228,26 @@ hand-off rollover to the successor the rollover writes (VTI-ACL-054 –
 VTI-ACL-056). A node MUST refuse, when written, a grant whose writer does not
 itself hold `sign-attestation` for that identity, and, where the identity is the
 node's own, a grant whose writer is not a stored entry with unrestricted act
-authority. Under VTI-ACL-071, a node MUST NOT honour a grant whose writer no
-longer has a live entry holding `sign-attestation` for that identity, nor, for
-the node's own identity, one whose writer no longer has unrestricted act
-authority, and MUST check both at each use, not only when the grant is written.
-A write of the grantee's entry by another party, including a change of its
-role, MUST be refused unless that party holds `sign-attestation` for the identity of
-every grant the resulting entry carries (VTI-ACL-053); a grant the write leaves
-unchanged keeps its writer, and a grant the write states anew takes that party
-as its writer.
+authority. Under VTI-ACL-071, a node MUST NOT honour a grant whose writing
+entry is no longer live or no longer holds `sign-attestation` for that identity,
+nor, for the node's own identity, one whose writing entry no longer has
+unrestricted act authority, and MUST check both at each use, not only when the
+grant is written. The test follows the writing entry, never its subject: a grant
+whose writing entry has expired, or has been removed for any reason other than a
+rotation or a hand-off rollover, MUST NOT be honoured again, even if the same
+subject is later enrolled or granted anew (VTI-ACL-087, VTI-ACL-088); only a
+party that holds the capability stating the grant anew restores it. A grant
+written by a party with no stored entry, an offline writer included, has no
+writing entry and MUST NOT be honoured.
+
+A write of the grantee's entry by another party, including a change of its role,
+MUST be refused unless that party holds `sign-attestation` for the identity of
+every grant the resulting entry carries (VTI-ACL-053). A grant for an identity
+the entry carried before the write and still carries after it is **unchanged**
+and keeps its writer, even where the write replaces the whole capability list; a
+grant for an identity the entry did not carry before the write is **stated anew**
+and takes that party as its writer. VTI-ACL-112 never refuses a write that only
+removes a grant, nor the removal or revocation of the grantee's entry.
 
 *Rationale for VTI-ACL-111 and VTI-ACL-112.* An identity's seal is the one key
 whose signatures others rely on as that identity's decisions, so the authority to
@@ -259,7 +270,10 @@ its own entry (VTI-ACL-052), and no writer can confer the capability for an
 identity it does not hold it for. The lapse check is VTI-ACL-071 applied to this
 grant: a grant outlives no change in its writer's authority, so removing or
 narrowing the writer, or revoking it, ends the grants it wrote unless a party
-that still holds the capability states them anew. For the node's own identity
+that still holds the capability states them anew. Removal is final for the grant
+because the test follows the entry: a revoked administrator enrolled again is a
+new entry, and reviving its old grants would hand back authority the revocation
+took away. For the node's own identity
 holding the capability is not enough at write or at use, because a context
 administrator whose scope reaches the context of the node's identity would
 otherwise read a grant from it as no wider than its own (VTI-ACL-037); only an
@@ -423,7 +437,10 @@ entry is refused therefore does not apply to such a writer. It applies in full
 to every request the node receives, whatever the requester's configuration,
 deployment state or network position (VTI-ACL-001). An offline write is made
 visible rather than prevented: it is an entry's creation or modification, and
-VTI-AUD-001 requires it to be recorded like any other.
+VTI-AUD-001 requires it to be recorded like any other. One grant is the
+exception: a `sign-attestation` grant written offline has no stored writing
+entry to be re-checked at each use, so it is never honoured (VTI-ACL-112); an
+administrator enrolled offline writes it once the node runs.
 
 *Rationale for VTI-ACL-051.* Reading an entry and managing it are different
 powers. An approver needs to see the grants it is being asked to bless
