@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-20T05:30:58.800Z"
+      "lastUpdated": "2026-12-20T13:18:33.507Z"
     }
   ]
 };</script>
@@ -16663,12 +16663,6 @@ different thing from a requirement that is met.</p>
 <td>Revoking an entry deletes it and keeps no record, at both the agent and the community implementations. A revoked identifier can be enrolled again by a grant, a rotation, or as the successor of a hand-off, and at the agent this has happened: a client reused a revoked key as a hand-off’s successor</td>
 <td>Implement the record and the refusal at the agent first, where the failure was observed, then at the community. Until then an operator re-checks the subject of every hand-off and rotation against the revocations it has made</td>
 </tr>
-<tr>
-<td>VTI-ACL-111, VTI-ACL-112, Appendix C.2 <em>(observed, 2026-12-19, by inspection of the agent’s source at commit 25740d64a)</em></td>
-<td>A DID-qualified <code>sign-attestation</code> grant is admitted on an <code>initiator</code> entry as on an <code>application</code> entry, and a change of role between the two keeps it; a grant lapses when its writer, followed through rotation and hand-off rollover, no longer holds <code>sign-attestation</code> for the identity it names, for every identity</td>
-<td>The agent refuses, when written, a DID-qualified <code>sign-attestation</code> grant on any entry whose role is not <code>application</code>, at creation, update and change of role alike, so an <code>application</code> entry holding one cannot be moved to <code>initiator</code>. This diverges from Appendix C.2’s ceilings rather than from VTI-ACL-111 itself, which names no roles. The community node’s guidance for the rooms it owns tells operators to give its entry the <code>initiator</code> role with <code>key-mint</code>, <code>credential-write</code> and <code>vault-write</code>, which <code>application</code> lacks, so a community at level 2 cannot hold both its seal and its rooms on its one entry. Separately, the agent re-checks a grant’s writer at each use only for its own identity; a grant for any other identity is not re-checked against its writer after it is written. The writer is recorded by its subject identifier, so it is not followed through its rotation, and a grant for the agent’s own identity whose writer was removed counts again if that identifier is enrolled again; and a grant kept unchanged by a later write of the grantee’s entry is not checked against the party making that write</td>
-<td>Admit the grant on <code>initiator</code> entries and keep it across a change between the two roles; re-check every grant’s writer at each use, following the writer’s entry through rotation and rollover and never reviving a grant whose writing entry was removed; check a write of the grantee’s entry against each grant it carries (VTI-ACL-112). The community node’s guidance then names the grant beside the room capabilities</td>
-</tr>
 </tbody>
 </table>
 </div><h4 id="f.2-operations-and-versioning" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.2-operations-and-versioning">§</a> F.2 Operations and versioning</h4>
@@ -17276,6 +17270,10 @@ requirements were drafted from the changes that closed them.</p>
 <td>A community node signed an invitation credential with its <code>operational</code> key for <code>authentication</code> where its identity was at level 2 or 3, as an earlier text of these requirements assigned it, but verified a presented invitation under <code>assertionMethod</code>, so at level 2 it refused every invitation it issued. It now signs every credential it issues, invitations included, through the VTA’s attestation signing (<code>vta/dids/attest</code> [TRUST-TASKS]) at level 2 or 3, with its <code>attestation</code> key for <code>assertionMethod</code>, and with its one key at level 1; the verifier is unchanged (OpenVTC/verifiable-trust-infrastructure#3401)</td>
 <td>Closed by that change</td>
 </tr>
+<tr>
+<td>VTI-ACL-111, VTI-ACL-112, Appendix C.2 <em>(observed, 2026-12-19, closed)</em></td>
+<td>The agent refused a DID-qualified <code>sign-attestation</code> grant on any entry but <code>application</code>, re-checked a grant’s writer at use only for its own identity, recorded the writer by its subject identifier, and did not check a grant kept by a later write against the party making it. It now admits the grant on <code>initiator</code> as on <code>application</code> and keeps it across a change between the two (OpenVTC/verifiable-trust-infrastructure#3419). It records the writer as an entry, re-checks it at every use for every identity, follows it through rotation and hand-off rollover, and never revives a grant whose writing entry was removed. It checks a write of the grantee’s entry against every grant the resulting entry carries, never refusing a write that only removes a grant. Grants written before the change are bound to their writer once at upgrade where the writer can be identified, and are not honoured otherwise until restated by removing and granting them again. The agent is stricter than Appendix C.2 in one respect: only an <code>administrator</code> entry writes the grant, so an <code>initiator</code> entry holding one cannot pass it to an entry it creates</td>
+</tr>
 </tbody>
 </table>
 </div><h4 id="f.5a-administrative-authority-at-a-community" tabindex="-1"><a class="toc-anchor d-print-none" href="#f.5a-administrative-authority-at-a-community">§</a> F.5a Administrative authority at a community</h4>
@@ -17717,8 +17715,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-20T05:30:58.441Z">
-                            Generated: 2026-12-20T05:30:58.441Z
+                        <time class="timestamp" datetime="2026-12-20T13:18:33.045Z">
+                            Generated: 2026-12-20T13:18:33.045Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
