@@ -166,6 +166,32 @@ sealed for them. The second channel is what closes that, and it is required
 rather than recommended because the relaying party is precisely the party in a
 position to substitute.
 
+**VTI-VTA-063** — A VTA that is the [[ref: key owner]] of an identity with a
+[[ref: holder of record]] (VTI-KEY-227) MUST tell the holder of every change to the
+keys it holds — before publication of a key it adds (VTI-KEY-228), at the switch,
+and at removal with the time until which the holder must keep decrypting with the
+removed key — and MUST record the holder's acknowledgement before the next phase.
+The notice and the acknowledgement MUST travel over a channel that does not depend
+on the keys being changed, such as between the VTA and the holder's own VTA
+credential, and the notice MUST NOT carry private key material: the holder fetches
+the keys as VTI-VTA-030 requires.
+
+**VTI-VTA-064** — A component that installs re-delivered key material into an
+already configured holder MUST change the holder's key material and nothing else.
+It MUST NOT reset or rewrite any other setting of the holder — its access control
+mode, administrator, cross-origin policy, privacy mode or extensions among them —
+and where installing the material would require another setting to change, it MUST
+show the change and require the operator's confirmation.
+
+*Rationale for VTI-VTA-063 and VTI-VTA-064.* Provisioning was written as a one-off:
+deliver the keys, and the holder holds them. Keys change, and the holder that
+signs and decrypts with them is the party that must act on the change, so the VTA
+has to tell it, on a channel that still works while the keys it would use are in
+flux. Re-delivery is how every such change, and every recovery from one, reaches
+the holder; a re-delivery that also rewrites the holder's configuration turns a key
+recovery into a silent change of its access control, as happened when a mediator
+re-installed its keys after a raise.
+
 **VTI-VTA-034** — A VTA MUST let its operator configure the identifier form in
 which it presents the durable identities it creates (VTI-KEY-165): `did:webvh`
 or the `did:scid:vh:1` form. The default MUST be `did:webvh`. A request to
