@@ -1062,7 +1062,7 @@ an answer with no proof or a proof that does not verify, and one that arrives
 after the code's `_exp`. It MUST apply the host rules (VTI-LNK-060) to the
 answering VTA's DID and to each endpoint host and mediator in its resolved
 document before it contacts either, and MUST contact neither when they fail;
-that answer is then spent, and the site's wait ends at the code's expiry. A
+such an answer is ignored and does not count as the first. A
 reader (wallet) that scans a code its person has already answered MUST say so
 and send nothing.
 
