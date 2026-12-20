@@ -112,9 +112,8 @@ fragment. A producer MUST NOT put any of them in the query.
 **VTI-LNK-011** — A reader MUST read only the four **reserved names** `_from`,
 `_id`, `_exp` and `_type`, and only from the fragment. A reader MUST ignore every
 other name, whatever its value, and MUST NOT read the query. The one exception
-is a further name that a flow in this specification's registry defines, read as
-that flow states and only on a link whose `_type` names that flow
-(VTI-LNK-136).
+is `_label` and `_c` on a link whose `_type` names the `hcp-fetch` flow, read
+as VTI-LNK-136 states.
 
 **VTI-LNK-012** — A reader MUST accept the same fragment on any link host that
 meets the host rules (VTI-LNK-060). A reader MAY also read the same text under a
@@ -397,12 +396,11 @@ chooses when approving. A flow that defines such a signature MUST state why
 the exchange needs an identifier the person already uses, and a reader MUST
 tell the person, before approval, which identifier the inviter will see.
 
-A flow in which the reader sends nothing to the contact, because the person's
-own VTA fetches from it, MAY instead state a first request addressed to that
-VTA. Such a flow MUST state who signs that request, how it carries the handle,
-and what the contact learns about the person, and a reader MUST tell the person
-the last of these before it sends the request. The `hcp-fetch` flow is one
-(VTI-LNK-134).
+The one exception is the `hcp-fetch` flow, in which the reader sends nothing to
+the contact because the person's own VTA fetches from it. Its first request is
+addressed to that VTA (VTI-LNK-134), and the flow states who signs it, how it
+carries the handle, and what the contact learns about the person. A reader MUST
+tell the person the last of these before it sends the request (VTI-LNK-135).
 
 *Rationale.* The link is unauthenticated text that has been on screens,
 photographed, previewed and logged. Showing the contact as unverified before
@@ -900,7 +898,10 @@ service the VTA can select.
 
 **VTI-LNK-133** — For `hcp-fetch`, `_exp` is required, and MUST be no later than
 the end of the site's offer and no later than 600 seconds after the link is
-made.
+made. A reader cannot see when a link was made, so it MUST refuse with
+`bad-exp` a link whose `_exp` is more than 660 seconds after now by its clock:
+the 600 seconds, and the 60 seconds of clock difference that VTI-LNK-020 step
+10 allows.
 
 **VTI-LNK-134** — For `hcp-fetch`, the first request is leg A of
 `hcp/grants/fetch-request`. Its issuer is the person's Management Client, signed
@@ -1162,7 +1163,11 @@ https://link.trustoverip.org/t#_from=did:peer:2.Vz6Mkf8TtQJcu4yRGkPeMGACtwMBPN2d
 | `_label` appears twice | accepted; no label is shown |
 | `_label` absent | accepted; no label is shown |
 | `_id` appears twice | `repeated-param` (`invalid`) |
+| `_id` ends `cD3cF` in place of `cD3cE` (an unused bit of the last character set, VTI-LNK-033) | `bad-id` (`invalid`) |
+| `_id` is 44 characters, the vector's id with `A` appended (more than 32 bytes) | `bad-id` (`invalid`) |
 | `_exp` absent | `missing-exp` (`invalid`) |
+| `_exp=1800000600`, read at `now = 1799999939` (661 seconds before `_exp`) | `bad-exp` (`invalid`) |
+| `_exp=1800000600`, read at `now = 1799999940` (660 seconds before `_exp`) | accepted |
 | `_from=did:web:site.example.org` | `from-not-allowed` (`invalid`) |
 | `_type` absent | the link is not an `hcp-fetch` link; `_label` and `_c` are not read |
 | The VTA answers `hcp/grants/fetch-request:notFetched` | `not-fetched` (`expired`) |
