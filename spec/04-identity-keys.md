@@ -1601,6 +1601,9 @@ node first uses it, and at least the document's stated validity period
 From the first use of the new key, the node MUST NOT sign with the retiring key.
 A retiring `messaging` key MAY remain listed for as long as messages encrypted to
 it can still be in transit, and MUST NOT be used to encrypt.
+Where a [[ref: holder of record]] holds the key, "the node" is the holder: the new
+key is delivered to it before it is published (VTI-KEY-228), and the retiring key
+is removed only as VTI-KEY-229 allows.
 
 **VTI-KEY-123** — A revocation for compromise MUST remove the key from every
 verification relationship and from `keyRoles` in the same history entry that
@@ -1701,6 +1704,102 @@ rotation, as KERI's can, closes the gap without one. Because the recovery
 custodian is already outside the VTA's boundary, it is a natural operator of the
 witness, so the requirement adds a duty to an existing party rather than a new
 party.
+
+### Keys held outside the key owner
+
+A VTA mints and custodies the keys of identities it does not operate. A mediator,
+a community node, a witness or a registry each holds working copies of its
+identity's `operational` and `messaging` keys (VTI-VTA-033), and it is that holder,
+not the VTA, that signs and decrypts with them. A change to the document that the
+holder has not yet acted on is a change the holder cannot serve: senders encrypt
+to a key it lacks, and its own signatures name a key the document no longer lists.
+
+**VTI-KEY-226** — Every service DID MUST have exactly one [[ref: key owner]]: the
+VTA that manages it, another VTA, or the service itself where the service rotates
+its own keys. A VTA MUST record, for each identity it holds, whether it is the key
+owner and, where it is not, which party is. Only the key owner MAY publish a
+change to the identity's keys; a VTA that is not the key owner MUST refuse to
+publish one, naming the key owner. The key owner MUST change only by an explicit,
+audited hand-over, and MUST NOT be inferred from which party last published an
+entry.
+
+**VTI-KEY-227** — A key owner MUST record, for each identity whose `operational` or
+`messaging` private keys it delivers to another party, that party as a
+[[ref: holder of record]]: by its own identifier where it has one, and by the
+identity's trust context otherwise. Any delivery of an identity's private keys —
+provisioning (VTI-VTA-030), an export of the context's secrets, a re-delivery —
+MUST be treated as evidence of a holder of record, from that delivery for the life
+of the identity, unless an administrator removes the record by an audited action.
+An identity the VTA's own transport depends on — the mediator through which it is
+reached — MUST be recorded as held.
+
+**VTI-KEY-228** — A planned change that adds a key to a role of an identity with a
+holder of record MUST deliver the key's private half to the holder, and obtain the
+holder's proof that it holds it, before the history entry that publishes the key.
+For a signing key the proof is a signature by the new key over a challenge the key
+owner chose; for a key-agreement key it is the plaintext of a challenge the key
+owner sealed to the new key. Where the holder cannot be reached, the change MUST
+wait, and MAY be advanced by an administrator's audited confirmation that the key
+was delivered out of band.
+
+**VTI-KEY-229** — A key owner MUST NOT remove from an identity's document, or
+replace with new material under the same identifier, a key a holder of record
+holds, until the holder has proved it holds the key's successor (VTI-KEY-228) and
+the cache horizon of the entry that published the successor has passed
+(VTI-KEY-122, VTI-KEY-134). During the overlap the retiring key MUST stay first
+among the keys of its relationship that share its algorithm, until the holder has
+confirmed it has switched to the successor. A revocation for compromise is
+governed by VTI-KEY-230 instead.
+
+**VTI-KEY-230** — A revocation for compromise of a key a holder of record holds MAY
+be made online only where, after it, every role and verification relationship it
+removes the key from still lists another key the holder holds. A revocation that
+would leave such a role or relationship with no key the holder holds — the last
+key, which cuts the holder off — MUST be refused by every network-reachable
+interface, and MUST be available through an offline command of the VTA, run by its
+operator with the VTA's network interfaces stopped. This is a carve-out from
+VTI-KEY-182, which the offline command satisfies.
+
+**VTI-KEY-231** — A VTA MUST refuse, through every network-reachable interface and
+with no override, a change that would remove, revoke or replace a `keyAgreement` or
+`authentication` key of an identity its own transport depends on — the mediator
+through which it is reached — whose successor the holder has not proved it holds.
+Such a change MUST be available through an offline command, under the same terms
+as VTI-KEY-230.
+
+**VTI-KEY-232** — A history entry MUST NOT leave the identity's document advertising
+a capability that the keys it lists cannot serve: a service `accept` profile, or a
+transport service, whose key-agreement algorithm no listed key provides. An entry
+that removes the last key serving such a capability MUST remove the advertisement
+in the same entry. A raise (VTI-KEY-147) MUST carry each post-quantum
+key-agreement key of the identity into its `messaging` role rather than drop it.
+
+**VTI-KEY-233** — Until a VTA implements VTI-KEY-228 and VTI-KEY-229 for an
+operation, it MUST refuse that operation, where it would remove or replace a key a
+holder of record holds, unless the request carries an explicit acknowledgement
+that the holder will lose the key; it MUST audit every use of that
+acknowledgement with the evidence of the holder it overrode, and MUST NOT accept it
+where VTI-KEY-230 or VTI-KEY-231 applies.
+
+*Rationale.* The incident that prompted these requirements was a raise of a
+mediator's identity from level 1 to level 2. One entry published the new
+role keys and, in the same entry, removed the level-1 key-agreement keys the
+mediator decrypted with. The mediator was not told; every sender encrypted to a key
+it did not hold, its own messages named a key the document no longer listed, and
+because the agent reached the world through that mediator it could not deliver the
+keys that would have fixed it. VTI-KEY-122 already required publication before use,
+but read "use" as the agent's own. Delivering first (VTI-KEY-228) means a sender
+that resolves the new document can only reach a holder that can already decrypt;
+removing last (VTI-KEY-229) means a sender holding the old document is still served.
+Revocation is the one change that cannot wait for the holder, which is why
+VTI-KEY-182 forbids blocking it; but a revocation that cuts the holder off entirely
+is also exactly what a stolen administrator credential would use to take a service
+down, so the last key moves off the network (VTI-KEY-230) rather than being blocked.
+The owner (VTI-KEY-226) is explicit because the answer differs: a hosting service
+that rotates its own key generations owns its identity even though a VTA minted
+the first one, and two parties each rotating the same identity diverge silently.
+VTI-KEY-233 is the minimum a VTA can do before it implements the overlap: refuse
+the break unless the operator accepts it knowingly.
 
 ### Judging material signed before a rotation
 
@@ -1804,6 +1903,9 @@ approval, and MUST NOT be blocked by a pending, staged or overlapping change to
 the same role, which it supersedes. Revocation of an `attestation`, `operational`
 or `messaging` key MUST be within the authority of the identity's context
 administrator.
+A revocation that VTI-KEY-230 or VTI-KEY-231 confines to an offline command is not
+blocked by this requirement's terms: the command MUST remain available, MUST NOT
+require more than one approval, and MUST NOT wait on any pending change.
 
 **VTI-KEY-183** — An approval of a change to a key-role identity MUST be the
 approver's own evidence: a proof by a key of the approver's own identifier, or an
@@ -1955,11 +2057,16 @@ authorized by its current update authority, that:
    custody the new level tightens: from level 1, every role, with the routine
    update key and its committed successor; from level 2 to level 3, the
    `attestation` keys and the routine update key and its committed successor;
-2. settles every key it replaces: it SHOULD retire it, removing it from every
-   verification relationship and from `keyRoles` with overlap (VTI-KEY-122); it
-   MUST revoke it instead, under VTI-KEY-126 with a compromise time under
-   VTI-KEY-121, where it may have been exposed; and, from level 1 only, it MAY
-   keep the single key as the `operational` key and no other;
+2. settles every key it replaces — every key of a level-1 identity, its
+   key-agreement keys included, not only its signing key: it SHOULD retire it
+   with overlap (VTI-KEY-122), leaving it listed in its verification
+   relationships beside its replacement and removing it from every relationship
+   and from `keyRoles` only in a later entry, as VTI-KEY-229 allows; it MUST revoke
+   it instead, under VTI-KEY-126 with a compromise time under VTI-KEY-121, where it
+   may have been exposed, subject to VTI-KEY-230; from level 1 only, it MAY keep
+   the single signing key as the `operational` key and no other; and it MUST
+   carry each post-quantum key-agreement key into the `messaging` role of the new
+   level rather than drop it (VTI-KEY-232);
 3. declares the new level in `keyAssurance` (VTI-KEY-197), and, at level 3, commits
    the recovery key (VTI-KEY-119) and is witnessed (VTI-KEY-129).
 
