@@ -60,7 +60,7 @@ code or a link to start an exchange with a wallet it cannot otherwise reach. It
 defines the link's form and how a reader parses it, the fields it carries, the
 flows it can name, what a reader does after reading it, what a producer must
 and must not emit, and the registered flows, `sign-in`, `vta-claim`,
-`step-up` and `hcp-fetch`.
+`step-up`, `hcp-fetch`, `vta-ask` and `hcp-connect`.
 
 It does not define the exchange that follows the first request. That is the
 business of the flow. For the flows this specification registers, it is the
@@ -71,15 +71,15 @@ The chapter has two parts. **The trigger-link format** is protocol-neutral:
 any party can use it, with any kind of first request. **VTI's use of trigger
 links** is what VTI adopts on top of it: the Trust Task first request
 (VTI-LNK-054), the flow registry (VTI-LNK-046), and the `sign-in`,
-`vta-claim`, `step-up` and `hcp-fetch` flows. Every VTI flow uses both parts; a
-party outside VTI can use the format alone.
+`vta-claim`, `step-up`, `hcp-fetch`, `vta-ask` and `hcp-connect` flows. Every
+VTI flow uses both parts; a party outside VTI can use the format alone.
 
 Terms used in this chapter:
 
 | Term | Meaning |
 |---|---|
 | **Trigger link** | The text defined by this chapter. |
-| **Inviter** | The party that produces a trigger link and receives the first request. For `sign-in`, the service offering sign-in, such as a VTC; for `vta-claim`, the VTA Farm; for `step-up`, the service that refused the operation; for `hcp-fetch`, the site, whose first request comes from the reader's own VTA (VTI-LNK-134). |
+| **Inviter** | The party that produces a trigger link and receives the first request. For `sign-in`, the service offering sign-in, such as a VTC; for `vta-claim`, the VTA Farm; for `step-up`, the service that refused the operation; for `hcp-fetch`, the site, whose first request comes from the reader's own VTA (VTI-LNK-134); for `vta-ask`, the site, which receives the VTA's signed answer (VTI-LNK-141); for `hcp-connect`, the site's grant client, which sent the request the reader decides on (VTI-LNK-146). |
 | **Reader** | A client that reads a trigger link and acts on it: a wallet. |
 | **Producer** | Anything that emits a trigger link on the inviter's behalf: the inviter, or a page or service it operates. For `step-up`, the party the inviter refused, from the hand-off the inviter gave it (VTI-LNK-127). |
 | **Link host** | The host named in the link's authority, which serves the platform association files and a page for people with no wallet. |
@@ -112,8 +112,9 @@ fragment. A producer MUST NOT put any of them in the query.
 **VTI-LNK-011** — A reader MUST read only the four **reserved names** `_from`,
 `_id`, `_exp` and `_type`, and only from the fragment. A reader MUST ignore every
 other name, whatever its value, and MUST NOT read the query. The one exception
-is `_label` and `_c` on a link whose `_type` names the `hcp-fetch` flow, read
-as VTI-LNK-136 states.
+is `_label` and `_c` on a link whose `_type` names the `hcp-fetch`, `vta-ask` or
+`hcp-connect` flow, and `_agent` on one that names `vta-ask`, read as
+VTI-LNK-136 and VTI-LNK-143 state.
 
 **VTI-LNK-012** — A reader MUST accept the same fragment on any link host that
 meets the host rules (VTI-LNK-060). A reader MAY also read the same text under a
@@ -363,7 +364,7 @@ VTI-LNK-106 allows for `sign-in`; the domain-linkage
 fetch of route B (VTI-LNK-120) sends nothing to the contact's services and is
 not held back by this rule. A reader MUST NOT show any field of the link other
 than the contact as a statement of what the exchange is, except as VTI-LNK-136
-allows.
+and VTI-LNK-143 allow.
 
 **VTI-LNK-053** — A reader MUST take the transport and endpoint from the
 verified DID document, and never from the link. Candidates are the services of
@@ -396,11 +397,20 @@ chooses when approving. A flow that defines such a signature MUST state why
 the exchange needs an identifier the person already uses, and a reader MUST
 tell the person, before approval, which identifier the inviter will see.
 
-The one exception is the `hcp-fetch` flow, in which the reader sends nothing to
-the contact because the person's own VTA fetches from it. Its first request is
-addressed to that VTA (VTI-LNK-134), and the flow states who signs it, how it
-carries the handle, and what the contact learns about the person. A reader MUST
-tell the person the last of these before it sends the request (VTI-LNK-135).
+The exceptions are the `hcp-fetch` flow and the `hcp-connect` flow, in which the
+reader sends nothing to the contact. In `hcp-fetch` the person's own VTA fetches
+from the contact, and the first request is addressed to that VTA
+(VTI-LNK-134). In `hcp-connect` the contact has already sent its request to the
+person's VTA, and the first message is the person's decision on it, sent to
+that VTA (VTI-LNK-147). Each flow states who signs the message, how it carries
+the handle, and what the contact learns about the person. A reader MUST tell the
+person the last of these before it sends the message (VTI-LNK-135,
+VTI-LNK-147).
+
+The `vta-ask` flow is the third: its one message goes to the contact and is
+signed by the person's VTA, an identifier the person already uses, because the
+site's need is to learn which VTA serves the person. VTI-LNK-141 states why, and
+requires the reader to tell the person, before approval, what the site will see.
 
 *Rationale.* The link is unauthenticated text that has been on screens,
 photographed, previewed and logged. Showing the contact as unverified before
@@ -458,8 +468,8 @@ fetch by reference.
 
 **VTI-LNK-073** — A reader MUST NOT log the link, the handle or the contact, and
 MUST NOT put them in an error, a notification or analytics, or send them
-anywhere but to the inviter in the first request, or, for `hcp-fetch`, to the
-person's own VTA (VTI-LNK-134). A reader MAY log the outcome
+anywhere but to the inviter in the first request, or, for `hcp-fetch` and
+`hcp-connect`, to the person's own VTA (VTI-LNK-134, VTI-LNK-147). A reader MAY log the outcome
 of a link. A reader MAY show the contact, and the detail of a refusal that names
 it, to the person in the reader's own window; that is not an error,
 notification or analytics within this rule.
@@ -475,7 +485,8 @@ there first.
 **VTI-LNK-081** — A producer MUST NOT emit a trigger link whose `https` form
 exceeds 251 bytes where the code is rendered at QR error-correction level M, or
 177 bytes where it is rendered at level Q [ISO 18004]. A flow's field limits
-follow from these. The `hcp-fetch` flow has its own limit (VTI-LNK-139).
+follow from these. The `hcp-fetch` and `vta-ask` flows have their own limits
+(VTI-LNK-139, VTI-LNK-144).
 
 **VTI-LNK-082** — A page that carries or shows a trigger link MUST be served
 with `Referrer-Policy: no-referrer` and `Cache-Control: no-store`, MUST load no
@@ -559,9 +570,11 @@ whose recipient is the contact, with a unique `id`, carrying the handle as
 `parentThreadId`, and signed by the key of that identifier. A reader MUST send
 it only after the person approves (VTI-LNK-052), and only over the transport
 chosen under VTI-LNK-053. No flow in this registry uses the exception of
-VTI-LNK-057 for an identifier the person chooses. The `hcp-fetch` flow, in
+VTI-LNK-057 for an identifier the person chooses when approving. The `hcp-fetch` flow, in
 which the reader sends nothing to the contact, is the exception to this
-requirement: its first request is as VTI-LNK-134 states.
+requirement: its first request is as VTI-LNK-134 states. So are `vta-ask`, whose
+only message is the VTA's signed answer (VTI-LNK-141), and `hcp-connect`, which
+sends the site nothing (VTI-LNK-147).
 
 *Rationale for VTI-LNK-054.* VTI-LNK-057 leaves the kind of first request to
 each flow. VTI makes one choice for all of its flows, so that every VTI
@@ -589,6 +602,8 @@ side and on each reader that implements it.
 | Claim a VTA from a VTA Farm | `https://link.trustoverip.org/vti/flow/vta-claim/0.1` | the Farm's VID | required |
 | Approve one operation a delegated key was refused | `https://link.trustoverip.org/vti/flow/step-up/0.1` | the VID of the service that refused it | required |
 | Let a site ask for a grant of the person's context with one scan | `https://link.trustoverip.org/vti/flow/hcp-fetch/0.1` | the site's peer DID | required |
+| Tell a site which VTA serves the person (the connect scan, first step) | `https://link.trustoverip.org/vti/flow/vta-ask/0.1` | the site's peer DID | required |
+| Decide on a grant request a site's client has already sent (the connect scan, second step) | `https://link.trustoverip.org/vti/flow/hcp-connect/0.1` | the site's grant client, a `did:key` | none |
 
 *Note.* Device enrolment, if started by a trigger link, is a separate flow,
 named when it is designed.
@@ -978,6 +993,186 @@ for the inviter side, the maintainers of `vta-hcp-client` in
 OpenVTC/verifiable-trust-infrastructure; for the reader, the maintainers of
 OpenVTI Keyring (OpenVTC/openvti-keyring).
 
+#### The `vta-ask` and `hcp-connect` flows
+
+These two flows are the **connect scan**: the way a person starts a grant of
+their context (the HCP profile) at a site that knows no VTA, with a wallet that
+does not implement `hcp-fetch`. They are registered because wallets and sites
+already use them and a registered form lets any wallet and any site
+interoperate; the `hcp-fetch` flow is the one-scan form that replaces them
+where a wallet implements it. They are two flows because they are two screens
+with two codes: the first asks the person to tell the site which VTA serves
+them, and the second, which a wallet may build for itself from the first,
+decides on the request the site then sends.
+
+In the `vta-ask` flow the site shows a code naming a one-time request id, a
+`did:peer` on its own mediator, and the DID of a grant client it has made. The
+person's wallet asks the person; on yes the person's VTA sends the site a signed
+answer, the Trust Task `hcp/grants/vta-answer` [TRUST-TASKS], whose `issuer` is
+the VTA. The site contacts only a VTA that proves itself in that answer, sends
+it `hcp/grants/request` from the grant client on the thread
+`urn:uuid:<request id>`, and waits. In the `hcp-connect` flow the wallet
+presents that held request, and the person approves or declines it through their
+Management Client (VTI-HCP-040 – VTI-HCP-043). The grant goes from the VTA to
+the site and never through the link or the wallet.
+
+**VTI-LNK-140** — For `vta-ask`, `_from` MUST be a `did:peer` identifier of
+numalgo 2 whose DID document lists a TSP or DIDComm service through which a VTA
+can reach it, `_id` MUST be a lower-case version 4 UUID written with
+hyphens (36 characters), and `_exp` is required and MUST be no later than 600
+seconds after the link is made and no later than the end of the site's wait for
+an answer. A reader cannot see when a link was made, so it MUST refuse with
+`bad-exp` a link whose `_exp` is more than 660 seconds after now by its clock,
+as VTI-LNK-133 states for `hcp-fetch`. A reader MUST refuse any other contact
+with `from-not-allowed`. The contact rule (VTI-LNK-118) does not apply.
+
+The `_id` of this flow is the request id of the grant client's request and
+serves as its thread (`urn:uuid:<id>`), so it is a UUID, not a handle of
+VTI-LNK-033's random bytes. Its written form meets VTI-LNK-033's syntax: 36
+characters of the base64url alphabet, which is 27 bytes with no unused bits,
+and a lower-case hyphenated UUID has one spelling. It does not meet the intent
+of VTI-LNK-033 and VTI-LNK-034 in two respects: the 122 random bits of a version
+4 UUID are fewer than the 128 that VTI-LNK-033's rationale sets as the floor, and
+the bytes the written form stands for are not generated as bytes. A site MUST
+generate the UUID from a cryptographically secure random source and MUST accept
+one answer for it (VTI-LNK-142).
+
+**VTI-LNK-141** — For `vta-ask`, the reader's one message is the answer. It is
+the Trust Task `hcp/grants/vta-answer` addressed to the contact, carrying the
+link's `_id` as `requestId`, whose `issuer` is the person's VTA and which the
+VTA signs. The reader MUST send it only after the person says yes, and MUST
+tell the person before they say it that the site will learn which VTA serves
+them (the VTA's DID, and through its document the hosts it uses). The message
+is signed by an identifier the person already uses, which VTI-LNK-057 allows
+only where the flow says why: the site must learn which VTA to contact, and a
+fresh key would tell it nothing it could use. Where the VTA
+does not send the answer itself, the reader sends the VTA's signed document
+without authenticating the transport sender as any identity other than the
+VTA's. The reader MUST NOT send the answer from, or put in it, any other
+identifier of the person. A reader MUST NOT send anything to the site when the
+person says no, since a refusal has no identity to prove it; the site's wait
+ends at the code's expiry. The answer MUST NOT be sent twice for one `_id`.
+The contact's service is read from the contact's DID document, never from the
+link (VTI-LNK-053).
+
+**VTI-LNK-142** — A site MUST take the first answer for a code that meets the
+requirements of `hcp/grants/vta-answer`, and MUST ignore every later one: a
+second answer changes nothing the site holds, whatever it names. It MUST ignore
+an answer with no proof or a proof that does not verify, and one that arrives
+after the code's `_exp`. It MUST apply the host rules (VTI-LNK-060) to the
+answering VTA's DID and to each endpoint host and mediator in its resolved
+document before it contacts either, and MUST contact neither when they fail;
+that answer is then spent, and the site's wait ends at the code's expiry. A
+reader (wallet) that scans a code its person has already answered MUST say so
+and send nothing.
+
+**VTI-LNK-143** — A producer of a `vta-ask` link MAY add `_label`, the site's
+name for itself, and `_c` with the value `site`, as for `hcp-fetch`
+(VTI-LNK-136, which applies unchanged), and `_agent`, the `did:key` (Ed25519,
+`z6Mk`) of the grant client the site will send the request from. A reader reads
+each only from the fragment of a link that names this flow in `_type`, treats a
+name that occurs more than once as absent, and MUST NOT relax any check because
+one is present. A reader that implements `hcp-connect` and finds `_agent` that
+meets that flow's rules continues to it (VTI-LNK-146) after sending the answer.
+
+**VTI-LNK-144** — A producer MUST NOT emit a `vta-ask` link longer than 1,000
+bytes, and MUST NOT render it at a QR error-correction level below M.
+VTI-LNK-081 does not apply.
+
+**VTI-LNK-145** — For `hcp-connect`, `_from` MUST be an Ed25519 `did:key`,
+`_id` MUST be a lower-case version 4 UUID written with hyphens (VTI-LNK-140
+applies to it as to `vta-ask`), `_exp` is not carried, and `_type` MUST be given.
+A producer MUST NOT emit a link longer than 251 bytes, VTI-LNK-081's limit at
+level M, and a reader MUST refuse a longer one with `too-long`. A reader MUST
+refuse a link whose `_from` is any other contact with `from-not-allowed`. No
+reserved name beyond `_from`, `_id` and `_type` is read except `_label` and
+`_c`, as VTI-LNK-143 states for `vta-ask`. The link carries no expiry: the
+request it names has its own, and a request that has expired or is unknown to
+the person's VTA is `not-fetched` (outcome `expired`) as VTI-LNK-138 states.
+
+**VTI-LNK-146** — A `hcp-connect` link names, as its `_from`, the client that
+sent the request, and as its `_id` the UUID of the thread the request was sent
+on: the thread is `urn:uuid:` followed by the `_id`. A reader that continues
+from a `vta-ask` link builds the `hcp-connect` link itself from its `_agent` and
+`_id`, with no network use. A reader MUST NOT treat the link as authority for
+anything: it MUST show the contact as the grant client, unverified, and the
+label as what the site says, as VTI-LNK-136 states, and it acts only on the held
+request its person's VTA presents for that thread, whose `issuer` is `_from`
+(VTI-LNK-147).
+
+**VTI-LNK-147** — For `hcp-connect`, the reader sends the contact nothing. Its
+first message is the person's decision on the held request, to their own VTA as
+Management Client (VTI-HCP-040 – VTI-HCP-043), sent only after the person
+approves and only for a request held by that VTA whose `issuer` is `_from` and
+whose thread is the link's `_id`. Before the person approves, the reader MUST
+tell them what the grant will give the site, which the consent request states
+(VTI-HCP-041). A reader that finds no such request MUST say
+the code is not ready and MUST NOT approve any other.
+
+**VTI-LNK-148** — A reader MAY ask the person to type a **match number** before
+the decision of VTI-LNK-147. It is a convention of readers that implement it,
+not a requirement of this specification, and a request MUST remain decidable
+without it where the reader offers another way to decide, such as a list of
+requests. Where it is asked, the number is the first 4 bytes of
+`SHA-256(UTF-8(threadId) || 0x00 || UTF-8(clientVid))`, `threadId` being the
+full `urn:uuid:…` thread and `clientVid` the `_from`, read as an unsigned
+big-endian integer, modulo 10,000, written as 4 digits with leading zeros. The
+number is computed from what the link carries, so it can be computed by anyone
+who sees the code: it shows that the person at the wallet saw the same code as
+the site's screen, and is not authentication. It does not stop a code relayed
+to another page.
+
+**VTI-LNK-149** — A site's page for `vta-ask` or `hcp-connect` MUST show the
+visitor what arrived, once the grant is issued, and have the visitor confirm it
+before the site uses or stores it. The answer is signed but not
+authenticated as the person at the screen: anyone who sees the code can answer it
+first with a VTA of their own, and the site's page then fills with their data.
+Confirmation is what limits that, and it relies on the visitor noticing.
+
+*Rationale for VTI-LNK-140 to VTI-LNK-149.* A site that has never seen the
+person does not know which VTA to ask, and typing the VTA's address is a second
+step. The first flow lets the wallet say it. The answer is a signed Trust Task so
+the site learns which DID answered and that the answer was not altered; the
+private, unauthenticated message these wallets sent before this registration
+told the site neither, and let any sender of a message to the code's address
+name the VTA the site would contact. The wallet's one-time sending address,
+which kept the person's other identifiers from the site, is kept by delivering
+the VTA's signed document without a sender identity. The second flow is separate
+because its code is shown on its own, by a client that skipped the first (a
+command-line tool, for instance), and because it sends the site nothing.
+
+*Departures from earlier practice, stated.* This registration departs from the
+unregistered form in four places. (1) The answer is the signed task
+`hcp/grants/vta-answer`, replacing `keyring/hcp/vta-answer/1.0`; a wallet that
+sent the earlier message is a draft implementation of this flow until it moves.
+(2) A refusal sends nothing: the earlier message sent `{ id, decision: 'no' }`
+unsigned, which a site cannot tell from a forgery. (3) The match number is
+optional and the specification does not require it (VTI-LNK-148). (4)
+VTI-LNK-033's written form admits the `_id` of these two flows (a hyphenated
+UUID is 36 characters of the base64url alphabet), but a version 4 UUID has 122
+random bits where VTI-LNK-033's rationale sets 128, and VTI-LNK-034's
+random bytes are not what it stands for, since the request id doubles as a
+thread identifier, as VTI-LNK-140 states. These flows depart from VTI-LNK-033
+and VTI-LNK-034 only in that. The
+registration of this pair stands in for the registration VTI-LNK-046 asks of a
+flow; until it is merged, an implementation that uses them departs from
+VTI-LNK-046.
+
+*Security considerations: relay.* The links say nothing about where they were
+seen. A copied code still names the session that first showed it, so an approval
+fills that session. The match number, a checked site name and one scan do not
+stop it, and a name the wallet shows for the real site's code is the real site's
+name. The risk is limited by the short life of the code (at most 10 minutes), by
+the single answer VTI-LNK-142 accepts, by a grant's short default life, by the
+visitor's confirmation (VTI-LNK-149) and by the connection being listed in the
+person's wallet, where it can be revoked (revoking stops new reads; it does not
+recall what was read).
+
+*Note.* Implementing these flows takes the HCP profile, which is MAY. Owners:
+for the inviter side, the maintainers of `vta-hcp-client` in
+OpenVTC/verifiable-trust-infrastructure; for the reader, the maintainers of
+OpenVTI Keyring (OpenVTC/openvti-keyring).
+
 #### The contact rule
 
 The contact rule decides which DIDs `sign-in` and `vta-claim` accept as a
@@ -1175,3 +1370,50 @@ https://link.trustoverip.org/t#_from=did:peer:2.Vz6Mkf8TtQJcu4yRGkPeMGACtwMBPN2d
 | `_type` absent | the link is not an `hcp-fetch` link; `_label` and `_c` are not read |
 | The VTA answers `hcp/grants/fetch-request:notFetched` | `not-fetched` (`expired`) |
 | The VTA answers `hcp/grants/fetch-request:invalidRequest` | `invalid` |
+
+A `vta-ask` link for a site whose peer DID has one TSP service, naming the grant
+client it will send from, 387 bytes:
+
+```
+https://link.trustoverip.org/t#_from=did:peer:2.Vz6Mkf8TtQJcu4yRGkPeMGACtwMBPN2dbKgK48adQ2jWAE13B.Ez6LSjXk7cZuKujKSHp3KraSJCeUZAeyTKK6BfLK2ab5MnNCt.SeyJ0IjoidHNwIiwicyI6ImRpZDp3ZWI6bWVkaWF0b3IuZXhhbXBsZS5vcmcifQ&_id=7c2a9e41-5b3d-4f6a-8e1c-0a9b8d7c6e51&_exp=1800000600&_label=Test%20site&_c=site&_agent=did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK&_type=/vti/flow/vta-ask/0.1
+```
+
+| Input, as it differs from the link above | Result |
+|---|---|
+| The link above | accepted; nothing is sent until the person says yes, then `hcp/grants/vta-answer` to `_from` with `requestId` `7c2a9e41-5b3d-4f6a-8e1c-0a9b8d7c6e51`, signed by the VTA |
+| `_agent` absent | accepted; the answer is sent and the reader goes no further |
+| `_agent` a `did:web` | accepted; `_agent` is ignored |
+| `_c=app` appended | accepted; `_c` is ignored |
+| `_label` twice | accepted; no label is shown |
+| `_id` a 22-character value | `bad-id` (`invalid`) |
+| `_id` an upper-case UUID | `bad-id` (`invalid`) |
+| `_id` a version 1 UUID | `bad-id` (`invalid`) |
+| `_id` a 43-character value, a valid handle under VTI-LNK-033 | `bad-id` (`invalid`) |
+| `_exp` absent | `missing-exp` (`invalid`) |
+| `_exp=1800000600`, read at `now = 1799999939` (661 seconds before `_exp`) | `bad-exp` (`invalid`) |
+| `_exp=1800000600`, read at `now = 1799999940` (660 seconds before `_exp`) | accepted |
+| `_from=did:web:site.example.org` | `from-not-allowed` (`invalid`) |
+| The person says no | nothing is sent; the site's wait ends at `_exp` |
+| The same code scanned again after yes | the person is told it was answered; nothing is sent |
+| A second signed answer for the code reaches the site | ignored; nothing the site holds changes |
+| An answer with no proof, or whose proof does not verify | ignored; the site contacts nothing |
+| An answer whose VTA DID or mediator breaks VTI-LNK-060 | ignored; the site contacts neither |
+
+An `hcp-connect` link for the grant client above, 166 bytes:
+
+```
+https://link.trustoverip.org/t#_from=did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK&_id=7c2a9e41-5b3d-4f6a-8e1c-0a9b8d7c6e51&_type=/vti/flow/hcp-connect/0.1
+```
+
+The match number of that link's thread `urn:uuid:7c2a9e41-5b3d-4f6a-8e1c-0a9b8d7c6e51` and client
+`did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK` is `2644` (VTI-LNK-148).
+
+| Input, as it differs from the link above | Result |
+|---|---|
+| The link above, with the person's VTA holding a request on that thread from that client | accepted; the request is presented, and the decision goes to the VTA only after the person approves |
+| The same link, the VTA holding no such request | `not-fetched` (`expired`); nothing is sent |
+| `_from` a `did:web`, or a `did:key` that is not Ed25519 | `from-not-allowed` (`invalid`) |
+| `_id` a version 1 UUID, or upper case | `bad-id` (`invalid`) |
+| `_type` the flow's `0.2` | `unsupported-version` (`update`) |
+| `_label` and `_c=site` appended | accepted; the label and the website claim are read as VTI-LNK-143 states |
+| Any link over 251 bytes | `too-long` (`invalid`) |
