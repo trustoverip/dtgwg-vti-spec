@@ -602,8 +602,8 @@ side and on each reader that implements it.
 | Claim a VTA from a VTA Farm | `https://link.trustoverip.org/vti/flow/vta-claim/0.1` | the Farm's VID | required |
 | Approve one operation a delegated key was refused | `https://link.trustoverip.org/vti/flow/step-up/0.1` | the VID of the service that refused it | required |
 | Let a site ask for a grant of the person's context with one scan | `https://link.trustoverip.org/vti/flow/hcp-fetch/0.1` | the site's peer DID | required |
-| Tell a site which VTA serves the person (the connect scan, first step) | `https://link.trustoverip.org/vti/flow/vta-ask/0.1` | the site's peer DID | required |
-| Decide on a grant request a site's client has already sent (the connect scan, second step) | `https://link.trustoverip.org/vti/flow/hcp-connect/0.1` | the site's grant client, a `did:key` | none |
+| Tell a site which VTA serves the person (the connect scan, first step; stopgap) | `https://link.trustoverip.org/vti/flow/vta-ask/0.1` | the site's peer DID | required |
+| Decide on a grant request a site's client has already sent (the connect scan, second step; stopgap) | `https://link.trustoverip.org/vti/flow/hcp-connect/0.1` | the site's grant client, a `did:key` | none |
 
 *Note.* Device enrolment, if started by a trigger link, is a separate flow,
 named when it is designed.
@@ -997,10 +997,20 @@ OpenVTI Keyring (OpenVTC/openvti-keyring).
 
 These two flows are the **connect scan**: the way a person starts a grant of
 their context (the HCP profile) at a site that knows no VTA, with a wallet that
-does not implement `hcp-fetch`. They are registered because wallets and sites
-already use them and a registered form lets any wallet and any site
-interoperate; the `hcp-fetch` flow is the one-scan form that replaces them
-where a wallet implements it. They are two flows because they are two screens
+does not implement `hcp-fetch`.
+
+**Stopgap.** Both flows are a stopgap, registered only so that wallets and sites
+that already use them interoperate until wallets implement `hcp-fetch`
+(VTI-LNK-132 – VTI-LNK-139), the one-scan form that replaces them. New work
+SHOULD use `hcp-fetch`. The flows, VTI-LNK-140 – VTI-LNK-149, the two rows of
+the registry and the exceptions they add to VTI-LNK-011, VTI-LNK-054,
+VTI-LNK-057, VTI-LNK-073 and VTI-LNK-081 are removed together, in one change,
+once the wallets that use them implement `hcp-fetch`. The numbers are then
+retired, not reused. Each exception is the narrowest that lets these two flows
+work: it names the two flows and the one field or message that needs it, and
+changes nothing for any other flow, nor for `hcp-fetch`.
+
+They are two flows because they are two screens
 with two codes: the first asks the person to tell the site which VTA serves
 them, and the second, which a wallet may build for itself from the first,
 decides on the request the site then sends.
@@ -1153,10 +1163,8 @@ UUID is 36 characters of the base64url alphabet), but a version 4 UUID has 122
 random bits where VTI-LNK-033's rationale sets 128, and VTI-LNK-034's
 random bytes are not what it stands for, since the request id doubles as a
 thread identifier, as VTI-LNK-140 states. These flows depart from VTI-LNK-033
-and VTI-LNK-034 only in that. The
-registration of this pair stands in for the registration VTI-LNK-046 asks of a
-flow; until it is merged, an implementation that uses them departs from
-VTI-LNK-046.
+and VTI-LNK-034 only in that. This
+registration is the one VTI-LNK-046 asks of a flow, made as a stopgap.
 
 *Security considerations: relay.* The links say nothing about where they were
 seen. A copied code still names the session that first showed it, so an approval
