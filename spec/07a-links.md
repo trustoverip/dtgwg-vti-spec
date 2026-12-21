@@ -698,7 +698,10 @@ continues (or, under VTI-LNK-106, has activated the code on the portal), and
 only then is anything signed sent. The responses the service signs in the
 exchange are its operational material, signed at key assurance level 2 or 3 with
 its `operational` key for `authentication` and verified as such (VTI-KEY-087,
-VTI-KEY-088).
+VTI-KEY-088). The grant in which the approver decides is the approver's
+operational material in the same way: an approver at level 2 or 3 signs it, through
+its VTA, with its `operational` key for `authentication`, and the service accepts
+it as such (VTI-KEY-089, VTI-KEY-234).
 
 #### The `vta-claim` flow
 
