@@ -959,12 +959,18 @@ specification has the document verify under `authentication` —
 `auth/oob/grant/0.5` (carried in `auth/oob/respond/0.5`),
 `auth/step-up/approve-response/0.8` and `task-consent/decision/0.3`, or a later
 version that keeps that relationship — and MUST NOT use a version whose
-specification requires the document to verify under `assertionMethod`. Such a
-document is signed only through the approver's VTA, under the gate of VTI-VTA-009
-and, for an approval, on the principal's user verification as
-`vault/sign-trust-task/0.4` requires (item 8a), or by the approver's own device;
-it MUST NOT be signed by a service process holding the approver's `operational`
-key under VTI-KEY-114 on its own account. A VTA signing such a document for a
+specification requires the document to verify under `assertionMethod`; among
+those versions it MUST use one the receiving party accepts. Such a document is
+signed only through the approver's VTA, under a capability that gates signing of
+that document type (VTI-VTA-007) and, for an approval, on the principal's user
+verification bound to that document as `vault/sign-trust-task/0.4` requires
+(item 7a); or by the approver's own device, which signs an approval only on its
+human's user verification for that document. Wherever the approver's
+`operational` key is held, it MUST NOT be signed by a service process holding the
+key under VTI-KEY-114 on its own account. A VTA raising to level 2 or 3 an identity
+that approves through it SHOULD warn its operator that a receiving party which
+does not yet accept these versions will no longer accept the identity's
+approvals. A VTA signing such a document for a
 principal at level 2 or 3 (VTI-VTA-009) MUST use `vault/sign-trust-task/0.4` or a
 later version that selects the proof purpose by version, and MUST refuse a
 version that requires `assertionMethod` rather than sign it with an `attestation`
@@ -976,12 +982,16 @@ names.
 VTI-KEY-089 from an approver at level 2 or 3 — a service executing
 `auth/oob/respond`, a relying party receiving a step-up approval, an executor
 receiving a task-consent decision — whatever that party's own level; it is the
-approver's level that brings it into force. Such a party MUST accept the versions
-VTI-KEY-089 names wherever it accepts that task from any approver, and MAY continue
-to accept the earlier versions from an approver at level 1 or whose identifier is
-a persona DID. VTI-KEY-200 lets a party set a minimum level, not refuse an
-approver for being above it: a party that accepts the task from an approver at
-level 1 MUST NOT refuse an approver at level 2 or 3 for want of these versions. It
+approver's level that brings it into force. Such a party MUST accept at least
+`auth/oob/grant/0.5` (in `auth/oob/respond/0.5`),
+`auth/step-up/approve-response/0.8` and `task-consent/decision/0.3` wherever it
+accepts that task from any approver, and MAY continue to accept the earlier
+versions from an approver at level 1 or whose identifier is a persona DID. A party
+that accepts the task from an approver at level 1 MUST NOT refuse an approver at
+level 2 or 3 for want of these versions. A party that asks for such a decision — in
+a next step's `expects`, a request or a link — MUST name a version VTI-KEY-089
+names, beside any earlier version it names, so that an approver at level 2 or 3 is
+never asked only for a version it may not sign. It
 MUST accept such a document only under a method bound to `operational`
 (VTI-KEY-101), and MUST check its intended recipient, its time of issue and its
 identifier as VTI-KEY-107 requires, also where the document reaches it carried
@@ -1091,6 +1101,12 @@ VTI-KEY-234 rests the recipient's reliance on its record of the acceptance, as
 VTI-KEY-088 does for a digest-bound response. Because the proof purpose no longer
 marks an approval, the user verification that puts the approver's human behind it
 is required where the VTA signs, not inferred from the key.
+
+*Note on raising an approver.* An identity raised to level 2 before the parties it
+approves at accept the versions VTI-KEY-089 names can no longer approve there: it
+may not sign the earlier versions, and those parties do not accept the new ones.
+VTI-KEY-196 recommends level 2 for a VTA's own identity, so the warning VTI-KEY-089
+asks of a raise is what tells its operator before a sign-in fails.
 
 #### Registry records
 
