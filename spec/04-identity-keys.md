@@ -722,7 +722,7 @@ requirement not listed binds every service DID whatever its level.
 | Requirements | Level 1 | Level 2 | Level 3 |
 |---|---|---|---|
 | VTI-KEY-070 – VTI-KEY-075 (binding key roles) | — | ✓ | ✓ |
-| VTI-KEY-080 – VTI-KEY-083, VTI-KEY-087 – VTI-KEY-089, VTI-KEY-234, VTI-KEY-101 – VTI-KEY-105 (what each role signs; verifying by role) | — : one key signs all, judged by relationship (VTI-KEY-022) | ✓ | ✓ |
+| VTI-KEY-080 – VTI-KEY-083, VTI-KEY-087 – VTI-KEY-089, VTI-KEY-101 – VTI-KEY-105 (what each role signs; verifying by role) | — : one key signs all, judged by relationship (VTI-KEY-022) | ✓ | ✓ |
 | VTI-KEY-090 – VTI-KEY-096 (`keyRoles`) | — | ✓ | ✓ |
 | VTI-KEY-110 (`attestation` custody) | — | held only by the VTA; MAY be derived; MAY be in the VTA's backup | generated, non-exportable, in no backup |
 | VTI-KEY-111, VTI-KEY-113, VTI-KEY-115 (the service process holds no `attestation` or `update` key) | — | ✓ | ✓ |
@@ -741,6 +741,11 @@ requirement not listed binds every service DID whatever its level.
 | VTI-KEY-225 (one declared cryptographic posture) | — : `classical` only | SHOULD | SHOULD |
 
 VTI-KEY-210 to VTI-KEY-221 bind wherever a threshold custodian is used.
+
+VTI-KEY-234 binds a party receiving an approver's decision from an approver at
+level 2 or 3, whatever the receiving party's own level, and VTI-KEY-235 binds
+every party receiving one, whatever either level: both bind the receiver, not the
+signer's identifier.
 
 **VTI-KEY-196** — A VTC and a VTN SHOULD be at level 2 or higher, and SHOULD be at
 level 3 where the attestation artefacts it issues confer authority on others — a
@@ -872,7 +877,9 @@ easily be told to trust a successor.
 ### What each role signs
 
 The requirements from here to the end of *Binding roles in the identifier
-document* bind a service DID at level 2 or 3 (VTI-KEY-195). At level 1, the
+document* bind a service DID at level 2 or 3 (VTI-KEY-195), except VTI-KEY-234 and
+VTI-KEY-235, which bind the party receiving an approver's decision, as each
+states. At level 1, the
 identity's one signing key signs everything below, and a verifier applies
 VTI-KEY-022 through the verification relationship the key is listed in.
 
@@ -952,30 +959,51 @@ specification has the document verify under `authentication` —
 `auth/oob/grant/0.5` (carried in `auth/oob/respond/0.5`),
 `auth/step-up/approve-response/0.8` and `task-consent/decision/0.3`, or a later
 version that keeps that relationship — and MUST NOT use a version whose
-specification requires the document to verify under `assertionMethod`. A VTA
-signing such a document for a principal at level 2 or 3 (VTI-VTA-009) MUST refuse
-a version that requires `assertionMethod` rather than sign it with an
-`attestation` key. At level 1 the identity's one key is listed in both
+specification requires the document to verify under `assertionMethod`. Such a
+document is signed only through the approver's VTA, under the gate of VTI-VTA-009
+and, for an approval, on the principal's user verification as
+`vault/sign-trust-task/0.4` requires (item 8a), or by the approver's own device;
+it MUST NOT be signed by a service process holding the approver's `operational`
+key under VTI-KEY-114 on its own account. A VTA signing such a document for a
+principal at level 2 or 3 (VTI-VTA-009) MUST use `vault/sign-trust-task/0.4` or a
+later version that selects the proof purpose by version, and MUST refuse a
+version that requires `assertionMethod` rather than sign it with an `attestation`
+key. At level 1 the identity's one key is listed in both
 relationships, and VTI-KEY-022 judges the document by the relationship its proof
 names.
 
-**VTI-KEY-234** — A party that receives a document under VTI-KEY-089 — a service
-executing `auth/oob/respond`, a relying party receiving a step-up approval, an
-executor receiving a task-consent decision — MUST accept the versions VTI-KEY-089
-names wherever it accepts that task from an approver at level 2 or 3, and MAY
-continue to accept the earlier versions from an approver that can sign them. From
-an approver at level 2 or 3 it MUST accept such a document only under a method
-bound to `operational` (VTI-KEY-101), and MUST check its intended recipient, its
-time of issue and its identifier as VTI-KEY-107 requires, also where the document
-reaches it carried inside another, as the grant is carried inside
-`auth/oob/respond`. It MUST NOT treat the document as evidence of a decision that
-VTI-KEY-080 requires an attestation artefact to evidence (VTI-KEY-083). Because a
-key acting for the approver — a sign-in starter key, a console signing key, a
-session key — signs for `authentication` too, the relationship a proof names no
-longer separates the approver's own decision from a document signed under a
-delegation: the party MUST refuse such a document, of any of these tasks and in
-any version, whose proof is made by a key it records as acting for the approver,
-whatever relationship that proof names.
+**VTI-KEY-234** — This requirement binds the party that receives a document under
+VTI-KEY-089 from an approver at level 2 or 3 — a service executing
+`auth/oob/respond`, a relying party receiving a step-up approval, an executor
+receiving a task-consent decision — whatever that party's own level; it is the
+approver's level that brings it into force. Such a party MUST accept the versions
+VTI-KEY-089 names wherever it accepts that task from any approver, and MAY continue
+to accept the earlier versions from an approver at level 1 or whose identifier is
+a persona DID. VTI-KEY-200 lets a party set a minimum level, not refuse an
+approver for being above it: a party that accepts the task from an approver at
+level 1 MUST NOT refuse an approver at level 2 or 3 for want of these versions. It
+MUST accept such a document only under a method bound to `operational`
+(VTI-KEY-101), and MUST check its intended recipient, its time of issue and its
+identifier as VTI-KEY-107 requires, also where the document reaches it carried
+inside another, as the grant is carried inside `auth/oob/respond`,
+notwithstanding the last sentence of VTI-KEY-107. It MUST NOT treat the document
+as evidence of a decision that VTI-KEY-080 requires an attestation artefact to
+evidence (VTI-KEY-083). Once it has accepted the document, its reliance on the
+decision rests on its own record of that acceptance, and MUST NOT depend on the
+document's proof still verifying after the approver's `operational` key has been
+rotated, which VTI-KEY-135 would refuse.
+
+**VTI-KEY-235** — This requirement binds every party that receives a sign-in grant
+(`auth/oob/grant`), a step-up approval (`auth/step-up/approve-response`), a
+task-consent decision (`task-consent/decision`) or a confirmation
+(`confirm/response`) [TRUST-TASKS], in any version, whatever the level of the
+approver and of the party, and whether the approver's identifier is a service DID
+or a persona DID. Because a key acting for the approver — a sign-in starter key, a
+console signing key, a session key — signs for `authentication`, as the versions
+VTI-KEY-089 names are signed, the relationship a proof names does not separate the
+approver's own decision from a document signed under a delegation. The party MUST
+refuse such a document whose proof is made by a key it records as acting for the
+approver, whatever relationship that proof names.
 
 *Rationale for status lists in VTI-KEY-080.* A status list is the one artefact
 whose forgery reverses a decision rather than inventing one. A forged
@@ -1032,7 +1060,7 @@ them, but a response that carries the room's revocation list or a member's signe
 request is signed material of another party: that material keeps its own proof,
 and the host signs the response with its `operational` key.
 
-*Rationale for VTI-KEY-089 and VTI-KEY-234.* The sign-in grant, a step-up
+*Rationale for VTI-KEY-089, VTI-KEY-234 and VTI-KEY-235.* The sign-in grant, a step-up
 approval and a task-consent decision were specified as the approver's attestation,
 signed for `assertionMethod`. At level 2 that relationship lists only `attestation`
 keys, which sign nothing but an attestation artefact the VTA has parsed as one
@@ -1053,9 +1081,16 @@ membership credential, and an operation by the record of the party that executed
 it. The one thing the change costs is a property the earlier versions got for
 free: a key acting for the approver could never sign for `assertionMethod`, so an
 approval task requiring that relationship refused it without naming it. Under
-`authentication` it must be refused by name, which is why VTI-KEY-234 refuses a
-delegated key's proof on these tasks whatever relationship it names, and why
-`auth/oob/grant/0.5` excludes them from delegated signing by task.
+`authentication` it must be refused by name, which is why VTI-KEY-235 refuses a
+delegated key's proof on these tasks whatever relationship it names, for every
+receiver and every approver, and why `auth/oob/grant/0.5` excludes them from
+delegated signing by task. And an `authentication` proof is evidence to the
+recipient at acceptance, not afterwards: a level-2 identity rotates its
+`operational` key, after which VTI-KEY-135 refuses a later verification, so
+VTI-KEY-234 rests the recipient's reliance on its record of the acceptance, as
+VTI-KEY-088 does for a digest-bound response. Because the proof purpose no longer
+marks an approval, the user verification that puts the approver's human behind it
+is required where the VTA signs, not inferred from the key.
 
 #### Registry records
 

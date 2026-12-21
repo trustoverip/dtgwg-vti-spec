@@ -701,7 +701,7 @@ its `operational` key for `authentication` and verified as such (VTI-KEY-087,
 VTI-KEY-088). The grant in which the approver decides is the approver's
 operational material in the same way: an approver at level 2 or 3 signs it, through
 its VTA, with its `operational` key for `authentication`, and the service accepts
-it as such (VTI-KEY-089, VTI-KEY-234).
+it as such (VTI-KEY-089, VTI-KEY-234, VTI-KEY-235).
 
 #### The `vta-claim` flow
 
