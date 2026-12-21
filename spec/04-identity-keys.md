@@ -960,13 +960,16 @@ specification has the document verify under `authentication` —
 `auth/step-up/approve-response/0.8` and `task-consent/decision/0.3`, or a later
 version that keeps that relationship — and MUST NOT use a version whose
 specification requires the document to verify under `assertionMethod`; among
-those versions it MUST use one the receiving party accepts. Such a document is
+those versions it MUST use one the receiving party accepts.
 An approver at level 2 or 3 MUST sign such a document only through its VTA, under
 the `SignTrustTask` capability scoped to the vault entry used, which is distinct
 from a general signing capability (VTI-VTA-007), and, for an approval, on the
 principal's user verification bound to that document as
 `vault/sign-trust-task/0.4` item 7a requires — a `task-consent/decision` over the
-document's digest, for which no step-up stands in; or on the approver's own device,
+document's digest from the requesting device, proved by its user-verification key
+or backed by a passkey, an approver statement or a PIN the VTA checks, or an
+approval the VTA asked the principal's enrolled approver device for and received
+itself; no step-up stands in for it; or on the approver's own device,
 which MUST NOT sign an approval without its human's user verification for that
 document. Wherever the approver's
 `operational` key is held, it MUST NOT be signed by a service process holding the
