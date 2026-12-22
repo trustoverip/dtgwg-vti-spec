@@ -375,8 +375,9 @@ MUST name the capability: a grant that does not name it confers it under no
 other form. Such a grant SHOULD require consent from a party other than the
 requester; VTI-APV-022 governs a node that does not require it. The grant, and
 its removal, MUST be audited, naming the entry, the context and the granter.
-When the entry holding the capability is removed, the node MUST remove the
-holder-of-record record that VTI-CTX-035 made for it, so that a change under
+When the capability is removed from an entry, or the entry holding it is
+removed, the node MUST remove the holder-of-record record that VTI-CTX-035 made
+for that entry, so that a change under
 VTI-KEY-228 never waits on a holder that no longer exists; holders recorded by
 any other delivery are untouched. When the capability, or the entry holding it,
 is removed after a release under it, the node SHOULD alert its administrators
@@ -461,13 +462,17 @@ follows:
    by a 1.x version, and a request carried on a binding that fails
    VTI-CTX-035, are refused with the framework's `permissionDenied`, the task's
    entitlement refusal, before the context is looked up, so that no task
-   refusal about the context is said to such a request. The refusal for a
-   binding MAY name the bindings the node accepts: the requester knows its own
-   binding, so the message tells it nothing it does not hold.
+   refusal about the context is said to such a request. A binding is a
+   condition of the request alone, which 2.0 lets a recipient refuse at its
+   entitlement check with a message that names what to change; the refusal for
+   a binding MAY name the bindings the node accepts, since the requester knows
+   its own binding and the message tells it nothing it does not hold.
 3. An entitled entry receives the task's declared refusals where their
    conditions hold, in the task's order: `vta/contexts/secrets:notFound`,
    `vta/contexts/secrets:failedPrecondition` (the context has no DID recorded,
-   the DID is deactivated, or every key held for it is `retired` or `revoked`)
+   the DID is deactivated, or every key held for it is withdrawn in 2.0's
+   sense: its key record `revoked`, its role state `retired` or `revoked`, or
+   `retiring` past its `holdUntil`)
    and `vta/contexts/secrets:notReleasable` (a key that ought to be in the
    answer fails VTI-CTX-033 item 5, which no caller may take).
 4. Then a condition this section adds — a DID or key that fails VTI-CTX-033
@@ -642,5 +647,6 @@ see. Recording the entry as a holder of record before the keys leave is what
 lets a later change to them wait for the holder (VTI-KEY-228, VTI-KEY-229), and
 follows the holder through a rotation of its entry. It is added beside the
 holders other deliveries recorded, because another party may hold the same
-keys, and it is removed with the entry, because a change that waited on a
-removed entry would wait forever.
+keys, and it is removed with the entry or the capability, because a change that waited on a
+removed entry, or on an entry that no longer holds the capability, would wait
+forever for an adoption that cannot come.

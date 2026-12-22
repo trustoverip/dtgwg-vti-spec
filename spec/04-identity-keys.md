@@ -1857,7 +1857,8 @@ one, and by the identity's trust context otherwise. Recording a holder adds it
 beside any holders already recorded for the identity and never replaces them. Any delivery of an identity's private keys —
 provisioning (VTI-VTA-030), an export of the context's secrets, a re-delivery —
 MUST be treated as evidence of a holder of record, from that delivery for the life
-of the identity, unless an administrator removes the record by an audited action.
+of the identity, unless an administrator removes the record by an audited action
+or VTI-CTX-032 removes it.
 An identity the VTA's own transport depends on — the mediator through which it is
 reached — MUST be recorded as held.
 
