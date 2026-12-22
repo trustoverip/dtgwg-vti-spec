@@ -281,11 +281,13 @@ key-role record and within the entry's key narrowing; never a key named by a
 path outside that base, an `attestation` or `update` key, the DID's update
 authority, a non-exportable, imported or generated key, a revoked or retired
 key, a chain code, or a key that authenticates as the subject of an access
-control entry (VTI-CTX-033). Staged and retiring keys go only to the holder of
-record and are left out for anyone else; any other failure refuses the whole
-request with the same `permissionDenied` (VTI-CTX-034). Delivery is sealed
-inside the 1.2 response and on an end-to-end binding, post-quantum for
-post-quantum keys, and records the entry as holder of record (VTI-CTX-035).
+control entry (VTI-CTX-033). Keys the task leaves out — revoked, retired, retiring past their
+hold, and staged or retiring ones for anyone but the holder of record — are left
+out here too; any other failure refuses the whole request, with the task's own
+refusals to an entitled entry and the same `permissionDenied` for every
+condition the capability adds (VTI-CTX-034). Delivery is the 1.2 version 3 seal
+to the request's `sealingKey`, on an end-to-end binding the task alone does not
+require, and records the entry as holder of record (VTI-CTX-035).
 Every release and refusal is audited as an export (VTI-CTX-036). An entry that
 also holds `key-export` for the context is answered under `key-export` alone
 (VTI-CTX-030); an administrator holding it does not need this capability.
