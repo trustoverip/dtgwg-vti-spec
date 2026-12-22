@@ -237,6 +237,7 @@ the annex can be settled without changing them.
 | `room-open` | opening a sealed data-room record (`rooms/keys/open`) |
 | `holder` *(additive)* | acting for the holder over their own identity across every context |
 | `context-create` *(additive)* | creating child contexts beneath a context the entry acts in (VTI-CTX-020, VTI-CTX-026, VTI-CTX-027), and setting the primary DID of a context it so created (VTI-CTX-028, VTI-CTX-029) |
+| `context-secrets-release` *(additive)* | releasing, through `vta/contexts/secrets`, the private keys of the DID recorded on the one context the entry's act scope names, derived under that context's own base, never descendants (VTI-CTX-030 – VTI-CTX-036) |
 | `payment-instrument-read` *(additive)* | reading the payment instruments in scope: label, brand, last four digits, scope and state (VTI-PAY-020) |
 | `payment-instrument-manage` *(additive)* | enrolling, suspending, resuming and deleting a payment instrument, from the owner's device only (VTI-PAY-010) |
 | `payment-policy-manage` *(additive)* | a payment instrument's limits, scope and mandates; an agent holding it may only lower a limit (VTI-PAY-032) |
@@ -260,6 +261,19 @@ while that context has none, and only to a `did:key` of a signing key the
 context itself holds; changing or clearing an established primary DID, or
 setting one on a context it did not create, remains an administrator's act. An administrator
 creating a child context does not need it.
+
+`context-secrets-release` is additive for the same reason as `context-create`,
+and the two are separate so that neither implies the other: creating a context
+confers nothing (VTI-CTX-027), and taking a context's keys is an export that
+VTI-VTA-003 requires a distinct capability for. It is held only on an entry
+whose act scope names exactly one context, reaches that context alone, follows
+a rotation of its entry and passes by no hand-off (VTI-CTX-031). It releases only
+material derived under that context's own derivation base, never a key named by
+a path outside it, an `attestation` or `update` key, the DID's update authority,
+a non-exportable key, a revoked or retired key, or the key of a DID or `did:key`
+that is the subject of an access control entry (VTI-CTX-033), and every refusal
+is the same `permissionDenied` (VTI-CTX-034). An administrator holding
+`key-export` for the context does not need it.
 
 `sign-attestation` is implied by the `administrator` role, for the identities
 within the entry's act scope: an administrator whose act scope reaches the
