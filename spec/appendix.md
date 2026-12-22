@@ -237,7 +237,7 @@ the annex can be settled without changing them.
 | `room-open` | opening a sealed data-room record (`rooms/keys/open`) |
 | `holder` *(additive)* | acting for the holder over their own identity across every context |
 | `context-create` *(additive)* | creating child contexts beneath a context the entry acts in (VTI-CTX-020, VTI-CTX-026, VTI-CTX-027), and setting the primary DID of a context it so created (VTI-CTX-028, VTI-CTX-029) |
-| `context-secrets-release` *(additive)* | releasing, through `vta/contexts/secrets`, the private keys of the DID recorded on the one context the entry's act scope names, derived under that context's own base, never descendants (VTI-CTX-030 – VTI-CTX-036) |
+| `context-secrets-release` *(additive)* | releasing, through `vta/contexts/secrets` 1.2 only, the private keys of the DID recorded on the one context the entry's act scope names, derived under that context's own base and never a descendant's (VTI-CTX-030 – VTI-CTX-037) |
 | `payment-instrument-read` *(additive)* | reading the payment instruments in scope: label, brand, last four digits, scope and state (VTI-PAY-020) |
 | `payment-instrument-manage` *(additive)* | enrolling, suspending, resuming and deleting a payment instrument, from the owner's device only (VTI-PAY-010) |
 | `payment-policy-manage` *(additive)* | a payment instrument's limits, scope and mandates; an agent holding it may only lower a limit (VTI-PAY-032) |
@@ -265,15 +265,30 @@ creating a child context does not need it.
 `context-secrets-release` is additive for the same reason as `context-create`,
 and the two are separate so that neither implies the other: creating a context
 confers nothing (VTI-CTX-027), and taking a context's keys is an export that
-VTI-VTA-003 requires a distinct capability for. It is held only on an entry
-whose act scope names exactly one context, reaches that context alone, follows
-a rotation of its entry and passes by no hand-off (VTI-CTX-031). It releases only
-material derived under that context's own derivation base, never a key named by
-a path outside it, an `attestation` or `update` key, the DID's update authority,
-a non-exportable key, a revoked or retired key, or the key of a DID or `did:key`
-that is the subject of an access control entry (VTI-CTX-033), and every refusal
-is the same `permissionDenied` (VTI-CTX-034). An administrator holding
-`key-export` for the context does not need it.
+VTI-VTA-003 requires a distinct capability for. It is granted by name, under
+unrestricted act authority, with second-party consent recommended
+(VTI-CTX-032). It is held only on an entry whose act scope names exactly one
+context, reaches that context alone, follows a rotation of its entry, passes by
+no hand-off and never revives for a later entry of the same subject; a change
+to that entry's act scope, expiry, `stepUp` or key narrowing either drops it or
+is held to the grant's authority (VTI-CTX-031). It serves only a context whose
+DID is a durable identity whose keys the node changes, so an administrator sets
+a `did:webvh` or `did:scid` identity on the context first: a context a
+provisioner named itself with a `did:key` (VTI-CTX-028) is never releasable
+under it. It releases only material derived strictly under that context's own
+derivation base, as VTI-CTX-037 attributes paths, matched against the node's
+key-role record and within the entry's key narrowing; never a key named by a
+path outside that base, an `attestation` or `update` key, the DID's update
+authority, a non-exportable, imported or generated key, a revoked or retired
+key, a chain code, or a key that authenticates as the subject of an access
+control entry (VTI-CTX-033). Staged and retiring keys go only to the holder of
+record and are left out for anyone else; any other failure refuses the whole
+request with the same `permissionDenied` (VTI-CTX-034). Delivery is sealed
+inside the 1.2 response and on an end-to-end binding, post-quantum for
+post-quantum keys, and records the entry as holder of record (VTI-CTX-035).
+Every release and refusal is audited as an export (VTI-CTX-036). An entry that
+also holds `key-export` for the context is answered under `key-export` alone
+(VTI-CTX-030); an administrator holding it does not need this capability.
 
 `sign-attestation` is implied by the `administrator` role, for the identities
 within the entry's act scope: an administrator whose act scope reaches the
