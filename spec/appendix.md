@@ -237,7 +237,7 @@ the annex can be settled without changing them.
 | `room-open` | opening a sealed data-room record (`rooms/keys/open`) |
 | `holder` *(additive)* | acting for the holder over their own identity across every context |
 | `context-create` *(additive)* | creating child contexts beneath a context the entry acts in (VTI-CTX-020, VTI-CTX-026, VTI-CTX-027), and setting the primary DID of a context it so created (VTI-CTX-028, VTI-CTX-029) |
-| `context-secrets-release` *(additive)* | releasing, through `vta/contexts/secrets` 1.2 only, the private keys of the DID recorded on the one context the entry's act scope names, derived under that context's own base and never a descendant's (VTI-CTX-030 – VTI-CTX-037) |
+| `context-secrets-release` *(additive)* | releasing, through `vta/contexts/secrets` 2.0 only, the private keys of the DID recorded on the one context the entry's act scope names, derived under that context's own base and never a descendant's (VTI-CTX-030 – VTI-CTX-037) |
 | `payment-instrument-read` *(additive)* | reading the payment instruments in scope: label, brand, last four digits, scope and state (VTI-PAY-020) |
 | `payment-instrument-manage` *(additive)* | enrolling, suspending, resuming and deleting a payment instrument, from the owner's device only (VTI-PAY-010) |
 | `payment-policy-manage` *(additive)* | a payment instrument's limits, scope and mandates; an agent holding it may only lower a limit (VTI-PAY-032) |
@@ -282,12 +282,15 @@ path outside that base, an `attestation` or `update` key, the DID's update
 authority, a non-exportable, imported or generated key, a revoked or retired
 key, a chain code, or a key that authenticates as the subject of an access
 control entry (VTI-CTX-033). Keys the task leaves out — revoked, retired, retiring past their
-hold, and staged or retiring ones for anyone but the holder of record — are left
-out here too; any other failure refuses the whole request, with the task's own
-refusals to an entitled entry and the same `permissionDenied` for every
-condition the capability adds (VTI-CTX-034). Delivery is the 1.2 version 3 seal
-to the request's `sealingKey`, on an end-to-end binding the task alone does not
-require, and records the entry as holder of record (VTI-CTX-035).
+hold, and staged or retiring ones for any requester whose entry is not a holder
+of record — are left out here too; any other failure refuses the whole request,
+with the task's own refusals to an entitled entry and the same
+`permissionDenied` for every condition the capability adds, a binding that is
+not end to end refused before the context is looked up (VTI-CTX-034). Delivery
+is the 2.0 version 3 seal to the request's `sealingKey`, on an end-to-end
+binding the task alone does not require, and adds the entry as a holder of
+record, removed again with the entry (VTI-CTX-035, VTI-CTX-032). No DID the node
+presents as itself is ever released under it.
 Every release and refusal is audited as an export (VTI-CTX-036). An entry that
 also holds `key-export` for the context is answered under `key-export` alone
 (VTI-CTX-030); an administrator holding it does not need this capability.

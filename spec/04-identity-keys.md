@@ -1851,8 +1851,10 @@ entry.
 
 **VTI-KEY-227** — A key owner MUST record, for each identity whose `operational` or
 `messaging` private keys it delivers to another party, that party as a
-[[ref: holder of record]]: by its own identifier where it has one, and by the
-identity's trust context otherwise. Any delivery of an identity's private keys —
+[[ref: holder of record]]: by the access control entry through which it took
+delivery where VTI-CTX-035 records it so, by its own identifier where it has
+one, and by the identity's trust context otherwise. Recording a holder adds it
+beside any holders already recorded for the identity and never replaces them. Any delivery of an identity's private keys —
 provisioning (VTI-VTA-030), an export of the context's secrets, a re-delivery —
 MUST be treated as evidence of a holder of record, from that delivery for the life
 of the identity, unless an administrator removes the record by an audited action.
