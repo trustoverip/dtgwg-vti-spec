@@ -314,9 +314,11 @@ not a control; it is a second way to do the thing the control exists to gate.
 ### Visibility and management of entries
 
 **VTI-ACL-050** — A caller MUST be able to modify an entry only where the
-caller's act scope covers every context in the entry's act scope and in its
-approve scope. Overlap is sufficient for reading (VTI-ACL-051) and is not
-sufficient for modification or removal.
+caller's act scope covers the entry's reach (VTI-ACL-084): every context in the
+entry's act scope and in its approve scope, and, where the reach is `all` —
+including an entry whose act and approve scopes name no context — only where the
+caller's act scope is unrestricted. Overlap is sufficient for reading
+(VTI-ACL-051) and is not sufficient for modification or removal.
 
 **VTI-ACL-051** — A caller MUST be able to read or list an entry where
 VTI-ACL-050 permits modification, and additionally where the entry's approve
@@ -344,7 +346,13 @@ effective capability set MUST be contained in the caller's (additive
 capabilities are governed by VTI-ACL-033 instead), where the caller's entry
 narrows the keys it may use the resulting entry MUST be narrowed to a subset of
 them, where the caller's entry carries an expiry the resulting entry MUST
-carry one no later, and its approve scope MUST satisfy VTI-ACL-042. A caller
+carry one no later, where the caller's entry carries a step-up requirement the
+resulting entry MUST carry one at least as strict, its purposes MUST be a subset
+of the caller's (VTI-ACL-107, VTI-ACL-110), it MUST NOT permit re-delegation
+the caller's entry does not permit (VTI-ACL-073), and its approve scope MUST
+satisfy VTI-ACL-042. Every member that narrows authority — those named here and
+any a profile defines — MUST be at least as narrow in the resulting entry as in
+the caller's. A caller
 whose entry still carries a `claimBy` deadline — one not yet cleared by
 rotation (VTI-CLT-014, VTI-CLT-025) — MUST NOT create or modify an entry for any
 subject other than itself, so that authority written by an unclaimed bootstrap

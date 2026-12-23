@@ -128,12 +128,20 @@ The grammar for a context identifier is given in Appendix D.
 
 ### Context lifecycle
 
-**VTI-CTX-020** — Creating a context MUST require that the creator holds act
-authority covering the parent under which it is created. Creating a root
-context MUST require unrestricted act authority.
+**VTI-CTX-020** — Creating a context MUST require that the creator's entry
+holds an administrative role and act authority covering the parent under which
+it is created, or holds the `context-create` capability as VTI-CTX-026
+provides. Act scope under a non-administrative role MUST NOT suffice. Creating
+a root context MUST require an administrative role with unrestricted act
+authority.
 
 **VTI-CTX-021** — A context MUST be bound at creation to a key-derivation base,
-and that base MUST NOT change for the lifetime of the context.
+and that base MUST NOT change for the lifetime of the context. A node MUST NOT
+bind a derivation base, or one nesting under it, to any other context, including
+after the context it was bound to has been deleted, and MUST keep the
+retirement and revocation state of keys derived under it (VTI-KEY-125) when the
+context is deleted (VTI-CTX-023), so that no later context re-derives a retired
+or revoked key.
 
 **VTI-CTX-022** — The derivation base of a child context MUST nest under the
 derivation base of its parent.
@@ -203,7 +211,11 @@ only for key agreement MUST NOT be named. The entry MUST NOT set the primary DID
 of a context it did not create, and MUST NOT change or clear a primary DID once
 set; each of these remains an act of administrative authority. Deleting or
 rotating the named key afterwards MUST NOT clear or change the primary DID, and
-replacing it is likewise an act of administrative authority. A node that
+replacing it is likewise an act of administrative authority. Because a
+`did:key` carries no history through which verifiers could learn of a
+compromise, a node MUST stop issuing as, and presenting, a primary DID whose
+named key has been deleted, rotated away or revoked, refusing such requests
+with a reason naming the primary DID, until an administrator replaces it. A node that
 permits this MUST record, for each context created under VTI-CTX-026, which
 entry created it (VTI-CTX-029). A node MUST refuse the request when it cannot
 establish both that the caller's entry is the recorded creator of the context
