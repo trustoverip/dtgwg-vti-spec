@@ -340,8 +340,7 @@ else.
 DID recorded on one context through `vta/contexts/secrets` version 2.0
 ([TRUST-TASKS]), the version that seals the released keys inside the response,
 whatever the entry's role and without `key-export`. A release under it MUST
-meet every requirement in this section, VTI-CTX-031 through VTI-CTX-036, and
-VTI-CTX-037; any other release of a context's secrets remains an export under
+meet every requirement in this section, VTI-CTX-031 through VTI-CTX-038; any other release of a context's secrets remains an export under
 VTI-VTA-003. The capability:
 
 1. MUST NOT be implied by any role, by `context-create`, by having created the
@@ -433,7 +432,12 @@ for which every one of the following holds:
    `update` key (VTI-KEY-110, VTI-KEY-112, VTI-VTA-033), not the DID's update
    authority in whatever form its method gives it, not a key marked
    non-exportable when it was created, and not a key the node would refuse to
-   release to any caller under `keys/export-secret`.
+   release to any caller under `keys/export-secret`. For a method with
+   pre-rotation, such as `did:webvh` with `nextKeyHashes`, the update authority
+   is the set of keys the current head commits as next keys, since only those
+   can sign an entry that extends the log; a key in the head's active
+   `updateKeys` that the commitment no longer admits is not update authority
+   for this item (see VTI-CTX-038).
 6. No access control entry at the node has as its subject an identifier that
    authenticates with the key or names the DID, established in two parts:
    1. *By lookup.* No subject is in this set, each member looked up as an
@@ -547,6 +551,13 @@ MUST NOT contain key material. This specification requires no approval for
 each release. A node MAY require consent or re-authentication for it by an
 approval rule (VTI-APV-001) and MUST apply the entry's `stepUp` member to it.
 
+**VTI-CTX-038** — A node SHOULD have the verifiable history of every DID whose
+keys it has released under the capability witnessed, or watched by a party
+outside the node and the key holder, so that a replacement for the head entry
+signed with a released key is detected; and where that DID's log advertises
+witness or watcher endpoints, a node resolving it SHOULD cross-check the latest
+version against them, as VTI-KEY-162 provides for a `did:scid` identity.
+
 *Rationale for VTI-CTX-030 through VTI-CTX-032.* The process that fetches a
 context's keys is the one that runs unattended on a host that faces the
 network, so it is the process that should hold least. `key-export` reaches
@@ -570,6 +581,19 @@ authority-conferring capability under VTI-APV-018; it carries a second-party
 recommendation of its own (VTI-CTX-032) because the grant puts every key of a
 DID in the hands of its holder until those keys are rotated, which is also why
 its removal comes with advice to rotate.
+
+A residual risk is accepted. A level-1 `did:webvh` DID has one key, which signs
+and is also an active `updateKey`. With pre-rotation on, VTI-CTX-033 item 5
+refuses only the keys the head commits as next keys, because only those can
+extend the log; the released key cannot sign a successor to the head. It is,
+however, committed by the previous entry's `nextKeyHashes`, so it could sign a
+replacement for the head entry: a fork at the head. Exploiting that needs
+control of the DID's host, or a resolver that holds no copy of the head, and a
+witness or watcher detects it, which is why VTI-CTX-038 recommends one.
+Refusing every active `updateKey` instead would make the keys of every level-1
+DID unreleasable, since its one key is always one; a DID that cannot accept the
+risk is raised to level 2, where the update keys are separate and never
+released (VTI-KEY-113).
 
 Binding the capability to one context has a cost this version accepts and
 leaves open: a node writes one access control entry per subject, so a
