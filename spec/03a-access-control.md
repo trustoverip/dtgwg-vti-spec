@@ -619,7 +619,9 @@ appointer or delegator (VTI-VTC-053, VTI-DIR-102), and every record by which
 this specification makes it the creator or owner of an object, including the
 creator record of a context (VTI-CTX-029). A node MUST record, with each
 entry, appointment, binding and creator record it writes, the entry that wrote
-it, so that the dependants of any entry can be determined.
+it, so that the dependants of any entry can be determined. An amendment by
+another writer MUST NOT change that record; only a transfer (VTI-ACL-075,
+VTI-ACL-077) does.
 
 **VTI-ACL-075** — A node MUST NOT leave a dependant of a departed entry
 standing on that entry's authority. In the same atomic operation as the
@@ -663,7 +665,9 @@ departed entry and its deadline, to every administrator whose act scope covers
 it (VTI-ACL-009), and MUST withdraw it if it is not re-established within a
 review period the node states. A node SHOULD NOT state a review period longer
 than thirty days. Withdrawing a suspended dependant removes it, or its
-creator or owner record, and is not a revocation (VTI-ACL-083).
+creator or owner record, and is not a revocation (VTI-ACL-083). A withdrawn
+entry is itself departing (VTI-ACL-074), so its own dependants are suspended in
+turn.
 
 **VTI-ACL-079** — A node MUST record an audit event (VTI-AUD-001) for every
 transfer, suspension, re-establishment and withdrawal under VTI-ACL-075 –
