@@ -10,14 +10,13 @@ rotation and recovery of those keys (*Key Custody, Rotation and Recovery*).
 ### Identifier methods
 
 **VTI-KEY-001** — The durable identity of a VTA, a VTC or a host service MUST
-be a `did:webvh` identifier or a `did:scid:vh:1` identifier whose source is a
-`did:webvh` log (VTI-KEY-160), or — where the operator opts into the optional
-alpha `did:webs` method profile (VTI-KEY-003) — a `did:webs` identifier
-[DID-WEBS]. `did:webvh` is the default (VTI-KEY-165). A node MUST NOT require a
-peer to choose `did:webvh` over `did:scid:vh:1`, or the reverse: every node
-acts toward either required durable form identically. Because `did:webs` is an
-optional alpha profile, a node that chooses `did:webs` accepts that peers not
-implementing `did:webs` will refuse its material under VTI-KEY-009. A
+be a `did:webvh` identifier, or, where the operator opts into an optional
+method profile (VTI-KEY-003), a `did:scid:vh:1` identifier whose source is a
+`did:webvh` log (VTI-KEY-160) or a `did:webs` identifier [DID-WEBS] at alpha
+maturity. `did:webvh` is the default (VTI-KEY-165). A node MUST NOT require a
+peer to use an optional method profile. Because both are optional, a node that
+presents a `did:scid:vh:1` or a `did:webs` identity accepts that peers not
+implementing that profile will refuse its material under VTI-KEY-009. A
 `did:webs` durable identity at key assurance level 2 or 3 MUST carry the
 key-role designation extension (VTI-KEY-173); one without the extension is at
 level 1 (VTI-KEY-146).
@@ -25,13 +24,14 @@ level 1 (VTI-KEY-146).
 **VTI-KEY-002** — A client bootstrap identity MUST be a `did:key` identifier, as
 required by VTI-CLT-003.
 
-**VTI-KEY-003** — Every node MUST be able to resolve `did:webvh`,
-`did:scid:vh:1` (VTI-KEY-161) and `did:key` (VTI-KEY-002), the *required
-methods*. A node MAY support further identifier methods, each an *optional
-method* — including `did:webs` [DID-WEBS] at alpha maturity — and MUST NOT
-require a peer to resolve an optional method (VTI-KEY-009). Where a node
-resolves `did:webs`, its resolver MUST implement the key-role designation
-extension (VTI-KEY-173).
+**VTI-KEY-003** — Every node MUST be able to resolve `did:webvh` and `did:key`
+(VTI-KEY-002), the *required methods*. A node MAY support further identifier
+methods, each an *optional method* — including the `did:scid:vh:1` form of a
+`did:webvh` identifier (VTI-KEY-160 to VTI-KEY-169) and `did:webs` [DID-WEBS]
+at alpha maturity — and MUST NOT require a peer to resolve an optional method
+(VTI-KEY-009). Where a node resolves `did:scid:vh:1`, it MUST do so as
+VTI-KEY-160 to VTI-KEY-164 provide. Where a node resolves `did:webs`, its
+resolver MUST implement the key-role designation extension (VTI-KEY-173).
 
 **VTI-KEY-004** — An identifier method serving the durable position MUST provide:
 resolution by a party with no prior relationship to the subject; a verifiable
@@ -86,9 +86,12 @@ self-certifying identifier of a source method, and its `src` parameter says
 where the source method publishes its verification metadata. For the `vh`
 format, the source method is `did:webvh`, so a `did:scid:vh:1` identity is
 verified by the same log as a `did:webvh` one, but is not bound to the host
-that serves it: the log can move and the identifier stays the same. This
-specification admits only that format to the durable position; other
-`did:scid` formats are OPTIONAL to resolve and are not durable identities.
+that serves it: the log can move and the identifier stays the same. The
+`did:scid:vh:1` form is an optional method profile (VTI-KEY-003): a node MAY
+resolve and present it, and the requirements of this section bind a node only
+where it does. This specification admits only that format to the durable
+position; other `did:scid` formats are OPTIONAL to resolve and are not durable
+identities.
 
 **VTI-KEY-160** — A `did:scid:vh:1` identity is the DID `did:scid:vh:1:<scid>`.
 The `src` query parameter is a locator, not part of the identity:
@@ -101,7 +104,7 @@ scheme, a trailing `/` or a literal `:` before a port, and normalise it to
 `<tail>`. A node MUST compare `did:scid` identities by DID, with any `src`
 removed: two DID URLs that differ only in `src` name the same subject.
 
-**VTI-KEY-161** — A node MUST resolve a `did:scid:vh:1` identity by deriving
+**VTI-KEY-161** — A node that resolves `did:scid:vh:1` MUST resolve an identity by deriving
 the `did:webvh` form from a source, resolving it, and verifying the log as
 `did:webvh` requires. The source is the `src` of the DID URL being resolved
 where it has one, and otherwise one the node already holds for that SCID
@@ -159,8 +162,9 @@ subject unless the `did:webvh` form's document lists the `did:scid` form in
 **VTI-KEY-165** — A node that creates durable identities MUST create them as
 `did:webvh` logs, except one the request names under an optional method profile
 (VTI-KEY-001), and MUST fix the canonical form in which it presents each new
-identity at creation: `did:webvh` by default, or `did:scid:vh:1` when selected
-by the creation request or by the node's default configuration (VTI-VTA-034,
+identity at creation: `did:webvh` by default, or, where the node implements the
+`did:scid:vh:1` profile (VTI-KEY-003), `did:scid:vh:1` when selected by the
+creation request or by the node's default configuration (VTI-VTA-034,
 VTI-VTC-004). Once created, the canonical presented form of an identity MUST
 NOT be switched in place. A node MUST NOT create or present an identity in the
 `did:scid` form unless its log is witnessed from its first version and states a
@@ -195,6 +199,14 @@ group and room identities. It is withdrawn in favour of fixing the canonical
 presented form at creation (VTI-KEY-165), eliminating dual-form runtime state
 transitions while preserving `alsoKnownAs` recognition and explicit signed
 standing migration (VTI-KEY-169).
+
+*Transition.* An identity whose presented form was switched to `did:scid` under
+the former VTI-KEY-168 keeps that form where its log has been witnessed, as
+VTI-KEY-165 describes, from the first version it was presented from, and
+remains subject to VTI-KEY-162 and VTI-KEY-163. Where it has not, the node
+holding it MUST present it in the `did:webvh` form again and MUST carry its
+standing by recognition or migration (VTI-KEY-169); its trust contexts' primary
+DIDs follow the form it presents.
 
 **VTI-KEY-169** — A node that recorded standing for one form of a `did:webvh`
 log — an access control entry, an ownership, a membership, an administrator, a
@@ -393,7 +405,7 @@ by identifier method, and states which requirements bind each.
 |---|---|---|---|
 | [[ref: relationship DID]] | An identifier for one relationship, one community or one trust context: a pairwise identifier, a client's bootstrap identity, a member's per-community identifier | `did:peer`, `did:key`, any | One key is normal; no key roles, no level |
 | [[ref: persona DID]] | A person's own identity: the identifier under which a person, through their VTA, acts as themselves | `did:webvh`, any | One key, and passkeys bound to `authenticator`; no other key role, no level |
-| [[ref: service DID]] | The durable identity of a node or a service: a VTA, a VTC (including one in the network curation role), a trust registry, a host service, a mediator, an integration | `did:webvh`, `did:scid:vh:1`, `did:webs` (optional, alpha) (VTI-KEY-001) | Chosen by its operator as a [[ref: key assurance level]] (VTI-KEY-194) |
+| [[ref: service DID]] | The durable identity of a node or a service: a VTA, a VTC (including one in the network curation role), a trust registry, a host service, a mediator, an integration | `did:webvh`; optionally `did:scid:vh:1` or `did:webs` (alpha) (VTI-KEY-001) | Chosen by its operator as a [[ref: key assurance level]] (VTI-KEY-194) |
 
 **VTI-KEY-190** — A relationship DID is an identifier a party uses for one
 relationship, one community or one trust context and for nothing else, as

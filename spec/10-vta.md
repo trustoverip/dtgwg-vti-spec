@@ -192,11 +192,13 @@ the holder; a re-delivery that also rewrites the holder's configuration turns a 
 recovery into a silent change of its access control, as happened when a mediator
 re-installed its keys after a raise.
 
-**VTI-VTA-034** — A VTA MUST let its operator configure the canonical identifier
-form in which it presents the durable identities it creates (VTI-KEY-165):
-`did:webvh` or the `did:scid:vh:1` form. The default MUST be `did:webvh`. A
-request to create an identity MAY name a form, and a VTA MUST then use that
-form in place of any configured one; once created, that identity's presented
+**VTI-VTA-034** — A VTA that implements the optional `did:scid:vh:1` profile
+(VTI-KEY-003) MUST let its operator configure the canonical identifier form in
+which it presents the durable identities it creates (VTI-KEY-165): `did:webvh`
+or the `did:scid:vh:1` form. The default MUST be `did:webvh`. A request to
+create an identity MAY name a form, and a VTA MUST then use that form in place
+of any configured one; a VTA that does not implement the profile MUST refuse a
+request naming the `did:scid` form with `unsupportedDidMethod` (VTI-KEY-009); once created, that identity's presented
 form remains fixed (VTI-KEY-165). A VTA MUST refuse to create an identity in
 the `did:scid` form when it cannot have the log witnessed from its first
 version (VTI-KEY-165).

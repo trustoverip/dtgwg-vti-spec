@@ -455,10 +455,19 @@ name under `localhost` or `local` [RFC 6761] [RFC 6762], or a name under
 **VTI-LNK-061** — A reader, and any node fetching an endpoint derived from an
 untrusted contact's document (including route B under VTI-LNK-120 and an
 agent-mediated fetch under VTI-LNK-134), MUST verify at connection time — after
-DNS resolution — that the endpoint's resolved IP address is not loopback,
-link-local (including cloud metadata ranges `169.254.0.0/16` and `fe80::/10`),
-unique-local or private, and MUST refuse any redirect to a host or address that
-fails VTI-LNK-060 or this requirement.
+DNS resolution — that every address it connects to is a globally reachable
+unicast address, and MUST refuse any other. Before checking, it MUST convert an
+IPv4-mapped (`::ffff:0:0/96`) or IPv4-compatible IPv6 address, and an address
+of a well-known IPv4/IPv6 translation prefix (`64:ff9b::/96`), to the IPv4
+address it embeds. An address is not globally reachable where the IANA IPv4 or
+IPv6 Special-Purpose Address Registry marks it so, or it is multicast; this
+includes `0.0.0.0/8`, loopback (`127.0.0.0/8`, `::1`), private
+(`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), shared address space
+(`100.64.0.0/10`), link-local and cloud metadata ranges (`169.254.0.0/16`,
+`fe80::/10`), unique-local (`fc00::/7`), and the unspecified address. The node
+MUST connect to the address it checked, not resolve the name again, and MUST
+refuse any redirect to a host or address that fails VTI-LNK-060 or this
+requirement.
 
 #### Security of the handle
 

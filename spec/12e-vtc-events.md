@@ -815,9 +815,11 @@ anonymous class attestation ceremony defined in *Credentials and Presentations*
 
 **VTI-EVT-210** — An event MAY have the roster setting `anonymous`, fixed when
 published (VTI-EVT-051), only where the community runs a predicate credential
-system [PCS] (VTI-CRD-050). Under `anonymous`, a registration names no member:
-a VTC holds only the scoped tag (VTI-EVT-213, VTI-CRD-051), registration state
-and guest count, and shows hosts and registrants a count only.
+system [PCS] (VTI-CRD-050). Under `anonymous`, a registration MUST name no
+member: a VTC MUST hold, for each registration, only the scoped tag
+(VTI-EVT-213, VTI-CRD-051), the registration's state and number of guests, and
+nothing that identifies the registrant. The event's hosts and the community
+MUST see a count only, as every other registrant does.
 
 **VTI-EVT-211** — The audience of an `anonymous` event MUST be the community's
 active members or the members of named groups (VTI-EVT-020); a VTC MUST refuse
@@ -833,8 +835,10 @@ derived for this purpose alone (never a hidden-vetting key).
 **VTI-EVT-213** — On publishing an `anonymous` event, a VTC MUST assign it a
 dedicated PCS scope identity and advertise it with the event; each registration
 MUST carry a PCS attestation (VTI-CRD-051) for a live class of the event's
-audience, whose deterministic scoped tag is the registration's sole identifier
-(at most one registration per tag).
+audience, whose deterministic scoped tag is the registration's sole identifier.
+A VTC MUST verify the attestation under its own verification key (VTI-CRD-052),
+MUST check that its class is a live class of the event's audience, and MUST
+keep one registration per tag.
 
 **VTI-EVT-214** — Each attestation MUST satisfy VTI-CRD-052: bound to the event,
 operation name, document identifier and single-use document signer, sent over a

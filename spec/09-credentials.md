@@ -169,7 +169,11 @@ scopes or holders.
 
 **VTI-CRD-052** — An attestation MUST be bound to the operation document
 carrying it (the target scope, the operation type, the document identifier and
-its one-time signing key) and MUST NOT be accepted twice. A document carrying an
+its one-time signing key) and MUST NOT be accepted twice. A node receiving an
+attestation MUST verify it cryptographically under the verification key of the
+class credential's issuer — its own, where it issued the class — and MUST check
+that the attested class is a live class eligible for the scope, before acting
+on it; presence and binding alone MUST NOT suffice. A document carrying an
 anonymous attestation MUST be signed by an ephemeral key generated for that
 document alone and discarded after use, MUST NOT be sent over a session or
 identifier linked to the member, and SHOULD be submitted directly by the client

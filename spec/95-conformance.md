@@ -83,6 +83,9 @@ requires `Directory`; within `CommunityEvents`, *Community booking pages* and
 *Community resources* apply where the VTC offers booking pages or bookable
 resources on top of *Community events*; and a Host service operating an
 election ballot box implements the ballot-box requirements of `Voting`.
+Earlier drafts placed community voting in `Community`, required of every VTC;
+it is now optional, so a VTC that offers no elections conforms, and a party
+that needs elections checks that a community claims `Voting`.
 
 *Note on `AgentCalendar`, `HCP` and `Payments`.* Each is MAY because a VTA (or
 VTC, for community cards in `Payments`) is not required to offer calendars,

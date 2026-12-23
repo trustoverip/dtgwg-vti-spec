@@ -344,9 +344,13 @@ effective capability set MUST be contained in the caller's (additive
 capabilities are governed by VTI-ACL-033 instead), where the caller's entry
 narrows the keys it may use the resulting entry MUST be narrowed to a subset of
 them, where the caller's entry carries an expiry the resulting entry MUST
-carry one no later, and its approve scope MUST satisfy VTI-ACL-042. A node MUST
-evaluate this against the caller's stored entry, not against a credential that
-summarises it, and MUST refuse the write of a caller that has no live entry.
+carry one no later, and its approve scope MUST satisfy VTI-ACL-042. A caller
+whose entry still carries a `claimBy` deadline — one not yet cleared by
+rotation (VTI-CLT-014, VTI-CLT-025) — MUST NOT create or modify an entry for any
+subject other than itself, so that authority written by an unclaimed bootstrap
+identifier cannot outlive its claim window. A node MUST evaluate this against
+the caller's stored entry, not against a credential that summarises it, and
+MUST refuse the write of a caller that has no live entry.
 
 **VTI-ACL-054** — *Withdrawn.*
 

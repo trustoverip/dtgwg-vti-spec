@@ -56,7 +56,13 @@ indistinguishable challenge that can be redeemed at authentication only if an
 effective entry exists, or by returning a uniform response. Refusal for want of
 an effective entry MUST occur no earlier than authentication (VTI-SES-010) and
 MUST NOT be distinguishable without demonstrating control of the subject's
-private key.
+private key. A node MUST NOT disclose whether an entry exists for a subject,
+through any interface, to a caller that has not authenticated as that subject.
+A node that answers for a subject it holds no entry for MUST NOT persist state
+for that challenge — deriving it statelessly, for example as a keyed MAC over
+the subject and an expiry, or holding it only within a global limit on
+challenges issued to unauthenticated callers charged under VTI-TRN-029 — and
+its answer MUST NOT differ in form or timing from one for an enrolled subject.
 
 *Rationale for VTI-SES-007.* A challenge endpoint that answers differently for
 a known and an unknown subject is an enumeration oracle: an attacker who can

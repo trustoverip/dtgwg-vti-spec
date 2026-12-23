@@ -321,6 +321,12 @@ history, and MUST NOT take a level higher than the structure supports:
      VTI-KEY-181 requires (VTI-KEY-129 item 4).
 4. Where the history shows a version declaring a lower level than an earlier one
    (VTI-KEY-148), every version from it on is at level 1.
+5. Where the history shows a version capped at level 2 by the last condition of
+   item 3 (an unauthorized change of the witness set or threshold), every version
+   from it on is at most level 2, and a witness approval from a witness that
+   change admitted MUST NOT count as witnessing for item 3, until a later version
+   restores a witness set and threshold that the previous recovery key — by t of
+   its members, for a threshold custodian (VTI-KEY-215) — authorizes.
 
 A method that cannot show what an item needs — a method whose next-key commitments
 a verifier cannot read, for example — supports no level above the one the items it
@@ -752,17 +758,21 @@ of its algorithms — a verifier that has not implemented ML-DSA checks the
 Ed25519 proof — without letting an algorithm the verifier has retired veto an
 artefact it can otherwise establish.
 
-**VTI-KEY-222** — Where the version of an identity's document in which an
-attestation artefact's signing key is bound (VTI-KEY-100, VTI-KEY-130) binds to
-`attestation` keys of more than one algorithm, those keys are the publication
+**VTI-KEY-222** — Where the *reference version* of an identity's document binds
+to `attestation` keys of more than one algorithm, those keys are the publication
 VTI-KEY-105 asks for: each names a cryptosuite the identity's attestation
-artefacts issued under that document version carry. A verifier that implements
-the cryptosuite of such a key SHOULD require a verifying proof under it
+artefacts carry. The reference version is the latest version that binds the
+artefact's signing key — the current document while it still binds the key —
+except that a verifier MUST use an earlier version where the artefact's issuance
+time, established under VTI-KEY-131 from evidence the signer cannot backdate,
+falls within that version. A verifier MUST NOT choose the reference version from
+an issuance time it has not so established. A verifier that implements the
+cryptosuite of such a key SHOULD require a verifying proof under it
 (VTI-KEY-104). A VTA, a VTC and a VTN MUST apply that policy when they verify
 an attestation artefact, so that an artefact from which a proof has been
 stripped is refused by every node able to check the stripped proof, while
-historical artefacts issued under an earlier single-algorithm document version
-continue to verify against that version.
+artefacts shown to have been issued under an earlier single-algorithm document
+version continue to verify against that version.
 
 **VTI-KEY-223** — An identity at level 2 or 3 SHOULD bind to `attestation`, beside
 its classical signing key, a key of a post-quantum signature algorithm for which a

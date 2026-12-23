@@ -55,11 +55,13 @@ relationship to the community, using a method satisfying VTI-KEY-001.
 `did:scid` alias, that its VTA applies to identities created for the community
 (VTI-VTA-036). A VTC that states neither inherits its VTA's configuration. A
 VTC MUST accept a member, an administrator or a peer that presents a
-`did:webvh` or a `did:scid:vh:1` identity, whatever form it states for itself,
-and MUST record each under the identity it presented (VTI-KEY-164).
+`did:webvh` identity, and, where it implements the optional `did:scid:vh:1`
+profile (VTI-KEY-003), a `did:scid:vh:1` identity, whatever form it states for
+itself, and MUST record each under the identity it presented (VTI-KEY-164).
 
-**VTI-VTC-005** — A VTC MUST recognise a member, an administrator or a peer in
-either form of a `did:webvh` log as VTI-KEY-169 provides, and MUST let a member
+**VTI-VTC-005** — A VTC that implements the `did:scid:vh:1` profile MUST
+recognise a member, an administrator or a peer in either form of a `did:webvh`
+log as VTI-KEY-169 provides, and MUST let a member
 or an administrator migrate their standing to the other form of the same log on
 a request they sign in that form, as it lets them rotate their DID, without
 vetting them again. A VTC's own durable identity keeps the canonical form chosen
