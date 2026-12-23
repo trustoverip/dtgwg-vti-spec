@@ -179,7 +179,7 @@ single requester may hold, and SHOULD alert the other eligible approvers to a
 burst of requests from one requester.
 
 **VTI-APV-022** — Second-party consent (VTI-APV-014, VTI-APV-018 – 020,
-VTI-APV-023, VTI-APV-025) is recommended practice, not every deployment's requirement: a
+VTI-APV-023, VTI-APV-025, VTI-CTX-032) is recommended practice, not every deployment's requirement: a
 community run by one person has no second party to ask, even where that person
 administers it under several identifiers, such as one per device. A node MAY
 operate in **single-administrator mode**, in which an operation those

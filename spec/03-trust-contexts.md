@@ -98,8 +98,8 @@ implementation MUST NOT decide ancestry with a byte-prefix or string-prefix
 comparison over the complete identifier.
 
 **VTI-CTX-017** — Authority over a context MUST extend to every descendant of
-that context, and MUST NOT extend to any context of which it is not an
-ancestor-or-self.
+that context, except as VTI-CTX-031 provides, and MUST NOT extend to any context
+of which it is not an ancestor-or-self.
 
 *Rationale.* A byte-prefix comparison reports `acme` as an ancestor of
 `acme-evil`, which hands authority over one organisation's subtree to anyone
@@ -145,6 +145,27 @@ or revoked key.
 
 **VTI-CTX-022** — The derivation base of a child context MUST nest under the
 derivation base of its parent.
+
+**VTI-CTX-037** — A context's derivation base MUST NOT lie at or strictly under
+the base of any context other than its ancestors, and two contexts MUST NOT share a
+base. A derivation path is attributed to the context whose base is the deepest
+base strictly above it. A path exactly equal to a context's base is therefore
+attributed to the context's parent, not to the context: a key derived at that
+path is the parent's key, and since no operation releases a chain code with a
+key (VTI-CTX-033 item 3, VTI-KEY-033), it derives nothing under the child's base.
+A deleted context's base remains reserved to it, as VTI-CTX-021 requires, and
+paths under it remain attributed to it. A node SHOULD NOT allocate a key
+path equal to the base of a child context, or a child's base equal to a key
+path already allocated.
+
+*Rationale for VTI-CTX-037.* A context's key-derivation base is what bounds the
+keys that are its own (VTI-CTX-033), so each path has to belong to exactly one
+context. Bases that nest only along the context tree make "the deepest base
+strictly above" a single answer. A node that allocates a context's key paths and
+its children's bases from separate counters under the same base produces a key
+at exactly a child's base path; the key is the parent's, and the private key at a
+node without its chain code yields none of the keys beneath it. That is safe but
+confusing to audit, hence the recommendation to keep the two apart.
 
 **VTI-CTX-023** — Deleting a context MUST either refuse when the context has
 descendants, or delete the entire subtree. An implementation MUST document
@@ -302,3 +323,372 @@ the outcome VTI-CTX-028's limit exists to prevent. A rotation keeps the entry
 and so keeps the record; a separately written replacement entry is created
 under an administrator's decision, and a successor holding a new entry that
 needs to name a context asks an administrator.
+
+### Releasing a context's secrets without administrative authority
+
+A service that operates as a context's DID — the software agent a provisioner
+created the context for, a host provisioned with it — needs that DID's private
+keys at every start, before anyone is awake to approve anything. The
+provisioner that fetches them on its behalf ought not to be an administrator,
+for the reason VTI-CTX-026 gives, and ought not to hold `key-export`, which
+reaches every key its act scope covers (VTI-VTA-003). This section defines the
+one narrow grant that lets it fetch the keys of one context's DID, and nothing
+else.
+
+**VTI-CTX-030** — A node MAY let an entry that holds the additive capability
+`context-secrets-release` (Appendix C) release the private key material of the
+DID recorded on one context through `vta/contexts/secrets` version 2.0
+([TRUST-TASKS]), the version that seals the released keys inside the response,
+whatever the entry's role and without `key-export`. A release under it MUST
+meet every requirement in this section, VTI-CTX-031 through VTI-CTX-036, and
+VTI-CTX-037; any other release of a context's secrets remains an export under
+VTI-VTA-003. The capability:
+
+1. MUST NOT be implied by any role, by `context-create`, by having created the
+   context (VTI-CTX-028, VTI-CTX-029), or by any other capability;
+2. MUST NOT satisfy a request for any other operation, `keys/export-secret` and
+   provisioning (VTI-VTA-030) among them, nor a request for a 1.x version of
+   `vta/contexts/secrets`, which carries keys in the clear and which a node MUST
+   refuse to an entry that holds
+   the capability and not `key-export`; and
+3. MUST NOT be combined with `key-export` in answering one request. Where the
+   entry's effective capability set holds `key-export` for the context, a node
+   MUST answer under `key-export`, as an export under VTI-VTA-003, and this
+   section does not apply; otherwise it MUST answer under this section alone.
+   The authority relied on is recorded (VTI-CTX-036).
+
+**VTI-CTX-031** — The capability MUST be bound to the entry that holds it, not
+to the entry's subject identifier, and to exactly one context:
+
+1. It MUST be held only on an entry whose act scope is a list of exactly one
+   context, and it MUST reach that context alone. VTI-CTX-017 extends the
+   entry's other authority to the context's descendants; this capability it
+   does not extend, and it reaches no ancestor or sibling either. A node MUST
+   refuse, when it is written, a grant of it to an entry whose act scope is
+   `all`, `none` or more than one context.
+2. A change to an entry that holds the capability MUST either remove the
+   capability in the same write or be made under the authority, and with the
+   consent, that VTI-CTX-032 requires of a grant, where the change alters the
+   entry's act scope (including a change from one single context to another,
+   or to a descendant), extends or removes its expiry, removes or weakens its
+   `stepUp` member, widens its `keys` member, or changes its subject other than
+   by a rotation.
+3. A rotation (VTI-CLT-025) moves the entry, so the capability follows it.
+4. Any separately written entry, including a replacement entry an
+   administrator creates for the same holder, is a different entry and MUST NOT
+   hold the capability except by a grant of its own.
+5. Once the entry is removed, the capability MUST NOT revive: an entry later
+   written for the same subject MUST NOT hold it except by a grant of its own.
+
+**VTI-CTX-032** — Granting `context-secrets-release`, or adding it to an
+existing entry, MUST require unrestricted act authority (VTI-ACL-033), and
+MUST name the capability: a grant that does not name it confers it under no
+other form. Such a grant SHOULD require consent from a party other than the
+requester; VTI-APV-022 governs a node that does not require it. The grant, and
+its removal, MUST be audited, naming the entry, the context and the granter.
+When the capability is removed from an entry, or the entry holding it is
+removed, the node MUST remove the holder-of-record record that VTI-CTX-035 made
+for that entry, so that a change under VTI-KEY-228 never waits on a holder that
+no longer exists. It MUST remove only that record: a holder-of-record record
+made by any other delivery stays, including one for the same entry or subject
+made by an export under `key-export`, since the keys that delivery handed over
+are still held. When the capability, or the entry holding it,
+is removed after a release under it, the node SHOULD alert its administrators
+and recommend rotating the keys of the DID whose keys were released.
+
+**VTI-CTX-033** — A node MUST release under the capability only key material
+for which every one of the following holds:
+
+1. The DID is the one recorded on the context the entry's act scope names,
+   which is the context named in the request, and it is a durable identity
+   whose verifiable history the node holds and whose keys only the node may
+   change: its [[ref: key owner]] in the sense of VTI-KEY-226, whether or not
+   the DID is a service DID. Key material of a DID of any other kind, a
+   `did:key` included, MUST NOT be released under the capability, and neither
+   may that of any DID the node presents as itself.
+2. The material backs a verification method of that DID according to the
+   node's own key-role record for the DID, in an entry that is `active`,
+   `staged` or `retiring` (the pending, current and outgoing keys of
+   [TRUST-TASKS] `vta/dids/_shared` conventions §8), and its public half is the
+   public key that record holds for that method. The current published document
+   alone does not establish this, since a staged key is not yet in it and a
+   retiring key may already be gone.
+3. The material is derived at a path strictly under a derivation base, and the
+   context whose base is the deepest base strictly above that path
+   (VTI-CTX-037) is this context. A key record of the context that names a path
+   attributed to any other context — an ancestor, which VTI-KEY-032 permits a
+   key of the context to be derived from, a sibling, a descendant or any
+   other — MUST NOT be released under the capability, whatever else the record
+   states. Material that is not derived, whether generated or imported, MUST
+   NOT be released under it. What is released is the key alone, never a chain
+   code or any other value from which a further key can be derived.
+4. The key is one `vta/contexts/secrets` 2.0 puts in the answer to this
+   requester: its key record's status is not `revoked`, its state in the
+   identity's roles (conventions §8) is not `retired` or `revoked`, and, if it
+   is `retiring`, its `holdUntil` has not passed. A `staged` or `retiring` key
+   is released only where the entry itself is recorded as a
+   [[ref: holder of record]] of the DID (VTI-KEY-227, VTI-CTX-035); to any
+   other requester the node answers with the `active` keys alone.
+5. The key is not one that no caller may export: not an `attestation` or
+   `update` key (VTI-KEY-110, VTI-KEY-112, VTI-VTA-033), not the DID's update
+   authority in whatever form its method gives it, not a key marked
+   non-exportable when it was created, and not a key the node would refuse to
+   release to any caller under `keys/export-secret`.
+6. No access control entry at the node has as its subject an identifier that
+   authenticates with the key or names the DID, established in two parts:
+   1. *By lookup.* No subject is in this set, each member looked up as an
+      identifier: the DID; each identifier that the node's records or the DID's
+      document make an alias of it (for a `did:webvh`, its `did:web` form, and
+      each identifier its `alsoKnownAs` lists); and each `did:key` of the key,
+      including, for an Ed25519 key, the `did:key` of its X25519 form.
+   2. *By decoding.* No subject of a method that carries key material in the
+      identifier itself — `did:jwk`, `did:peer:0`, `did:peer:2` and
+      `did:peer:4` — embeds the key's public material or, for an Ed25519 key,
+      its X25519 form. Such identifiers have more than one spelling (a JWK's
+      members in any order, a peer DID's keys in any position), so they are
+      compared by the key material they carry, never as strings. A node MUST
+      decode every subject of those methods and compare, or MUST keep, written
+      with each entry whose subject is of those methods, a one-way digest of
+      every public key the subject carries (and of the X25519 form of an
+      Ed25519 one) and look the key up there. A subject of those methods that
+      the node cannot decode MUST be treated as embedding the key, and the
+      release refused.
+
+   A node whose subject index is a keyed one-way function (VTI-ACL-009) cannot
+   decode the index, so it decodes those subjects from their protected stored
+   form or keeps the digests of part 2; one that can do neither MUST refuse
+   every release under the capability. Neither part needs the node to
+   enumerate subjects of any other method.
+7. Where the entry narrows the keys its subject may reach (VTI-ACL-006,
+   VTI-ACL-034), the key is within that narrowing; an entry whose key
+   narrowing is `none` releases nothing under the capability.
+
+The node MUST establish each condition from its own records when the request
+is answered, and MUST refuse when it cannot establish one, including when
+reading a record fails. Where a key has been released under the capability, a
+node SHOULD warn a party writing a later access control entry whose subject
+item 6 would match for that DID or key, and SHOULD require that party's
+explicit acknowledgement, because the holder of the released keys can
+authenticate as that subject.
+
+**VTI-CTX-034** — The keys that ought to be in an answer are the keys
+`vta/contexts/secrets` 2.0 puts in it for this requester, less an `attestation`
+or `update` key, whose role the DID's document publishes. A key the task itself
+leaves out — a `revoked` or `retired` key, a `retiring` key past its
+`holdUntil`, and a `staged` or `retiring` key withheld from a requester that is
+not a holder of record — is left out under the capability too, without
+refusing, and so is an `attestation` or `update` key. Where any key that ought to
+be in the answer fails VTI-CTX-033, the node MUST refuse the whole request and
+release nothing; it MUST NOT answer with the keys that pass.
+
+A node answering under the capability MUST make the checks of
+`vta/contexts/secrets` 2.0 in the order that version gives, and refuse as
+follows:
+
+1. A `sealingKey` the task rejects is refused with
+   `vta/contexts/secrets:sealingKeyInvalid`, as the task says, before anything
+   about a context is decided.
+2. An entry that lacks the capability, holds it for another context, or asks
+   by a 1.x version, and a request carried on a binding that fails
+   VTI-CTX-035, are refused with the framework's `permissionDenied`, the task's
+   entitlement refusal, before the context is looked up, so that no task
+   refusal about the context is said to such a request. A binding is a
+   condition of the request alone, which 2.0 lets a recipient refuse at its
+   entitlement check with a message that names what to change; the refusal for
+   a binding MAY name the bindings the node accepts, since the requester knows
+   its own binding and the message tells it nothing it does not hold.
+3. An entitled entry receives the task's declared refusals where their
+   conditions hold, in the task's order: `vta/contexts/secrets:notFound`,
+   `vta/contexts/secrets:failedPrecondition` (the context has no DID recorded,
+   the DID is deactivated, or every key held for it is withdrawn in 2.0's
+   sense: its key record `revoked`, its role state `retired` or `revoked`, or
+   `retiring` past its `holdUntil`)
+   and `vta/contexts/secrets:notReleasable` (a key that ought to be in the
+   answer fails VTI-CTX-033 item 5, which no caller may take).
+4. Then a condition this section adds — a DID or key that fails VTI-CTX-033
+   items 1, 2, 3, 6 or 7 — MUST be refused with `permissionDenied`, the same
+   answer as in item 2, at the place 2.0 gives a profile's refusals about the
+   caller, and MUST NOT state, in its message or details, which condition
+   failed or which entry, DID or key it concerned.
+5. Last, `vta/contexts/secrets:responseTooLarge` where the task's bound is
+   exceeded.
+
+A duplicate of a request already answered MUST be checked again under this
+section, as 2.0 checks it again, and MUST be refused where it would now be
+refused: an earlier answer is never a reason to release again after the entry,
+the capability or the keys have changed.
+
+**VTI-CTX-035** — A release under the capability MUST be delivered as
+`vta/contexts/secrets` 2.0 delivers it: sealed with sealed transfer version 3
+to the `sealingKey` the request carries and to no other key, under the
+`PinnedOnly` producer assertion, with no key outside the seal; never as a 1.x
+version carries keys, in the clear inside the payload. That seal is
+post-quantum, so it meets, for every post-quantum key-establishment key the
+release includes, the requirement that such a key be released only under
+post-quantum protection, which `keys/export-secret` 0.6 states for a
+`mlkem1024p384` key ([TRUST-TASKS] `keys/export-secret` 0.6, Conformance) and
+which this section applies to every such key; and it meets any floor the node
+applies to sealing an export under VTI-VTA-003. In addition to what 2.0
+requires, which permits a binding confidential only hop by hop, a release under
+the capability MUST be carried on a binding confidential end to end between the
+entry's subject and the node — the TSP or DIDComm binding — and never on one
+confidential only hop by hop, the HTTPS binding included. Before the response
+is sent the node MUST record the entry as a [[ref: holder of record]] of the DID
+(VTI-KEY-227), beside any holders already recorded and never in place of them,
+so that it follows the entry through a rotation as the capability does; it MUST
+refuse when it cannot.
+
+**VTI-CTX-036** — Every release under the capability, and every refusal, MUST
+be audited as VTI-VTA-003 requires of an export, naming the entry, the context,
+the DID, the binding, the authority it was released under (this capability, as
+distinct from `key-export`) and either the key identifiers released and the
+bundle's digest or the condition and key that caused the refusal; the record
+MUST NOT contain key material. This specification requires no approval for
+each release. A node MAY require consent or re-authentication for it by an
+approval rule (VTI-APV-001) and MUST apply the entry's `stepUp` member to it.
+
+*Rationale for VTI-CTX-030 through VTI-CTX-032.* The process that fetches a
+context's keys is the one that runs unattended on a host that faces the
+network, so it is the process that should hold least. `key-export` reaches
+every key in the entry's act scope, and the `administrator` role that implies
+it can rewrite entries; either would make a compromise of that process a
+compromise of everything it can reach. A named capability that no role implies
+means no change to a role hands the power to every holder of that role, and
+granting it needs unrestricted act authority: a person decides, per entry, that
+this entry may take the keys of this one context. Binding it to the entry
+rather than to the subject identifier gives it the properties VTI-CTX-029
+gives the creator record: it survives a rotation, does not pass to a
+separately written replacement entry,
+and does not revive for a later entry that reuses the subject. Binding it to
+exactly one context, descendants excluded, keeps one grant from becoming the
+keys of a whole subtree as the provisioner creates more contexts beneath it.
+The decision a person made covered one context, one expiry and one step-up
+requirement, so moving the entry to another context, even a single one, or
+lengthening or loosening it, is a new decision and is held to the grant's
+authority. The capability confers no access control authority, so it is not an
+authority-conferring capability under VTI-APV-018; it carries a second-party
+recommendation of its own (VTI-CTX-032) because the grant puts every key of a
+DID in the hands of its holder until those keys are rotated, which is also why
+its removal comes with advice to rotate.
+
+Binding the capability to one context has a cost this version accepts and
+leaves open: a node writes one access control entry per subject, so a
+provisioner serving several contexts needs a subject identifier per context.
+The alternative, a capability qualified by the context it reaches, as a
+community's capabilities are qualified by resource, would let one entry hold it
+for several contexts; it would need VTI-ACL-036, which keeps qualifiers off
+contexts, to make an exception, and is left for the working group.
+
+The alternative considered was to let the creator of a context release its
+secrets, with "creator" taken as owner. It was rejected for three reasons.
+VTI-CTX-027 requires that creating a context confer no authority, and a power
+to take the keys of everything one creates is authority that grows with each
+context created, which is the accumulation VTI-CTX-026 exists to prevent.
+`key-export` is distinct because VTI-VTA-003 requires it, and no role but
+`administrator` implies it (Appendix C); deriving an export from an act rather
+than from a grant would put the most consequential power over a key outside
+the access control model. And the creator record (VTI-CTX-029) exists to
+complete one act, naming the context, once; reading it as ownership would turn
+a record that a node keeps for one narrow check into a standing grant that no
+administrator ever wrote and none could see in the creator's entry.
+
+The capability serves only a context an administrator has given a durable
+DID. VTI-CTX-028 lets a provisioner name the context it created, but only with
+a `did:key`, and VTI-CTX-033 item 1 releases no `did:key`'s keys. So a context
+a provisioner created and named itself is never releasable under the
+capability: before the capability releases anything, an administrator sets a
+`did:webvh` or `did:scid` identity on the context. That is deliberate. A
+`did:key`'s key is the whole identifier and cannot be rotated, so a release of
+it could never be undone by the rotation that ends every other release, and
+only a DID whose keys the node can change can have released keys replaced.
+Giving a context a durable identity that others will rely on is an
+administrator's decision in any case, as replacing a primary DID already is
+(VTI-CTX-028).
+
+Where an entry holds both `key-export` and this capability, the request is
+answered under `key-export` alone so that one decision, under one set of rules,
+stands behind each response: mixing them would let a key that only `key-export`
+permits travel under this section's record, or the reverse.
+
+*Rationale for VTI-CTX-033.* That a key record belongs to a context does not
+bound the material it names. VTI-KEY-032 lets a key of a context be derived
+from an ancestor's base, and a caller whose reach is wider than the context it
+may release could otherwise write records into that context naming paths from
+other contexts, the ancestor's own identity included, and then release them as
+the context's keys. Attributing a path to the context whose base is the deepest
+base strictly above it, which VTI-CTX-037 makes unambiguous, makes the
+context's derivation base, which cannot change (VTI-CTX-021), the bound, rather
+than anything a caller can write. Matching the public half against the node's
+own key-role record keeps a record from naming a verification method its
+material does not back, while still reaching the staged and retiring keys a
+holder of record needs during a change (VTI-KEY-228, VTI-KEY-229). Material
+that is not derived has no base to bound it, and is left to an administrator
+holding `key-export`.
+
+The keys excluded are those no caller may take, and two the capability's holder
+must not take. A key that authenticates as the subject of an access control
+entry is a key that carries that entry's authority, which may be wider than the
+holder's own and which nothing in this grant was written to confer; the same
+holds in the other order, which is why a later entry for such a subject is
+flagged. The check is written to be complete and implementable at once. The DID,
+its aliases and a key's `did:key` forms have one spelling each and are looked
+up. An identifier that carries a key inside it — `did:jwk`, `did:peer:0`, `:2`,
+`:4` — has many, so it is compared by the key it carries; and an Ed25519 key's
+X25519 form is included because a DIDComm authcrypt sender authenticates with
+it. Decoding means reading those subjects, which is cheap because it touches
+only those methods. VTI-ACL-009 protects stored subjects at rest and indexes
+lookups under a keyed one-way function; the index cannot be decoded, but the
+protected stored subject can be read by the node itself, and a node that prefers
+not to read it keeps, when it writes each entry, digests of the keys the
+subject carries, which reveal no subject and answer the question by lookup. Where a subject cannot be read, the release is refused
+rather than guessed at. The entry's own key narrowing still applies, because a capability
+narrows nothing it does not mention, and an entry narrowed to some keys was not
+meant to take others.
+
+*Rationale for VTI-CTX-034.* A partial answer would name, by what it leaves
+out, the key that failed, and a refusal that says why would tell its holder
+which DIDs and keys are subjects of access control entries at the node, which
+VTI-ACL-009 keeps out of reach. So every condition this section adds has one
+answer, the one a caller without the capability receives, which distinguishes
+nothing among those refusals; the reason goes to the audit trail, where an
+administrator reads it. The task's own refusals are kept, in the task's order,
+because they say nothing about access control entries: whether a context the
+entry may reach exists, whether its DID can still be used, and whether a key is
+one no caller may take are facts about that context, told only to an entry
+already entitled to it. A non-exportable or imported key refuses the whole
+release rather than being left out: its absence would reveal only its marking,
+which is not secret, but a holder given a bundle short of one of the DID's
+usable keys would sign or decrypt with some keys and silently fail with the
+missing one, the failure that VTI-KEY-228 exists to prevent. A context with no
+DID gets the task's own `failedPrecondition`: it is a fact about a context the
+entry may reach, not about access control. A refusal for the binding comes
+before the context is looked up, so a request on a binding the capability does
+not accept learns nothing about the context, and it may name the accepted
+bindings because the requester already knows which binding it used. A
+duplicate is checked again because the entry, its capability and the DID's
+keys can all change between two copies of one request. What is left out without
+refusing is what the task leaves out for every caller, revoked and retired
+keys and retiring ones past their hold, which no one may use; what it keeps
+from anyone but the holder of record; and the roles the DID's document
+publishes.
+
+*Rationale for VTI-CTX-035 and VTI-CTX-036.* The capability is for an
+unattended release, so the controls are in the grant, the bounds and the
+record rather than in a person approving each fetch; a node that wants a
+person in the loop as well can add a rule. What crosses the wire is every key
+of a DID. A response document is signed and kept as evidence, so a key carried
+in the clear inside it travels into every store and log that keeps the
+document; sealing it post-quantum to a key the requester made for that one
+exchange keeps it out of them, and keeps a recorded exchange from being opened
+later. `vta/contexts/secrets` 2.0 then lets the binding be hop by hop, because
+the seal protects the keys; a release under the capability is still held to an
+end-to-end binding, because what the seal leaves in the clear — which DID,
+which bundle version, how much key material, and so whether a change is under
+way — is metadata about an unattended service that a relay has no reason to
+see. Recording the entry as a holder of record before the keys leave is what
+lets a later change to them wait for the holder (VTI-KEY-228, VTI-KEY-229), and
+follows the holder through a rotation of its entry. It is added beside the
+holders other deliveries recorded, because another party may hold the same
+keys, and it is removed with the entry or the capability, because a change that waited on a
+removed entry, or on an entry that no longer holds the capability, would wait
+forever for an adoption that cannot come.
