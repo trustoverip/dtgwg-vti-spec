@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-23T06:02:26.309Z"
+      "lastUpdated": "2026-12-23T06:09:13.708Z"
     }
   ]
 };</script>
@@ -1474,8 +1474,7 @@ else.</p>
 DID recorded on one context through <code>vta/contexts/secrets</code> version 2.0
 ([TRUST-TASKS]), the version that seals the released keys inside the response,
 whatever the entry’s role and without <code>key-export</code>. A release under it MUST
-meet every requirement in this section, VTI-CTX-031 through VTI-CTX-036, and
-VTI-CTX-037; any other release of a context’s secrets remains an export under
+meet every requirement in this section, VTI-CTX-031 through VTI-CTX-038; any other release of a context’s secrets remains an export under
 VTI-VTA-003. The capability:</p>
 <ol>
 <li>MUST NOT be implied by any role, by <code>context-create</code>, by having created the
@@ -1575,7 +1574,12 @@ other requester the node answers with the <code>active</code> keys alone.</p>
 <code>update</code> key (VTI-KEY-110, VTI-KEY-112, VTI-VTA-033), not the DID’s update
 authority in whatever form its method gives it, not a key marked
 non-exportable when it was created, and not a key the node would refuse to
-release to any caller under <code>keys/export-secret</code>.</p>
+release to any caller under <code>keys/export-secret</code>. For a method with
+pre-rotation, such as <code>did:webvh</code> with <code>nextKeyHashes</code>, the update authority
+is the set of keys the current head commits as next keys, since only those
+can sign an entry that extends the log; a key in the head’s active
+<code>updateKeys</code> that the commitment no longer admits is not update authority
+for this item (see VTI-CTX-038).</p>
 </li>
 <li>
 <p>No access control entry at the node has as its subject an identifier that
@@ -1690,6 +1694,12 @@ bundle’s digest or the condition and key that caused the refusal; the record
 MUST NOT contain key material. This specification requires no approval for
 each release. A node MAY require consent or re-authentication for it by an
 approval rule (VTI-APV-001) and MUST apply the entry’s <code>stepUp</code> member to it.</p>
+<p><strong>VTI-CTX-038</strong> — A node SHOULD have the verifiable history of every DID whose
+keys it has released under the capability witnessed, or watched by a party
+outside the node and the key holder, so that a replacement for the head entry
+signed with a released key is detected; and where that DID’s log advertises
+witness or watcher endpoints, a node resolving it SHOULD cross-check the latest
+version against them, as VTI-KEY-162 provides for a <code>did:scid</code> identity.</p>
 <p><em>Rationale for VTI-CTX-030 through VTI-CTX-032.</em> The process that fetches a
 context’s keys is the one that runs unattended on a host that faces the
 network, so it is the process that should hold least. <code>key-export</code> reaches
@@ -1713,6 +1723,18 @@ authority-conferring capability under VTI-APV-018; it carries a second-party
 recommendation of its own (VTI-CTX-032) because the grant puts every key of a
 DID in the hands of its holder until those keys are rotated, which is also why
 its removal comes with advice to rotate.</p>
+<p>A residual risk is accepted. A level-1 <code>did:webvh</code> DID has one key, which signs
+and is also an active <code>updateKey</code>. With pre-rotation on, VTI-CTX-033 item 5
+refuses only the keys the head commits as next keys, because only those can
+extend the log; the released key cannot sign a successor to the head. It is,
+however, committed by the previous entry’s <code>nextKeyHashes</code>, so it could sign a
+replacement for the head entry: a fork at the head. Exploiting that needs
+control of the DID’s host, or a resolver that holds no copy of the head, and a
+witness or watcher detects it, which is why VTI-CTX-038 recommends one.
+Refusing every active <code>updateKey</code> instead would make the keys of every level-1
+DID unreleasable, since its one key is always one; a DID that cannot accept the
+risk is raised to level 2, where the update keys are separate and never
+released (VTI-KEY-113).</p>
 <p>Binding the capability to one context has a cost this version accepts and
 leaves open: a node writes one access control entry per subject, so a
 provisioner serving several contexts needs a subject identifier per context.
@@ -19085,8 +19107,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-23T06:02:25.741Z">
-                            Generated: 2026-12-23T06:02:25.741Z
+                        <time class="timestamp" datetime="2026-12-23T06:09:13.238Z">
+                            Generated: 2026-12-23T06:09:13.238Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
