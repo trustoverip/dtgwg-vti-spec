@@ -1306,7 +1306,12 @@ MUST meet the host rules (VTI-LNK-060), and every connection MUST meet
 VTI-LNK-061. A reader MUST contact no endpoint before the person continues,
 and MUST show the person, before they approve, the host of the relay it will
 send through. An inviter SHOULD list a service for every binding it can
-receive on; a reader need implement only one.
+receive on; a reader need implement only one. A TSP relay carries TSP Release
+1.0 [TSP] messages, and a party MUST send and accept TSP 1.0 on this flow. A
+relay of another protocol, such as a Nostr relay, is not a TSP relay even where
+it is reached at a `wss://` URL: it is a binding of its own, which needs its
+own service type and definition before a flow can name it, and a reader that
+finds only such a service MUST stop with `no-common-transport`.
 
 **VTI-LNK-154** — In `shared-connect`, each party MUST sign the document proof
 of every Trust Task document it sends in the ceremony with a key listed under
