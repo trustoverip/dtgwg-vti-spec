@@ -898,6 +898,7 @@ can be tracked and updated in one table prior to ratification (see
 
 | Task or family | Minimum version | Required property | Referenced by |
 |---|---|---|---|
+| `vrc/relationships/propose`, `vrc/relationships/issue` | `0.2`, `0.1` | Proposal naming the pairwise DID, declined by `accept: false`; the order the `shared-connect` ceremony `0.1` gives | VTI-LNK-150 – 159 |
 | `trust-task-discovery` | `0.3` | Advertises recipient acceptance window (`maxAge`, `skewTolerance`) | VTI-TRN-045, VTI-TRN-047 |
 | `auth/oob/claim`, `auth/oob/prove` | `0.4`, `0.6` | Responder step-1 and step-2 proofs verify under `authentication` (`operational` key role) | VTI-KEY-087, VTI-KEY-088 |
 | `auth/oob/grant` (in `auth/oob/respond`) | `0.5` (`0.5`) | Approver sign-in grant verifies under `authentication` (`operational` key role) and excludes approval tasks from delegated `signingScope` | VTI-KEY-089, VTI-KEY-234, VTI-KEY-235, VTI-SES-044 |

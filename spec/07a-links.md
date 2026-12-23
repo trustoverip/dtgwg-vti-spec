@@ -1255,8 +1255,9 @@ reached. The other person's app, the reader, proposes a relationship through
 one of those relays. The ceremony that follows,
 `https://trusttasks.org/ceremony/shared-connect/0.1`, is defined in the Trust
 Task registry (trustoverip/dtgwg-trust-tasks-tf#1034) [TRUST-TASKS]: the
-reader proposes with `vrc/relationships/propose/0.1`, and the inviter answers
-and issues with `vrc/relationships/issue/0.1`, as does the reader in turn. This
+reader proposes with `vrc/relationships/propose/0.2`, the inviter answers it
+(declining with `accept: false`, not an error) and issues with
+`vrc/relationships/issue/0.1`, and the reader issues in turn. This
 specification states only how a link starts it.
 
 **VTI-LNK-150** — For `shared-connect`, `_from` MUST be a peer DID made for
@@ -1324,7 +1325,7 @@ ceremony, not a credential the ceremony issues, which is signed as the
 ceremony states.
 
 **VTI-LNK-155** — For `shared-connect`, as an exception to VTI-LNK-054 item 1,
-the first request MUST be a `vrc/relationships/propose/0.1` Trust Task
+the first request MUST be a `vrc/relationships/propose/0.2` Trust Task
 document whose issuer is a peer DID that the reader makes for this exchange
 alone (numalgo 2, or the long form of numalgo 4) and whose document lists a
 service through which the inviter can answer; whose recipient is the contact;
