@@ -423,14 +423,30 @@ for which every one of the following holds:
    authority in whatever form its method gives it, not a key marked
    non-exportable when it was created, and not a key the node would refuse to
    release to any caller under `keys/export-secret`.
-6. No access control entry at the node has as its subject any identifier in
-   this set: the DID; each identifier that the node's records or the DID's
-   document make an alias of it (for a `did:webvh`, its `did:web` form, and
-   each identifier its `alsoKnownAs` lists); and, for the key, each `did:key`
-   form of its public key, its `did:jwk` and its `did:peer:0`. A node that
-   stores subjects under a one-way function (VTI-ACL-009) MUST look each
-   identifier of the set up, and MUST NOT need to enumerate the subjects it
-   holds.
+6. No access control entry at the node has as its subject an identifier that
+   authenticates with the key or names the DID, established in two parts:
+   1. *By lookup.* No subject is in this set, each member looked up as an
+      identifier: the DID; each identifier that the node's records or the DID's
+      document make an alias of it (for a `did:webvh`, its `did:web` form, and
+      each identifier its `alsoKnownAs` lists); and each `did:key` of the key,
+      including, for an Ed25519 key, the `did:key` of its X25519 form.
+   2. *By decoding.* No subject of a method that carries key material in the
+      identifier itself — `did:jwk`, `did:peer:0`, `did:peer:2` and
+      `did:peer:4` — embeds the key's public material or, for an Ed25519 key,
+      its X25519 form. Such identifiers have more than one spelling (a JWK's
+      members in any order, a peer DID's keys in any position), so they are
+      compared by the key material they carry, never as strings. A node MUST
+      decode every subject of those methods and compare, or MUST keep, written
+      with each entry whose subject is of those methods, a one-way digest of
+      every public key the subject carries (and of the X25519 form of an
+      Ed25519 one) and look the key up there. A subject of those methods that
+      the node cannot decode MUST be treated as embedding the key, and the
+      release refused.
+
+   A node that stores subjects under a one-way function (VTI-ACL-009) cannot
+   decode them, so it MUST keep the digests of part 2 or refuse every release
+   under the capability; it MUST NOT need to enumerate subjects of other
+   methods.
 7. Where the entry narrows the keys its subject may reach (VTI-ACL-006,
    VTI-ACL-034), the key is within that narrowing; an entry whose key
    narrowing is `none` releases nothing under the capability.
@@ -438,8 +454,8 @@ for which every one of the following holds:
 The node MUST establish each condition from its own records when the request
 is answered, and MUST refuse when it cannot establish one, including when
 reading a record fails. Where a key has been released under the capability, a
-node SHOULD warn a party writing a later access control entry whose subject is
-in the set of item 6 for that DID or key, and SHOULD require that party's
+node SHOULD warn a party writing a later access control entry whose subject
+item 6 would match for that DID or key, and SHOULD require that party's
 explicit acknowledgement, because the holder of the released keys can
 authenticate as that subject.
 
@@ -601,7 +617,17 @@ must not take. A key that authenticates as the subject of an access control
 entry is a key that carries that entry's authority, which may be wider than the
 holder's own and which nothing in this grant was written to confer; the same
 holds in the other order, which is why a later entry for such a subject is
-flagged. The entry's own key narrowing still applies, because a capability
+flagged. The check is written to be complete and implementable at once. The DID,
+its aliases and a key's `did:key` forms have one spelling each and are looked
+up. An identifier that carries a key inside it — `did:jwk`, `did:peer:0`, `:2`,
+`:4` — has many, so it is compared by the key it carries; and an Ed25519 key's
+X25519 form is included because a DIDComm authcrypt sender authenticates with
+it. Decoding means reading those subjects, which is cheap because it touches
+only those methods, but which a node that keeps subjects only as one-way digests
+(VTI-ACL-009) cannot do; such a node keeps, when it writes each entry, digests
+of the keys the subject carries, which reveal no subject and answer the
+question by lookup. Where a subject cannot be read, the release is refused
+rather than guessed at. The entry's own key narrowing still applies, because a capability
 narrows nothing it does not mention, and an entry narrowed to some keys was not
 meant to take others.
 
