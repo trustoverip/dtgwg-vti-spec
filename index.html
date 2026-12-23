@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-23T04:54:28.327Z"
+      "lastUpdated": "2026-12-23T06:02:26.309Z"
     }
   ]
 };</script>
@@ -18288,8 +18288,8 @@ different thing from a requirement that is met.</p>
 <tr>
 <td>VTI-TRN-060 – VTI-TRN-063 <em>(observed)</em></td>
 <td>Receipts requested per message by a binding delivery id, sent by the receiver only on request, to the authenticated sender, after durable hold and deduplication, and settled only from the addressed party, as the <code>messaging/receipt</code> Trust Task</td>
-<td>Both node types and the agent’s client session construct their messaging service without receipts, so they never send one; no packer that sends a receipt exists in the delivery layer they build on; the push engine stamps no delivery id and no thread identifier its outbox key could be matched on; and receipts over TSP cannot be correlated, because TSP inbound carries no thread identifier. Consuming receipts in the earlier form is always on, and settles only from the entry’s recipient, so VTI-TRN-062’s sender check holds for that form</td>
-<td>Implement in the delivery layer first (a packer for both bindings, receipts only on request, the Trust Task form, the TSP <code>deliveryId</code>), then enable receipts in both node types and the client session, and stamp a delivery id from the push engine’s attempt key</td>
+<td>Both node types and the agent’s client session construct their messaging service without receipts, so they never send one; the delivery layer they build on now has a packer that sends receipts, but it sends one to any transport-authenticated sender that asks, with no test of standing or relationship and no charge to the VTI-TRN-029 bound (VTI-TRN-061); the push engine stamps no delivery id and no thread identifier its outbox key could be matched on; and receipts over TSP cannot be correlated, because TSP inbound carries no thread identifier. Consuming receipts in the earlier form is always on, and settles only from the entry’s recipient, so VTI-TRN-062’s sender check holds for that form</td>
+<td>In the delivery layer, gate the packer on the sender’s standing or relationship and charge it to the VTI-TRN-029 bound (VTI-TRN-061), with receipts only on request, the Trust Task form and the TSP <code>deliveryId</code>; then enable receipts in both node types and the client session, and stamp a delivery id from the push engine’s attempt key</td>
 </tr>
 <tr>
 <td>VTI-TRN-064, VTI-TRN-042 <em>(observed)</em></td>
@@ -18300,8 +18300,8 @@ different thing from a requirement that is met.</p>
 <tr>
 <td>VTI-TRN-070 – VTI-TRN-074, VTI-APV-024 <em>(observed)</em></td>
 <td>A node with no wake binding for a peer wakes it only through the peer’s own mediator, contentlessly, once per pending request</td>
-<td>The agent reads a wake channel only from the recipient’s access-control device binding, so a named approver with no entry is never woken and collects its consent request on next opening; the mediator implements neither <code>messaging/wake/set</code> nor <code>messaging/wake/request</code>. The agent rings once per push and never on a status poll, so VTI-TRN-072 holds for the path that exists</td>
-<td>Implement the two tasks in the mediator; add the mediator path to the agent’s wake step as the fallback when no binding exists, sent once per push and fire-and-forget; have clients give their mediator their handle after registering with the gateway, and register a self-controlled handle (<code>push/register/0.3</code>) where they have no agent of their own</td>
+<td>The agent reads a wake channel only from the recipient’s access-control device binding, so a named approver with no entry is never woken and collects its consent request on next opening; the mediator now serves <code>messaging/wake/set/0.1</code> and <code>messaging/wake/request/0.1</code>, answering every request with the same empty outcome. The agent rings once per push and never on a status poll, so VTI-TRN-072 holds for the path that exists</td>
+<td>Add the mediator path to the agent’s wake step as the fallback when no binding exists, sent once per push and fire-and-forget; have clients give their mediator their handle after registering with the gateway, and register a self-controlled handle (<code>push/register/0.3</code>) where they have no agent of their own</td>
 </tr>
 <tr>
 <td>VTI-APV-025, VTI-KEY-064, VTI-VTA-021 <em>(observed, 2026-12-18; re-filed 2026-12-18)</em></td>
@@ -18379,7 +18379,7 @@ different thing from a requirement that is met.</p>
 <tr>
 <td>VTI-KEY-003, VTI-KEY-009 <em>(open)</em></td>
 <td>Every node resolves <code>did:webvh</code> and <code>did:key</code>; <code>did:scid:vh:1</code> is an optional profile and <code>did:webs</code> an optional alpha profile whose resolver (where supported) implements the key-role designation extension (VTI-KEY-173); any party receiving material under an unsupported method refuses with <code>unsupportedDidMethod</code></td>
-<td>The agent, community and mediator nodes resolve <code>did:webs</code>; the push gateway and browser client library resolve <code>did:webvh</code> and <code>did:scid:vh:1</code> without <code>did:webs</code>. Whether every component that omits <code>did:webs</code> refuses cleanly with <code>unsupportedDidMethod</code>, and whether the legacy <code>resolvedMethods</code> send gate (withdrawn VTI-KEY-008) has been removed everywhere, has not been established</td>
+<td>The agent, community and mediator nodes resolve <code>did:webs</code>; the push gateway now resolves <code>did:webs</code> as well; the browser client library resolves <code>did:webvh</code> and <code>did:scid:vh:1</code> without <code>did:webs</code>. The mediator, the Rust TDK and the push gateway retain no <code>resolvedMethods</code> send gate, but the mediator emits no <code>unsupportedDidMethod</code> refusal. Whether every component that omits <code>did:webs</code> refuses cleanly with <code>unsupportedDidMethod</code>, and whether the legacy <code>resolvedMethods</code> send gate (withdrawn VTI-KEY-008) has been removed everywhere, has not been established</td>
 <td>Confirm deterministic <code>unsupportedDidMethod</code> refusals at components that do not support <code>did:webs</code>, and remove any remaining <code>resolvedMethods</code> declaration gate</td>
 </tr>
 </tbody>
@@ -18876,7 +18876,7 @@ can be tracked and updated in one table prior to ratification (see
 <tr>
 <td><code>trust-task-discovery</code></td>
 <td><code>0.3</code></td>
-<td>Advertises recipient acceptance window (<code>maxAge</code>, <code>skewTolerance</code>)</td>
+<td>Advertises recipient acceptance window (<code>acceptanceWindow.maxAgeSeconds</code>, <code>acceptanceWindow.clockSkewSeconds</code>)</td>
 <td>VTI-TRN-045, VTI-TRN-047</td>
 </tr>
 <tr>
@@ -18935,7 +18935,7 @@ can be tracked and updated in one table prior to ratification (see
 </tr>
 <tr>
 <td><code>vtc/events/{create,update,show,list,publish,cancel}</code></td>
-<td><code>0.4</code> (<code>0.5</code> for <code>parties</code>)</td>
+<td><code>0.4</code> (<code>show</code>, <code>list</code> <code>0.5</code> for <code>parties</code>)</td>
 <td>Delegated event sub-identity, guests, recurring series, PCS anonymity, sessions, and <code>parties</code> booking scope</td>
 <td>VTI-EVT-140 – 313, VTI-BKG-050</td>
 </tr>
@@ -19085,8 +19085,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-23T04:54:27.811Z">
-                            Generated: 2026-12-23T04:54:27.811Z
+                        <time class="timestamp" datetime="2026-12-23T06:02:25.741Z">
+                            Generated: 2026-12-23T06:02:25.741Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
