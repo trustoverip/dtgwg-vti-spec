@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-23T02:59:22.760Z"
+      "lastUpdated": "2026-12-23T03:00:00.694Z"
     }
   ]
 };</script>
@@ -505,7 +505,7 @@ statement about the implementation, never a qualification of the requirement.</p
 <tr>
 <td><strong>B — The common model</strong></td>
 <td>Trust contexts; Access control and authority; Approvals, consent and step-up; Audit; Identity and DIDs; Key roles and assurance levels; Key custody, rotation and recovery; Transports, messaging and delivery; Notifications; Sessions and authentication; Client onboarding and lifecycle; Trigger links; Operation surface; Credentials and presentations</td>
-<td>every node type (with <code>Links</code> and <code>Notifications</code> scoped by profile)</td>
+<td>each node type as the Conformance chapter’s targets table assigns its profiles (<code>Core</code> is optional for a Mediator, a Host service and a Trust registry)</td>
 </tr>
 <tr>
 <td><strong>C — Node specifications &amp; optional profiles</strong></td>
@@ -613,7 +613,12 @@ formulation is one that has already been implemented, and has already failed.</p
 <p>At the moment a wider body ratifies this specification as a Working Group Approved Deliverable or ToIP Approved Deliverable, <code>Document Status</code>’s MAJOR component crosses from <code>0</code> to <code>1</code>, the header’s status label changes from <code>Working Draft</code> to the ratified label, and <code>_Version:_</code> is confirmed at the matching <code>MAJOR.MINOR</code>. From that point on, <code>_Version:_</code> and <code>Document Status</code>’s <code>MAJOR.MINOR</code> carry the same value — they differ only in the status label — until a breaking change resumes drafting toward the next MAJOR: <code>Document Status</code> advances to the new <code>MAJOR.0.0</code> immediately, but <code>_Version:_</code> stays at the last-ratified release until that new line is itself ratified. This is the same convention adopted across the DTGWG’s specifications; see <a href="https://github.com/trustoverip/dtgwg-trust-tasks-spec/blob/main/spec/body.md#ratification-and-the-stable-release-line">Ratification and the Stable Release Line</a> in the Trust Tasks specification for the full rationale.</p>
 <p>This section governs the version of <em>this document</em>. Compatibility between peers at the operation level — negotiating a common operation version, refusing one that is unsupported, and maintaining a version floor — is a separate, already-specified concern: see VTI-OPS-005 and VTI-OPS-043 through VTI-OPS-047 in <a href="#operation-surface">Operation Surface</a>, and the conformance-claim rules VTI-CNF-002 and VTI-CNF-008 in <a href="#conformance">Conformance</a>.</p>
 <h2 id="requirements-language" tabindex="-1"><a class="toc-anchor d-print-none" href="#requirements-language">§</a> Requirements Language</h2>
-<p>The key words “MUST”, “MUST NOT”, “REQUIRED”, “SHALL”, “SHALL NOT”, “SHOULD”, “SHOULD NOT”, “RECOMMENDED”, “MAY”, and “OPTIONAL” in this document are to be interpreted as described in <a href="https://datatracker.ietf.org/doc/html/rfc2119">IETF RFC 2119</a>.</p>
+<p>The key words “MUST”, “MUST NOT”, “REQUIRED”, “SHALL”, “SHALL NOT”, “SHOULD”,
+“SHOULD NOT”, “RECOMMENDED”, “NOT RECOMMENDED”, “MAY”, and “OPTIONAL” in this
+document are to be interpreted as described in BCP 14
+<a href="https://datatracker.ietf.org/doc/html/rfc2119">RFC 2119</a>
+<a href="https://datatracker.ietf.org/doc/html/rfc8174">RFC 8174</a> when, and only when,
+they appear in all capitals, as shown here.</p>
 <!-- file: terms-and-definitions-intro.md -->
 <h2 id="terminology" tabindex="-1"><a class="toc-anchor d-print-none" href="#terminology">§</a> Terminology</h2>
 <p>This section is informative.</p>
@@ -3410,8 +3415,8 @@ identity SHOULD be at level 2 or higher. An implementation SHOULD give a new ser
 DID, by default, the level this requirement recommends for the kind of service it
 is, so that an operator receives it without choosing, and MAY let the description
 of a kind of service — such as a DID template — set a floor below which that kind
-is not created. Neither the default nor the floor MAY exceed what the operator can
-raise: a level is always the operator’s to increase.</p>
+is not created. A VTA MUST NOT let the default or the floor limit how far the
+operator may raise a level: a level is always the operator’s to increase.</p>
 <p><strong>VTI-KEY-224</strong> — Where an identifier method supports next-key commitments, a VTA
 SHOULD commit a next update key in every version it publishes of an identity it
 holds the update key of, at every level, and SHOULD do so by default without the
@@ -4552,8 +4557,8 @@ require more than one approval, and MUST NOT wait on any pending change.</p>
 approver’s own evidence: a proof by a key of the approver’s own identifier, or an
 assertion by a passkey registered to the approver. A proof by a key that a node
 records as acting for the approver — a console signing key, or any other
-delegation — MUST NOT count as an approval; no key of the identity being changed,
-and no key of any node’s own identity, MUST count as an approver.</p>
+delegation — MUST NOT count as an approval; a key of the identity being
+changed, or of any node’s own identity, MUST NOT count as an approver.</p>
 <p><em>Rationale.</em> Replacing the attestation seal, altering the level-3 witness set,
 or disarming recovery are the first acts an attacker holding one administrator
 credential would attempt. Binding a VTA-computed preview into the step-up
@@ -4630,7 +4635,7 @@ level rather than drop it (VTI-KEY-232);</li>
 <li>declares the new level in <code>keyAssurance</code> (VTI-KEY-197), and, at level 3, commits
 the recovery key (VTI-KEY-119) and is witnessed (VTI-KEY-129).</li>
 </ol>
-<p>No key MAY keep its place across a raise unless its custody already meets the new
+<p>A raise MUST NOT keep a key in its place unless its custody already meets the new
 level, as the <code>operational</code> and <code>messaging</code> keys of a level-2 identity meet level 3.
 Key material MUST NOT move from one role to another in a raise (VTI-KEY-071). The
 single key of a level-1 identity has been held by the service process, which is
@@ -10896,24 +10901,20 @@ refuses the shortcut of making them transitive. A VTN is the other way to make
 it scale — one curated set, with an owner accountable for it — and it makes
 discovery cheap without making recognition transitive.</p>
 <h3 id="ownership-and-governance" tabindex="-1"><a class="toc-anchor d-print-none" href="#ownership-and-governance">§</a> Ownership and governance</h3>
-<p>A VTN satisfies all core VTC requirements (<code>VTI-VTC-001</code> through <code>VTI-VTC-043</code>)
-together with the curation governance requirements below.</p>
-<p><strong>VTI-VTN-001</strong> — A VTN MUST be provisioned on an existing VTA and MUST derive
-its identity from it (VTI-VTC-001).</p>
+<p>A VTN satisfies the core VTC requirements — VTI-VTC-001 – VTI-VTC-005,
+VTI-VTC-010 – VTI-VTC-013, VTI-VTC-020 – VTI-VTC-023, VTI-VTC-030 –
+VTI-VTC-032 and VTI-VTC-040 – VTI-VTC-043, with “community” read as
+“network” — and VTI-VTC-050 – VTI-VTC-055 wherever it mints a delegated
+sub-identity or makes a resource-qualified appointment, together with the
+curation governance requirements below.</p>
+<p><strong>VTI-VTN-001</strong> — A VTN MUST satisfy VTI-VTC-001.</p>
 <p><strong>VTI-VTN-002</strong> — A VTN MUST have an identified owner, and MUST publish a
 governance framework stating the criteria for listing, the criteria for
 removal, and the means by which a listed party may contest an entry concerning
 it.</p>
-<p><strong>VTI-VTN-003</strong> — A VTN’s identifier MUST be resolvable by a party with no prior
-relationship to the network, using a method satisfying VTI-KEY-001
-(VTI-VTC-003).</p>
-<p><strong>VTI-VTN-004</strong> — A VTN MUST express its own roles, capabilities, approve scope
-and approval rules using the model defined in the Access Control and Authority
-and the Approvals, Consent and Step-Up chapters, and MUST NOT define a parallel
-model (VTI-VTC-020).</p>
-<p><strong>VTI-VTN-005</strong> — An administrative action on the network MUST be subject to the
-approval requirements of the Approvals, Consent and Step-Up chapter
-(VTI-VTC-021).</p>
+<p><strong>VTI-VTN-003</strong> — A VTN MUST satisfy VTI-VTC-003.</p>
+<p><strong>VTI-VTN-004</strong> — A VTN MUST satisfy VTI-VTC-020.</p>
+<p><strong>VTI-VTN-005</strong> — A VTN MUST satisfy VTI-VTC-021.</p>
 <p><em>Rationale for VTI-VTN-002.</em> A curated set is a published assertion about other
 parties, made without their agreement. The owner is what makes such an
 assertion contestable: a list nobody owns is a list nobody can be asked to
@@ -11555,25 +11556,24 @@ that its membership can be evidenced to external parties — a room’s host,
 another member, another community — without the community attesting each
 membership in its own name.</p>
 <p><strong>VTI-DIR-080</strong> — Every community group MUST have a delegated sub-identity of
-its own under VTI-VTC-050, created by the community’s VTA with VTA-held
-<code>attestation</code>-level key custody (VTI-KEY-110, VTI-KEY-111).</p>
-<p><strong>VTI-DIR-081</strong> — A VTC MUST NOT record a group before its identifier exists
-(VTI-VTC-050).</p>
-<p><strong>VTI-DIR-082</strong> — A group’s identifier document MUST satisfy VTI-VTC-051: it
-MUST NOT carry the group’s name, description, purpose or members, and MUST NOT
-advertise any unserved transport (VTI-KEY-050).</p>
+its own, created and held as VTI-VTC-050 requires.</p>
+<p><strong>VTI-DIR-081</strong> — A VTC MUST NOT record a group before its identifier exists,
+as VTI-VTC-050 requires.</p>
+<p><strong>VTI-DIR-082</strong> — A group’s identifier document MUST satisfy VTI-VTC-051.</p>
 <p><strong>VTI-DIR-083</strong> — The community MUST authorize a group’s identifier to issue
-membership credentials by a community authorization credential under
-VTI-VTC-052 (VTI-KEY-080), and MUST revoke it when the group is deleted.</p>
+membership credentials, and revoke that authorization when the group is
+deleted, as VTI-VTC-052 requires.</p>
 <p><strong>VTI-DIR-084</strong> — The group’s identifier MUST issue a membership credential to
 each member when they join the group, naming the member’s membership
 identifier as subject, and MUST renew it, through the community’s VTA, for as
-long as the member remains in the group and in the community.</p>
+long as the member remains in the group and in the community and is not
+suspended (VTI-MEM-001). When a suspension is lifted, the group’s identifier
+MUST resume renewal, issuing afresh where the credential has expired.</p>
 <p><strong>VTI-DIR-085</strong> — A group membership credential MUST be short-lived, with a
 validity period the community states, and MUST NOT carry a status mechanism or
 be entered in a status set of the group’s own. Its expiry is its revocation:
-the member leaving the group, the member departing the community, and the
-group being deleted MUST each stop its renewal, and deleting the group MUST
+the member leaving the group, the member’s suspension or departure from the
+community, and the group being deleted MUST each stop its renewal, and deleting the group MUST
 also revoke the community’s authorization credential to the group’s identifier
 (VTI-DIR-083). The validity period bounds how long a removal takes to reach a verifier,
 and MUST be short enough that the credential needs no status under
@@ -11612,7 +11612,9 @@ any other means.</p>
 <p><strong>VTI-DIR-092</strong> — A room membership MUST record each source that admits it —
 direct admission, or each group binding. A member leaving a group, or the
 community, MUST be removed from a room when, and only when, no source still
-admits them.</p>
+admits them. While a member is suspended, every group binding MUST treat them
+as having left the group; when the suspension is lifted, each binding that
+still admits them MUST offer them admission again (VTI-DIR-091).</p>
 <p><strong>VTI-DIR-093</strong> — A VTC MUST NOT record a room admission or removal that a
 binding causes until the community’s agent, as the room’s key holder, has made
 it.</p>
@@ -11629,16 +11631,19 @@ rule that governs capabilities a group provisions (VTI-DIR-101).</p>
 group carries MUST be written onto each member’s access control entry, as
 capabilities that record the group as their source, when the member joins, and
 removed when they leave, so that every authorization decision reads the entry
-alone (VTI-VTC-020).</p>
+alone (VTI-VTC-020). While the member is suspended, a capability a group
+provisioned MUST NOT be exercisable; it becomes exercisable again when the
+suspension is lifted, unless removed meanwhile.</p>
 <p><strong>VTI-DIR-101</strong> — A capability a group provisions MUST be removed only when no
 source still grants it — neither the entry’s own grant nor another group’s
 binding.</p>
 <p><strong>VTI-DIR-102</strong> — A capability a group provisions MUST be bounded by the
 ceiling of the member’s administrative role and by what the subject who bound
 the group’s grants holds (VTI-ACL-071). That subject MUST be recorded as the
-grant’s delegator (VTI-ACL-072). When that subject loses the authority, the
-capabilities provisioned from the binding MUST be withdrawn unless another
-holder of it re-affirms the binding under their own authority.</p>
+grant’s delegator (VTI-ACL-072). When that subject departs or loses the
+authority, the binding MUST be reviewed, and withdrawn unless re-adopted, as
+VTI-VTC-055 requires of an appointment whose appointer does so; withdrawing it
+removes the capabilities provisioned from it (VTI-DIR-101).</p>
 <p><strong>VTI-DIR-103</strong> — A group carrying authority MUST have static membership that
 only its managers change; members MUST NOT join it by their own act. A dynamic
 group MUST NOT carry authority.</p>
@@ -12506,7 +12511,7 @@ notes.</p>
 on their board, stating a reason. A withdrawn or hidden note MUST NOT be shown to
 anyone but its author and the board’s facilitators; in its place the VTC MAY show
 that a note was withdrawn or hidden, and by whom, but MUST NOT show its text.
-Nobody MAY change a note’s text after it is added.</p>
+A VTC MUST refuse every change to a note’s text after it is added.</p>
 <p><strong>VTI-BRD-022</strong> — A note MUST NOT be carried into any election, manifest, ballot
 or ballot box. Nothing a member writes on a board is part of how an idea is
 decided except through a facilitator who reads it.</p>
@@ -12517,10 +12522,14 @@ every member of a manifest except the election’s identifier, title, descriptio
 and times, which the VTC fills in when it opens an election. The template MUST NOT
 mark the election binding (VTI-VOT-081), and MUST allow closing early, so that
 closing the board can end it (VTI-BRD-006); a VTC MUST open every election on a
-board allowing closing early, whatever an earlier template stated; its roll MUST admit exactly the board’s
-audience, as the roll rule of the community’s active members or a credential roll
-naming the group (VTI-VOT-021, VTI-VOT-029); and it MUST name a ballot box the community
-may register elections with (VTI-VOT-082).</p>
+board allowing closing early, whatever an earlier template stated; its roll MUST
+admit exactly the board’s audience, as the roll rule of the community’s active
+members, a credential roll naming the group (VTI-VOT-021, VTI-VOT-029), or, for
+a board whose audience is an event, roll rule <code>listed</code> naming the event’s
+registrants going, and its hosts, when the idea is accepted (VTI-EVT-250),
+which a board whose event’s roster is <code>hidden</code> or <code>anonymous</code> cannot use, so
+that no idea on it is accepted; and it MUST name a
+ballot box the community may register elections with (VTI-VOT-082).</p>
 <p><strong>VTI-BRD-031</strong> — Accepting an idea MUST open one election for it, from the
 board’s template, whose manifest carries the idea’s title and description, the
 board’s voting times, and an identifier that names the board and the idea. The
@@ -12577,8 +12586,9 @@ through the member’s own agent (VTI-VOT-022, VTI-VOT-023, VTI-VOT-030).</p>
 <p><strong>VTI-BRD-060</strong> — When a member departs, a VTC MUST withdraw every idea of theirs
 that is still <strong>proposed</strong>, and MAY show their remaining ideas and notes as those
 of a former member without naming them. When a member’s records are erased, a VTC
-MUST remove the text of their notes and of their ideas that are <strong>proposed</strong>,
-<strong>declined</strong> or <strong>withdrawn</strong>; an idea for which an election was opened keeps its
+MUST remove the text of their notes and of every idea of theirs for which no
+election was opened, whatever its state; an idea for which an election was
+opened keeps its
 title and description, which its manifest carries and which cannot change
 (VTI-VOT-013), but MUST NOT keep its proposer’s name.</p>
 <p><strong>VTI-BRD-061</strong> — A VTC MUST NOT use a board’s ideas or notes, or who wrote them,
@@ -12693,8 +12703,8 @@ automatic badges (VTI-BDG-013) run. Changing them MUST take the consent the
 community requires of a change to its own settings, bound to the change
 (VTI-OPS-050), and MUST NOT be treated as conferring authority. Turning badges
 off MUST hide every badge surface and keep every record; it MUST NOT revoke a
-credential, end a membership or erase an award, and no badge MUST be given or
-credential issued while badges are off.</p>
+credential, end a membership or erase an award, and a VTC MUST NOT give a
+badge or issue a badge credential while badges are off.</p>
 <p><strong>VTI-BDG-005</strong> — Retiring a badge MUST keep the badge’s record and its awards
 for its holders’ own history, delete its badge group where it has one
 (VTI-DIR-083), revoke every credential of it that carries a status
@@ -12822,8 +12832,9 @@ them are pinned beside their name, MUST be the member’s own choice. A VTC MUST
 bound the number pinned.</p>
 <p><strong>VTI-BDG-033</strong> — A badge’s holders MUST be shown to an active member who may
 see the badge, each holder as the directory projects them to that viewer
-(VTI-DIR-020), never by identifier, with hidden holders left out and the count
-stated over the holders shown. The list MUST be returned by a paginated
+(VTI-DIR-020), never by identifier, leaving out every holder who hid the badge
+(VTI-BDG-030) and every holder whose setting under VTI-BDG-031 does not admit
+the viewer, with the count stated over the holders shown. The list MUST be returned by a paginated
 listing, never inline in a read of the badge (VTI-DIR-070).</p>
 <p><em>Rationale for VTI-BDG-030.</em> The badge is the member’s to show, and hiding is
 the member’s choice about their own card, not a change to what the community
@@ -12915,7 +12926,7 @@ to the holder, a verification of exactly what the credential says, and MAY
 serve the credential embedded in the badge’s picture. A holder MAY stop
 showing an award at any time, after which the location MUST answer nothing;
 stopping is not a revocation.</p>
-<p><strong>VTI-BDG-071</strong> — Nothing a VTC serves publicly for a badge MUST disclose any
+<p><strong>VTI-BDG-071</strong> — What a VTC serves publicly for a badge MUST NOT disclose any
 holder other than the one who chose to show the award it is for, nor how many
 hold the badge.</p>
 <p><strong>VTI-BDG-072</strong> — A member’s published external card (VTI-DIR-046) MAY name the public
@@ -13010,8 +13021,11 @@ be read from its time and MUST NOT be stored as a status.</p>
 <p><strong>VTI-EVT-005</strong> — An event’s time MUST be stated as a local start date and time
 with no offset, an IANA time zone in which it is read, and a duration, as
 JSCalendar (RFC 8984) states them. A VTC MUST refuse a time zone its time zone
-database does not know. An all-day event MUST start at midnight local time and
-last whole days.</p>
+database does not know. A VTC MUST resolve a local time the zone skips or
+repeats as iCalendar does (RFC 5545, section 3.3.5): a time that does not occur
+is read with the offset in force before the gap, moving it forward by the gap’s
+length, and a time that occurs twice is its first occurrence. An all-day event
+MUST start at midnight local time and last whole days.</p>
 <p><strong>VTI-EVT-006</strong> — A VTC MUST keep a sequence number on each event and MUST
 increase it whenever the event’s time, its access details, its status or its kind
 changes after it is published, so that a registrant’s agent can tell an event it
@@ -13340,7 +13354,7 @@ does not know.</p>
 audience, for that request only, when the request carries a presentation of a
 membership credential that a partner the audience names issued to them, made by
 the credential’s subject who signs the request and bound to it, verified as
-VTI-VOT-016 verifies a presentation for an election, valid and unrevoked when
+VTI-VOT-025 verifies a presentation for an election, valid and unrevoked when
 presented.</p>
 <p><strong>VTI-EVT-133</strong> — A VTC MUST verify such a presentation before, and without
 reference to, the event the request names, MUST use its outcome only for an
@@ -13596,7 +13610,8 @@ MUST see a count only, as every other registrant does.</p>
 active members or the members of named groups (VTI-EVT-020); a VTC MUST refuse
 an <code>anonymous</code> event whose audience names roles, a rule, partner communities or
 guests.</p>
-<p><strong>VTI-EVT-212</strong> — A community offering anonymous registration MUST issue each
+<p><strong>VTI-EVT-212</strong> — A community offering anonymous or persona registration
+(VTI-EVT-230) MUST issue each
 active member, by blind issuance under VTI-CRD-050, a class credential for the
 community membership and one for each group the member belongs to, under shared
 per-class, per-period labels of a stated period length, using an agent key
@@ -13625,11 +13640,21 @@ count with the event.</p>
 with an <code>anonymous</code> event, since a departed member retains their current-period
 credential until that period ends.</p>
 <h3 id="persona-registration" tabindex="-1"><a class="toc-anchor d-print-none" href="#persona-registration">§</a> Persona registration</h3>
-<p><strong>VTI-EVT-230</strong> — On an event that does not require identified registration, a
-member MAY register under a persona identifier — any identifier of theirs other
-than the one they are a member by — with an attestation as VTI-EVT-213 describes
-it, so that one member cannot register twice under two personas. The roster and
-the hosts MUST then show the persona identifier and never the member.</p>
+<p><strong>VTI-EVT-230</strong> — On an event that does not require identified registration
+and whose audience VTI-EVT-232 does not exclude, a member MAY register under a
+persona identifier — any identifier of theirs other than the one they are a
+member by — with an attestation as VTI-EVT-213 describes it. On publishing such
+an event a VTC MUST assign and advertise a scope identity for it as VTI-EVT-213
+does for an <code>anonymous</code> event, and every registration on it signed by the
+identifier a member is a member by MUST carry such an attestation too; that
+attestation identifies its holder, and VTI-CRD-052’s rules on ephemeral signing
+and unlinked sending do not govern it. A VTC MUST keep one registration per tag
+across identified and persona registrations, so that one member holds at most
+one registration however they sign. A member’s agent MUST NOT make, for one
+event, attestations for both an identified and a persona registration of its
+principal, since the shared tag would link the persona to the member. The
+roster and the hosts MUST then show the persona identifier and never the
+member.</p>
 <p><strong>VTI-EVT-231</strong> — An event MAY require identified registration, fixed when it is
 published; a VTC MUST then refuse a persona registration. A meeting whose quorum
 counts members by role, and an event that expects a reply from its invitees
@@ -13647,7 +13672,9 @@ caller with none is.</p>
 <p><em>Rationale for VTI-EVT-230.</em> A member who does not want to be recognised at an
 event, on a <code>visible</code> roster (VTI-EVT-055), registers as another of their
 identities. The attestation proves that identity is a member’s without saying
-whose, and its tag stops one member taking two places.</p>
+whose, and its tag stops one member taking two places, whether as two personas
+or as a persona and themselves. An identified registration gives up nothing by
+carrying the tag, since it names the member already.</p>
 <p><em>Rationale for VTI-EVT-233.</em> A persona’s registration is still the member’s plan,
 and the member’s agent owes them the event in their calendar (VTI-CAL-011,
 015). Answering a persona’s own read with its own registrations tells the
@@ -13727,7 +13754,12 @@ leaves stays registered and stays hidden from everyone outside the room.</p>
 <code>going</code> and its hosts, as the VTC’s records stand at the time of a read. This
 widens VTI-BRD-003 (carried by the minimum <code>vtc/boards</code> version in Appendix J).
 An election that such a board starts for an idea MUST be enfranchised by roll
-rule <code>listed</code>, naming the registrants going when the idea is accepted.</p>
+rule <code>listed</code>, naming the registrants going, and the hosts, when the idea is
+accepted. On a
+board whose audience is an event whose roster is <code>hidden</code> or <code>anonymous</code>, a VTC
+MUST refuse to accept an idea (VTI-BRD-031), because a roll that lists its
+registrants would show them to every party it lists (VTI-VOT-015), and an
+anonymous registrant has no identifier to list.</p>
 <p><strong>VTI-EVT-251</strong> — On an event whose roster is <code>hidden</code>, a VTC MUST show the
 board’s ideas and notes without their authors to everyone but the event’s hosts
 and the author. On an event whose roster is <code>anonymous</code>, it MUST show them without
@@ -13798,7 +13830,11 @@ registrar, with every check the registrar makes; its roll MUST be roll rule
 voting MUST open at once and close no later than the meeting’s end; and it MUST be
 non-binding — a binding decision is an election created on its own, under
 VTI-VOT-081. A VTC MUST record the motion naming the election before creating the
-election, and MUST NOT copy the election’s state onto the motion.</p>
+election, and MUST NOT copy the election’s state onto the motion. A VTC MUST
+refuse to open a motion at a meeting whose roster is <code>hidden</code> or <code>anonymous</code>,
+because its roll would show those present to every party it lists
+(VTI-VOT-015), and an anonymous registrant has no identifier to list
+(VTI-EVT-250).</p>
 <p><strong>VTI-EVT-263</strong> — Quorum lost after a motion opens MUST NOT close it; its election’s
 own rules decide it. A member who checks in after a motion opens MUST NOT be added
 to its roll.</p>
@@ -13948,7 +13984,13 @@ community’s period.</p>
 <p><strong>VTI-EVT-296</strong> — A VTC MUST NOT open an <code>anonymous</code> form unless at least the
 community’s floor (VTI-EVT-217) of parties have a recorded check-in for what the
 form is for; a form below the floor MUST stay unopened and be shown to its hosts
-as such, and its hosts MAY close it and make another in another mode.</p>
+as such, and its hosts MAY close it and make another in another mode. Because an
+answer is hidden only among the respondents issued the form’s class credential
+(VTI-EVT-295), not among those who checked in, a VTC MUST also show with an open
+<code>anonymous</code> form the number of those credentials it has issued, MUST refuse every
+answer until that number reaches the floor (VTI-CRD-053), and MUST NOT show the
+results of a form that closes below it; a respondent’s agent MAY hold an answer
+and send it once the floor is reached.</p>
 <p><strong>VTI-EVT-297</strong> — A form’s results MUST be shown only to its event’s hosts: for
 each <code>choice</code>, <code>boolean</code> and rating question the number of each answer, and the
 text answers, each without its respondent unless the form is <code>identified</code>. Under
@@ -14374,9 +14416,10 @@ and after a booking, a minimum notice, a horizon beyond which nothing is offered
 a daily cap, and a limit of bookings per booker in a period. A VTC MUST apply
 every one of them when it offers and when it books a slot.</p>
 <p><strong>VTI-BKG-022</strong> — A slot MUST be offered only where it fits wholly inside the
-availability, clear of buffers around every booking already on the host’s pages
-in the community, of the host’s events in the community, and of the busy time the
-host’s agent supplied (VTI-BKG-040).</p>
+availability, clear of buffers around every booking on the host’s pages in the
+community whose booker is <code>going</code> or <code>pending</code> — save a pending booking that
+yields to the booker’s tier (VTI-BKG-051) — of the host’s events in the
+community, and of the busy time the host’s agent supplied (VTI-BKG-040).</p>
 <h3 id="tiers" tabindex="-1"><a class="toc-anchor d-print-none" href="#tiers">§</a> Tiers</h3>
 <p><strong>VTI-BKG-030</strong> — A page MUST state, per meeting type, which of three <strong>tiers</strong> may
 book it, and for each tier that may: the windows it is offered, its minimum
@@ -14431,15 +14474,24 @@ untrue, so the audience names its parties, as the events family does from
 <code>vtc/events/show</code> and <code>vtc/events/list</code> 0.5 on; no creating or updating request can
 name it, because only a booking makes such an event.</p>
 <p><strong>VTI-BKG-051</strong> — A VTC MUST book a slot only if it is still offered to the
-booker’s tier when the booking is made, and MUST refuse a second booking of the
-same slot with <code>slotTaken</code>, offering the next free slots. A VTC MUST NOT hold a
-slot while a booker answers questions.</p>
+booker’s tier when the booking is made, deciding so under one lock with every
+other booking of each host it would book (VTI-RES-021), and MUST refuse a second
+booking of the same slot with <code>slotTaken</code>, offering the next free slots. A VTC
+MUST NOT hold a slot while a booker answers questions. A booking that is
+<code>pending</code> MUST hold its slot until a host decides it, except that a pending
+booking in the <code>guests</code> tier MUST NOT hold a slot against a booker in the
+<code>members</code> tier: where such a booker books the slot, a VTC MUST decline the
+guest’s pending booking, telling the guest only that the slot is no longer
+available (VTI-BKG-041). A VTC MUST bound, at limits it states, the pending
+bookings one booker holds on a page and the pending bookings in the <code>guests</code>
+tier a page holds.</p>
 <p><strong>VTI-BKG-052</strong> — A booker MUST be able to reschedule their own booking to another
 slot offered to their tier, and to cancel it, while the tier’s minimum notice
 allows; a host MUST be able to cancel any booking on their page at any time. A
 reschedule MUST be answered with a new receipt and MUST raise the booking event’s
 <code>sequence</code>.</p>
-<p><strong>VTI-BKG-053</strong> — No party MAY book a page they host.</p>
+<p><strong>VTI-BKG-053</strong> — A VTC MUST refuse a booking of a page by a party who hosts
+it.</p>
 <h3 id="team-pages" tabindex="-1"><a class="toc-anchor d-print-none" href="#team-pages">§</a> Team pages</h3>
 <p><strong>VTI-BKG-060</strong> — A page MAY be a team page: its owner, the member who created it,
 names up to seven other active members to host it with them, and a mode fixed
@@ -14468,7 +14520,7 @@ the booking’s host where they are free for the new slot, and otherwise choose
 again.</p>
 <p><strong>VTI-BKG-064</strong> — On a <code>collective</code> page, a booking MUST name every accepted host
 as a host of its event. A booker MAY be shown a collective page’s accepted hosts;
-no booker MAY be shown an invitee.</p>
+a VTC MUST NOT show a booker an invitee.</p>
 <p><strong>VTI-BKG-065</strong> — Each host’s agent MUST supply only that host’s busy time
 (VTI-BKG-040), and a VTC MUST apply a supply to that host alone, leaving every
 other host’s busy time as it was.</p>
@@ -14480,7 +14532,8 @@ host is free; and remove them from a <code>collective</code> booking’s hosts, 
 <code>sequence</code>.</p>
 <p><strong>VTI-BKG-067</strong> — A booking’s hosts are the hosts it books; the owner of a team page
 hosts every booking on it. Every host of a booking MAY read and cancel it as
-VTI-BKG-052 lets a host, and nobody else among a team page’s hosts MAY.</p>
+VTI-BKG-052 lets a host; a VTC MUST NOT let any other of a team page’s hosts
+read or cancel it.</p>
 <p><strong>VTI-BKG-068</strong> — A VTC MUST notify each member it stores as invited to host a
 team page — when the page is created naming them, or when its owner invites
 them — with a notification of the kind <code>bookingHost</code> (VTI-NTF-069), addressed to
@@ -14618,9 +14671,13 @@ only by presenting the code of that resource’s current link, and a VTC MUST NO
 answer the link, or show that one exists, to any party but a manager.</p>
 <p><strong>VTI-RES-014</strong> — A manager MUST be able to rotate a resource’s guest link: a new
 link is issued and the old one revoked in the same change. A VTC MUST revoke the
-link when the resource stops offering <code>guests</code> or is retired, and MUST answer a
-code that is not the current link’s as it answers a resource the caller may not
-book (VTI-RES-051). Revoking a link MUST NOT cancel a booking made with it.</p>
+link when the resource stops offering <code>guests</code> or is retired. A VTC MUST answer
+a request carrying a code that is not the current link’s, and any request about
+a resource from a party none of its tiers admits and who manages none of it,
+alike with a request naming a resource that does not exist, as VTI-EVT-023
+answers for events, so that the answer reveals neither the resource nor that
+the code was once valid. Revoking a link MUST NOT cancel a booking made with
+it.</p>
 <p><em>Rationale for VTI-RES-013.</em> The <code>guests</code> tier admits parties the community does
 not otherwise know, so the only proof a guest can offer is that a manager handed
 them the link. A link is a bearer secret and travels further than intended;
@@ -14631,9 +14688,12 @@ community keeps its van for members while letting a partner’s members book the
 hall. A booker asserting a tier would book around that promise.</p>
 <h3 id="bookings-1" tabindex="-1"><a class="toc-anchor d-print-none" href="#bookings-1">§</a> Bookings</h3>
 <p><strong>VTI-RES-020</strong> — A booking for an event MUST be made only by a host of the
-event (VTI-EVT-070), and only for an event that is not cancelled and has not
-ended. A standalone booking MUST be made only by a booker the resource’s tiers
-admit. No other party MAY book a resource.</p>
+event (VTI-EVT-070) whom a tier of the resource admits (VTI-RES-011), and only
+for an event that is not cancelled and has not ended; that tier is the booker’s
+tier, and its windows, minimum notice, approval and limit MUST apply to the
+booking as to a standalone one. A standalone booking MUST be made only by a
+booker the resource’s tiers admit. A VTC MUST refuse a booking of a resource by
+any other party.</p>
 <p><strong>VTI-RES-021</strong> — A VTC MUST book a slot only if it is still free when the
 booking is made, under one lock with every other booking of the resource, and
 MUST refuse a second booking of the same time with <code>slotTaken</code>, offering the
@@ -15738,11 +15798,13 @@ is offered (VTI-VTN-014).</p>
 <code>Community</code> and <code>Registries</code> allows a core membership VTC or a standalone Trust
 registry to claim conformance without claiming group directories, elections,
 boards, badges, events, booking pages or resource scheduling. Profile
-dependencies follow their chapters: <code>Boards</code> requires <code>Voting</code>; <code>Badges</code>
-requires <code>Directory</code>; within <code>CommunityEvents</code>, <em>Community booking pages</em> and
-<em>Community resources</em> apply where the VTC offers booking pages or bookable
-resources on top of <em>Community events</em>; and a Host service operating an
-election ballot box implements the ballot-box requirements of <code>Voting</code>.
+dependencies follow their chapters: <code>Boards</code> requires <code>Voting</code>; <code>Badges</code> and
+<code>CommunityEvents</code> each require <code>Directory</code>; within <code>CommunityEvents</code>,
+<em>Community booking pages</em> and <em>Community resources</em> apply where the VTC offers
+booking pages or bookable resources on top of <em>Community events</em>, and a claim
+of <code>CommunityEvents</code> states which it offers (VTI-CNF-002); and a Host service
+operating an election ballot box implements the ballot-box requirements of
+<code>Voting</code>.
 Earlier drafts placed community voting in <code>Community</code>, required of every VTC;
 it is now optional, so a VTC that offers no elections conforms, and a party
 that needs elections checks that a community claims <code>Voting</code>.</p>
@@ -15758,8 +15820,9 @@ marked MUST for it that binds that target. A requirement that does not bind a
 target imposes nothing on it.</p>
 <p><strong>VTI-CNF-002</strong> — An implementation claiming conformance MUST state: the
 version of this specification claimed against; the target or targets claimed;
-the profiles implemented; and any OPTIONAL behaviour it implements that a peer
-may rely on.</p>
+the profiles implemented; any OPTIONAL behaviour it implements that a peer
+may rely on; and, where it claims <code>CommunityEvents</code>, whether it offers booking
+pages and whether it offers resources.</p>
 <p><strong>VTI-CNF-003</strong> — An implementation MUST NOT claim conformance to a profile
 while implementing a subset of it.</p>
 <h3 id="requirement-identifier-areas" tabindex="-1"><a class="toc-anchor d-print-none" href="#requirement-identifier-areas">§</a> Requirement identifier areas</h3>
@@ -15981,6 +16044,8 @@ their current versions before this specification leaves Working Draft.</p>
 <ul>
 <li>[RFC 2119] <em>Key words for use in RFCs to Indicate Requirement Levels.</em>
 <a href="https://datatracker.ietf.org/doc/html/rfc2119">https://datatracker.ietf.org/doc/html/rfc2119</a></li>
+<li>[RFC 8174] <em>Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words</em> —
+with RFC 2119, BCP 14. <a href="https://datatracker.ietf.org/doc/html/rfc8174">https://datatracker.ietf.org/doc/html/rfc8174</a></li>
 <li>[RFC 5234] <em>Augmented BNF for Syntax Specifications: ABNF.</em>
 <a href="https://datatracker.ietf.org/doc/html/rfc5234">https://datatracker.ietf.org/doc/html/rfc5234</a> — the notation used in
 Appendix D.</li>
@@ -16097,6 +16162,18 @@ registry while in draft. <em>(pending: the repository that holds them)</em></li>
 <li>[MPP] <em>The <code>Payment</code> HTTP Authentication Scheme</em> (<code>draft-httpauth-payment</code>),
 Internet-Draft — the HTTP 402 challenge and credential exchange a VTA pays a
 seller over (VTI-PAY-073). <em>(pending: the draft version cited)</em></li>
+</ul>
+<p><strong>Calendaring</strong></p>
+<ul>
+<li>[RFC 5545] <em>Internet Calendaring and Scheduling Core Object Specification
+(iCalendar)</em> — the public calendar feed (VTI-EVT-280) and the resolution of
+a local time a time zone skips or repeats (VTI-EVT-005).
+<a href="https://datatracker.ietf.org/doc/html/rfc5545">https://datatracker.ietf.org/doc/html/rfc5545</a></li>
+<li>[RFC 7953] <em>Calendar Availability</em> — the shape of a booking page’s
+availability (VTI-BKG-020). <a href="https://datatracker.ietf.org/doc/html/rfc7953">https://datatracker.ietf.org/doc/html/rfc7953</a></li>
+<li>[RFC 8984] <em>JSCalendar: A JSON Representation of Calendar Data</em> — how an
+event’s time is stated (VTI-EVT-005).
+<a href="https://datatracker.ietf.org/doc/html/rfc8984">https://datatracker.ietf.org/doc/html/rfc8984</a></li>
 </ul>
 <p><strong>Cryptography</strong></p>
 <ul>
@@ -18351,8 +18428,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-23T02:59:22.221Z">
-                            Generated: 2026-12-23T02:59:22.221Z
+                        <time class="timestamp" datetime="2026-12-23T03:00:00.111Z">
+                            Generated: 2026-12-23T03:00:00.111Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
