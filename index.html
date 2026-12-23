@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-23T02:56:03.081Z"
+      "lastUpdated": "2026-12-23T02:59:22.760Z"
     }
   ]
 };</script>
@@ -1283,11 +1283,19 @@ gate has none of these. The price is that a context cannot be moved
 (VTI-CTX-024), and it is worth paying.</p>
 <p>The grammar for a context identifier is given in Appendix D.</p>
 <h3 id="context-lifecycle" tabindex="-1"><a class="toc-anchor d-print-none" href="#context-lifecycle">§</a> Context lifecycle</h3>
-<p><strong>VTI-CTX-020</strong> — Creating a context MUST require that the creator holds act
-authority covering the parent under which it is created. Creating a root
-context MUST require unrestricted act authority.</p>
+<p><strong>VTI-CTX-020</strong> — Creating a context MUST require that the creator’s entry
+holds an administrative role and act authority covering the parent under which
+it is created, or holds the <code>context-create</code> capability as VTI-CTX-026
+provides. Act scope under a non-administrative role MUST NOT suffice. Creating
+a root context MUST require an administrative role with unrestricted act
+authority.</p>
 <p><strong>VTI-CTX-021</strong> — A context MUST be bound at creation to a key-derivation base,
-and that base MUST NOT change for the lifetime of the context.</p>
+and that base MUST NOT change for the lifetime of the context. A node MUST NOT
+bind a derivation base, or one nesting under it, to any other context, including
+after the context it was bound to has been deleted, and MUST keep the
+retirement and revocation state of keys derived under it (VTI-KEY-125) when the
+context is deleted (VTI-CTX-023), so that no later context re-derives a retired
+or revoked key.</p>
 <p><strong>VTI-CTX-022</strong> — The derivation base of a child context MUST nest under the
 derivation base of its parent.</p>
 <p><strong>VTI-CTX-023</strong> — Deleting a context MUST either refuse when the context has
@@ -1345,7 +1353,11 @@ only for key agreement MUST NOT be named. The entry MUST NOT set the primary DID
 of a context it did not create, and MUST NOT change or clear a primary DID once
 set; each of these remains an act of administrative authority. Deleting or
 rotating the named key afterwards MUST NOT clear or change the primary DID, and
-replacing it is likewise an act of administrative authority. A node that
+replacing it is likewise an act of administrative authority. Because a
+<code>did:key</code> carries no history through which verifiers could learn of a
+compromise, a node MUST stop issuing as, and presenting, a primary DID whose
+named key has been deleted, rotated away or revoked, refusing such requests
+with a reason naming the primary DID, until an administrator replaces it. A node that
 permits this MUST record, for each context created under VTI-CTX-026, which
 entry created it (VTI-CTX-029). A node MUST refuse the request when it cannot
 establish both that the caller’s entry is the recorded creator of the context
@@ -1467,7 +1479,9 @@ role; the set of contexts the entry is scoped to; and provenance sufficient to
 establish who created it and when. An entry MAY additionally carry: a narrowed
 capability set; a narrowed set of key identifiers; an approve scope; a step-up
 requirement; an expiry (<code>expiresAt</code>); a bootstrap claim deadline (<code>claimBy</code>,
-VTI-CLT-014); a human-readable label; and ecosystem-defined extension members.</p>
+VTI-CLT-014); a delegator (<code>delegator</code>, VTI-ACL-071); a permission to
+re-delegate (<code>redelegate</code>, VTI-ACL-073), which when absent does not permit it; a
+human-readable label; and ecosystem-defined extension members.</p>
 <p><strong>VTI-ACL-003</strong> — Every field of an entry MUST default to the interpretation
 that grants least authority, except where this chapter states otherwise.</p>
 <p><strong>VTI-ACL-004</strong> — An expired entry — one past <code>expiresAt</code>, or an unrotated
@@ -1485,7 +1499,9 @@ member or from an empty list. An entry carrying neither an explicit key
 narrowing nor an explicit statement that it is unnarrowed MUST be refused.</p>
 <p><strong>VTI-ACL-008</strong> — More generally, a node MUST NOT derive any element of
 authority from the absence of a member, the emptiness of a collection, or a
-default applied by a serializer.</p>
+default applied by a serializer. The one exception is a data-room authority
+credential issued before VTI-ACL-110 required <code>purposes</code>, which VTI-ACL-110
+reads as granting <code>any</code>.</p>
 <p><em>Rationale.</em> Omitting an empty collection is a common and usually harmless
 serialization convention. Applied to a grant it is not harmless: it converts
 the narrowest authority expressible into the widest, silently, on the wire,
@@ -1680,9 +1696,11 @@ hand out. An approver whose authority to approve implies authority to act is
 not a control; it is a second way to do the thing the control exists to gate.</p>
 <h3 id="visibility-and-management-of-entries" tabindex="-1"><a class="toc-anchor d-print-none" href="#visibility-and-management-of-entries">§</a> Visibility and management of entries</h3>
 <p><strong>VTI-ACL-050</strong> — A caller MUST be able to modify an entry only where the
-caller’s act scope covers every context in the entry’s act scope and in its
-approve scope. Overlap is sufficient for reading (VTI-ACL-051) and is not
-sufficient for modification or removal.</p>
+caller’s act scope covers the entry’s reach (VTI-ACL-084): every context in the
+entry’s act scope and in its approve scope, and, where the reach is <code>all</code> —
+including an entry whose act and approve scopes name no context — only where the
+caller’s act scope is unrestricted. Overlap is sufficient for reading
+(VTI-ACL-051) and is not sufficient for modification or removal.</p>
 <p><strong>VTI-ACL-051</strong> — A caller MUST be able to read or list an entry where
 VTI-ACL-050 permits modification, and additionally where the entry’s approve
 scope reaches the caller.</p>
@@ -1708,7 +1726,13 @@ effective capability set MUST be contained in the caller’s (additive
 capabilities are governed by VTI-ACL-033 instead), where the caller’s entry
 narrows the keys it may use the resulting entry MUST be narrowed to a subset of
 them, where the caller’s entry carries an expiry the resulting entry MUST
-carry one no later, and its approve scope MUST satisfy VTI-ACL-042. A caller
+carry one no later, where the caller’s entry carries a step-up requirement the
+resulting entry MUST carry one at least as strict, its purposes MUST be a subset
+of the caller’s (VTI-ACL-107, VTI-ACL-110), it MUST NOT permit re-delegation
+the caller’s entry does not permit (VTI-ACL-073), and its approve scope MUST
+satisfy VTI-ACL-042. Every member that narrows authority — those named here and
+any a profile defines — MUST be at least as narrow in the resulting entry as in
+the caller’s. A caller
 whose entry still carries a <code>claimBy</code> deadline — one not yet cleared by
 rotation (VTI-CLT-014, VTI-CLT-025) — MUST NOT create or modify an entry for any
 subject other than itself, so that authority written by an unclaimed bootstrap
@@ -1849,22 +1873,48 @@ to surface.</p>
 <p>A <strong>delegate</strong> is a subject acting for another — a client, a device, a software
 agent. Delegation in a VTI deployment is expressed as an access control entry
 and by no other means.</p>
+<p>A <strong>delegation</strong> is authority written so that it is drawn from, and stands or
+falls with, another entry’s: the <strong>delegating entry</strong>, whose subject is the
+<strong>delegator</strong>. The authority so written — an entry, or a grant carried on one —
+is the <strong>delegated entry</strong>. A delegated entry names its delegator: an entry by
+its <code>delegator</code> member, an explicit <code>sign-attestation</code> grant by its writer
+(VTI-ACL-112), an appointment by its appointer (VTI-VTC-053), and a capability
+provisioned through a group by the subject who bound the group’s grants
+(VTI-DIR-102). The delegating entry is the delegator’s entry under which the
+delegation was written, followed through that entry’s rotation (VTI-ACL-052
+item 1, VTI-CLT-025). Every other entry is an <strong>ordinary entry</strong>: its writer is
+bounded when it writes (VTI-ACL-053), and its authority does not lapse when its
+writer’s does. An entry written offline (<em>Offline writers</em>, above) names no
+delegator and is an ordinary entry.</p>
 <p><strong>VTI-ACL-070</strong> — Delegated authority MUST be expressed as an access control
 entry. A node MUST NOT infer authority from the fact that a subject is able to
 execute a protocol, hold a key, or reach an endpoint.</p>
-<p><strong>VTI-ACL-071</strong> — A delegate MUST NOT hold authority the delegator does not
-hold at the moment the delegation is created, and MUST NOT retain authority the
-delegator has since lost.</p>
+<p><strong>VTI-ACL-071</strong> — A delegated entry MUST NOT hold authority its delegating
+entry does not hold at the moment the delegation is written, and MUST NOT
+retain authority the delegating entry has since lost; a node MUST check both at
+each use, not only when the delegation is written. A delegated entry whose
+delegating entry is no longer live MUST confer no authority. This requirement
+binds delegations only; an ordinary entry is bounded by VTI-ACL-053 when it is
+written and does not lapse with its writer.</p>
 <p><strong>VTI-ACL-072</strong> — A node MUST be able to determine, for any action taken by a
 delegate, the entry that authorized it and the subject that created that entry.</p>
-<p><strong>VTI-ACL-073</strong> — Re-delegation MUST be refused unless the delegating entry
-explicitly permits it, and a re-delegated entry MUST NOT be wider in any axis
-than the entry it derives from.</p>
+<p><strong>VTI-ACL-073</strong> — <strong>Re-delegation</strong> is the writing of a delegation whose
+delegating entry is itself a delegated entry. It MUST be refused unless that
+entry’s <code>redelegate</code> member states that it is permitted (VTI-ACL-002), and a
+re-delegated entry MUST NOT be wider in any axis than the entry it derives
+from.</p>
 <p><em>Rationale.</em> Protocol capability is not authority. An agent that can construct
 a well-formed request, reach the node, and authenticate has demonstrated
 exactly that and nothing about whether the action was granted to it. This
 requirement is the local form of the composition requirement on delegation
 lineage.</p>
+<p><em>Rationale for VTI-ACL-071.</em> A delegation acts for its delegator, so it can be
+worth no more than the delegator’s authority is now. An administrator’s
+ordinary writes are different: they are the node’s decisions, made by someone
+entitled to make them at the time, and a rule that unwound every entry an
+administrator ever wrote when that administrator was revoked would turn one
+revocation into an outage. A writer that means an entry to act for it — an
+entry for its own software agent or device — writes it as a delegation.</p>
 <h3 id="revocation" tabindex="-1"><a class="toc-anchor d-print-none" href="#revocation">§</a> Revocation</h3>
 <p><strong>VTI-ACL-080</strong> — Removing or narrowing an entry MUST take effect at the next
 authorization decision made under it. A node MUST NOT defer the effect to the
@@ -2060,9 +2110,12 @@ treat a purpose it does not recognise as equal to any other purpose: it grants
 only a request that names exactly that purpose.</p>
 <p><strong>VTI-ACL-110</strong> — Where authority over a resource is carried by a credential
 rather than by an entry — the authority credentials of a data room — the
-credential MAY state <code>purposes</code> with the meaning this section gives an entry’s,
+credential states <code>purposes</code> with the meaning this section gives an entry’s,
 and the node that verifies the credential applies VTI-ACL-103 – VTI-ACL-107 to
-it. A credential that does not state <code>purposes</code> grants <code>any</code>.</p>
+it. An issuer that implements this section MUST state <code>purposes</code> in every such
+credential it issues. A credential that does not state <code>purposes</code> — one issued
+before this requirement — grants <code>any</code>; this is the exception VTI-ACL-008
+names.</p>
 <p><em>Rationale for VTI-ACL-100 and VTI-ACL-101.</em> Absence is not a grant
 (VTI-ACL-008). An entry that predates this section had no purpose narrowing, so
 <code>any</code> is the authority it already held; writing it down makes that authority a
@@ -2082,7 +2135,9 @@ widest grant does not reach it.</p>
 a credential, because a room’s host holds no entries. It reaches content the
 same way an entry does, and the same declaration applies to it. Unlike an entry,
 a credential already issued cannot be rewritten to state <code>any</code>, so its silence
-is given that meaning here; an issuer that means less states less.</p>
+is given that meaning here, as the one exception to VTI-ACL-008. Requiring new
+credentials to state <code>purposes</code> confines that reading to credentials issued
+before the requirement, as VTI-ACL-101 does for entries.</p>
 <!-- file: 03b-approvals.md -->
 <h2 id="approvals%2C-consent-and-step-up" tabindex="-1"><a class="toc-anchor d-print-none" href="#approvals%2C-consent-and-step-up">§</a> Approvals, Consent and Step-Up</h2>
 <p>This section is normative.</p>
@@ -2138,9 +2193,13 @@ expresses that with <strong>approval rules</strong>, evaluated before the operat
 </tbody>
 </table>
 </div><p><strong>VTI-APV-001</strong> — An approval rule MUST name the operation it applies to, and
-MAY additionally name the contexts it applies in. Where both a
-context-scoped and an unscoped rule name the same operation, the
-context-scoped rule MUST apply in the contexts it names.</p>
+MAY additionally name the contexts it applies in. A context-scoped rule applies
+in each context it names and in every descendant of one (the ancestry predicate
+of the Trust Contexts chapter). In a given context, the rule that applies to an
+operation MUST be the context-scoped rule naming the deepest context that is
+the same as, or an ancestor of, that context; an unscoped rule for the
+operation MUST apply only where no context-scoped rule does. An operation that
+reaches several contexts MUST satisfy the rule that applies in each.</p>
 <p><strong>VTI-APV-002</strong> — A node MUST evaluate applicable approval rules before the
 operation’s handler runs, and MUST reach the same decision on every transport.</p>
 <p><strong>VTI-APV-003</strong> — A re-authentication requirement MUST be satisfied only by the
@@ -2150,12 +2209,20 @@ caller’s session for a bounded window, or be bound to exactly one operation
 under VTI-APV-015.</p>
 <p><strong>VTI-APV-004</strong> — A consent requirement MUST be bound to the digest of the
 exact payload approved. An approval MUST NOT be redeemable for a payload other
-than the one approved, and MUST NOT be redeemable more than once.</p>
+than the one approved, and MUST NOT be redeemable more than once. Where the
+Trust Task that carries the consent defines how the digest is computed, as
+<code>task-consent/decision</code> does [TRUST-TASKS], it MUST be computed as that task
+defines; otherwise it MUST be the SHA-256 [FIPS-180-4] of the JSON
+Canonicalization Scheme [RFC 8785] serialisation of the operation’s request
+document with its proof removed, so that an approver on another device or
+implementation computes the same digest. Digests MUST be compared as octets.</p>
 <p><strong>VTI-APV-005</strong> — A node MUST NOT implement a consent requirement by elevating
 the requester’s session on the strength of another party’s approval. Approval
 of one action MUST NOT admit any other action.</p>
 <p><strong>VTI-APV-006</strong> — A party satisfying a consent requirement MUST hold approve
-authority covering the context the operation acts in.</p>
+authority covering every context the operation reaches. Where the operation
+reaches every context of the node or none, or creates or widens unrestricted
+act scope (VTI-APV-014), the party MUST hold approve scope <code>all</code>.</p>
 <p><strong>VTI-APV-007</strong> — Where a rule excludes the requester, the requester MUST NOT
 count toward the threshold. A single subject MUST NOT count more than once
 toward a threshold.</p>
@@ -2165,7 +2232,11 @@ NOT be redeemable.</p>
 rule that cannot be satisfied. At minimum this includes: a rule naming an
 approver set that does not exist or is empty; a threshold larger than the set
 it draws on; approver configuration on a re-authentication rule; and two rules
-for one operation whose context scopes overlap.</p>
+for one operation that both name one context, or that are both unscoped. An
+unscoped rule and a context-scoped rule for one operation, and two whose
+contexts are nested, do not conflict: VTI-APV-001 decides which applies. A node
+MUST also refuse a rule that would require more than one approval for a
+revocation for compromise (VTI-KEY-182).</p>
 <p><strong>VTI-APV-010</strong> — A node MUST be able to report, for a given operation and
 context: which rule applies, what it requires, which subjects can satisfy it,
 and whether it can be satisfied at all.</p>
@@ -2354,7 +2425,10 @@ distinction is invisible in the approval interface and decisive in effect.</p>
 <p><em>Rationale for VTI-APV-009.</em> An unsatisfiable rule is a lockout that has not
 happened yet. Refusing it when it is written costs the author one error
 message; discovering it at the moment it blocks an operator costs an incident,
-and the error at that point names a condition the operator cannot act on.</p>
+and the error at that point names a condition the operator cannot act on. A
+rule that would hold a revocation for compromise for a second approver is
+refused for the same reason: it is a lockout timed for the moment an identity
+is compromised.</p>
 <p><em>Rationale for VTI-APV-011.</em> Several requirements in this specification depend
 on a human understanding what they are approving. An approval a person cannot
 comprehend is not consent, and a control built on it provides assurance to
@@ -2436,7 +2510,8 @@ operator obligations in the Operational and Assurance Requirements chapter.</p>
 <p><strong>VTI-AUD-001</strong> — A node MUST record an audit event for: the creation,
 modification, removal and rotation of an access control entry; the writing,
 widening and lifting of a revocation record; the creation and deletion of a
-context; the creation, modification and removal of an approval
+context; the setting, replacement and suspension of a context’s primary DID
+(VTI-CTX-028); the creation, modification and removal of an approval
 rule; and every approval decision.</p>
 <p><strong>VTI-AUD-002</strong> — An audit event MUST identify the subject that acted, the
 authority that permitted the action, the resource acted on, the time, and the
@@ -2688,7 +2763,12 @@ stranger a link pointing <code>src</code> at a decommissioned host.</p>
 <p><strong>VTI-KEY-005</strong> — A node SHOULD use a distinct identifier for each relationship
 it holds, where that relationship does not require a publicly resolvable
 identity.</p>
-<p><strong>VTI-KEY-006</strong> — A client identifier MUST NOT be reused across trust contexts.</p>
+<p><strong>VTI-KEY-006</strong> — A client MUST use a distinct identifier at each node it is
+enrolled with, and MUST NOT present the identifier it is enrolled under to any
+party other than that node. One entry for a client MAY be scoped to several
+contexts of one node (VTI-ACL-002); a client whose activity in two contexts must
+not be linkable even by the node holds a distinct identifier, and entry, in
+each.</p>
 <p><strong>VTI-KEY-007</strong> — A durable node identifier is publicly resolvable and
 therefore inherently correlatable. A node MUST NOT use its durable identifier
 for interactions in which correlation of the parties is not intended.</p>
@@ -2697,7 +2777,10 @@ and an identifier that spans contexts defeats it without touching a single
 credential: the observer does not need to read anything, only to notice the
 same name in two places. This is the identifier-layer form of the composition
 requirement on privacy — a set of unlinkable credentials presented under one
-stable identifier composes into a linkable interaction.</p>
+stable identifier composes into a linkable interaction. A node already sees
+every context it holds, so a client identifier shared among one node’s contexts
+tells that node nothing it could not learn; the boundary a client identifier
+must not cross is the node’s.</p>
 <h3 id="cryptography" tabindex="-1"><a class="toc-anchor d-print-none" href="#cryptography">§</a> Cryptography</h3>
 <p><strong>VTI-KEY-010</strong> — Ed25519 for signatures and X25519 for key agreement are
 mandatory to implement. Every conforming node MUST support both.</p>
@@ -2858,7 +2941,8 @@ that bind it are those of its level (VTI-KEY-195).</p>
 <p><strong>VTI-KEY-193</strong> — A DID MUST belong to one class only. A persona DID MUST NOT be
 used as the identity of a node, a service or an integration; a service DID MUST
 NOT list a key held by a person (VTI-KEY-154); a relationship DID MUST NOT be used
-outside the relationship it exists for (VTI-KEY-007).</p>
+outside the relationship it exists for (VTI-KEY-005, VTI-KEY-006,
+VTI-KEY-190).</p>
 <p><em>Rationale for VTI-KEY-190 to VTI-KEY-193.</em> The requirements in <em>Key Roles and
 Assurance Levels</em> and <em>Key Custody, Rotation and Recovery</em> protect artefacts
 that third parties rely on without contacting the signer, and a service that
@@ -3056,9 +3140,9 @@ undo the separation without changing a single document; reusing it across
 identities would make the compromise of one identity the compromise of another,
 and would link the two for every observer.</p>
 <p><em>Rationale for VTI-KEY-074.</em> Extension is made safe the same way the capability
-registry makes it safe (D6): a role nobody recognises confers nothing. The
-failure this closes is the verifier that, not recognising a role, falls back to
-the relationship the method appears in and so treats it as whatever that
+registry makes it safe (VTI-ACL-032): a role nobody recognises confers nothing.
+The failure this closes is the verifier that, not recognising a role, falls back
+to the relationship the method appears in and so treats it as whatever that
 relationship ordinarily means.</p>
 <p><em>Rationale for VTI-KEY-075.</em> An operational request that invokes authority at
 a peer — a Trust Task request, as opposed to a response — is signed with an
@@ -10014,7 +10098,13 @@ delay again from that time.</p>
 <p><strong>VTI-HCP-024</strong> — A VTA MUST keep, for every identifier ever on the list, each
 period it was listed, who added and who removed it, and any mark that its key
 was compromised from a stated time, and MUST NOT delete that history. A mark
-MUST only ever move earlier.</p>
+MUST only ever move earlier. A listed identifier MAY mark its own key at once.
+A mark on another listed identifier’s key MUST be accepted only from an
+identifier in the list, and MUST take effect only after the delay, and with
+the cancellation, that VTI-HCP-022 sets for removing that identifier; while it
+is pending, entries are not withheld under VTI-HCP-025 on its account. A VTA
+MUST refuse a mark that would leave no listed identifier unmarked once every
+pending mark and removal took effect.</p>
 <p><strong>VTI-HCP-025</strong> — An entry whose current version was written by a listed
 identifier at or after the time its key is marked compromised from MUST be
 withheld from every Context Client until the principal confirms it from an
@@ -11060,16 +11150,28 @@ left. The two are separable, and this requirement says so.</p>
 <p><strong>VTI-MEM-040</strong> — Membership MUST expire unless renewed, and renewal MUST NOT
 extend membership beyond the maximum the community’s policy permits.</p>
 <p><strong>VTI-MEM-041</strong> — Rotation of a member’s identifier MUST preserve their
-membership state, and MUST require proof of control of the new identifier.</p>
+membership state, MUST be requested by the member under their current
+membership identifier — a request signed by it, over a session established as
+it — and MUST require proof of control of the new identifier, bound to that
+request. A rotation request lacking either proof MUST be refused.</p>
 <p><strong>VTI-MEM-042</strong> — Rotation MUST NOT be usable to transfer membership to a
-different subject.</p>
+different subject. Where the current identifier can no longer sign (its key is
+lost or compromised), a VTC MUST NOT rotate on the new identifier’s proof
+alone: it MUST treat the request as recovery, requiring the vetting or
+administrative approval the community’s policy sets for admitting the member,
+and MUST audit it as such (VTI-MEM-043).</p>
 <p><strong>VTI-MEM-043</strong> — A VTC MUST audit renewal and rotation, recording both the
 previous and the new identifier in the case of rotation.</p>
 <p><em>Rationale for VTI-MEM-042.</em> Rotation and transfer look identical on the wire —
 the same operation, a new identifier — and differ in whether the same person is
 on the other end of it. Requiring proof of control from the new identifier does
-not by itself distinguish them, so the prohibition is stated separately: a
-community that permits transfer by rotation has a membership that can be sold.</p>
+not by itself distinguish them, so VTI-MEM-041 also requires the current
+identifier to request the rotation, and VTI-MEM-042 sends a rotation the
+current identifier cannot sign through recovery. This does not stop a member
+who holds both keys from handing their membership on — nothing on the wire can
+— but it does stop a party who holds only a new key, and makes every rotation
+attributable to the identifier it replaces: a community that permits transfer
+by rotation has a membership that can be sold.</p>
 <!-- file: 12a-vtc-directory.md -->
 <h2 id="the-community-directory-and-groups" tabindex="-1"><a class="toc-anchor d-print-none" href="#the-community-directory-and-groups">§</a> The Community Directory and Groups</h2>
 <p>This section is normative.</p>
@@ -15915,7 +16017,11 @@ section 5, for the trigger link handle (VTI-LNK-033); base32, section 6, for
 the claim check (VTI-LNK-115).
 <a href="https://datatracker.ietf.org/doc/html/rfc4648">https://datatracker.ietf.org/doc/html/rfc4648</a></li>
 <li>[FIPS-180-4] <em>Secure Hash Standard (SHS)</em> — SHA-256, for the claim check
-(VTI-LNK-115). <a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final">https://csrc.nist.gov/pubs/fips/180-4/upd1/final</a></li>
+(VTI-LNK-115) and the approval digest (VTI-APV-004).
+<a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final">https://csrc.nist.gov/pubs/fips/180-4/upd1/final</a></li>
+<li>[RFC 8785] <em>JSON Canonicalization Scheme (JCS)</em> — the serialisation over
+which an approval digest is computed (VTI-APV-004).
+<a href="https://datatracker.ietf.org/doc/html/rfc8785">https://datatracker.ietf.org/doc/html/rfc8785</a></li>
 <li>[RFC 9110] <em>HTTP Semantics</em> — that a client sends no fragment in a request or
 in <code>Referer</code>, and that a redirect without a fragment carries the original one
 (VTI-LNK-010, VTI-LNK-083). <a href="https://datatracker.ietf.org/doc/html/rfc9110">https://datatracker.ietf.org/doc/html/rfc9110</a></li>
@@ -16474,6 +16580,16 @@ Control and Authority chapter.</p>
 <td><code>expiresAt</code></td>
 <td>when the entry stops conferring</td>
 <td>evaluated at every decision (VTI-ACL-004)</td>
+</tr>
+<tr>
+<td><code>delegator</code></td>
+<td>optional; makes the entry a delegation acting for the named subject’s entry</td>
+<td>lapses with the delegating entry’s authority (VTI-ACL-071)</td>
+</tr>
+<tr>
+<td><code>redelegate</code></td>
+<td>optional; whether a delegation may be re-delegated</td>
+<td>absent means not permitted (VTI-ACL-073)</td>
 </tr>
 <tr>
 <td><code>createdAt</code> / <code>createdBy</code></td>
@@ -17521,10 +17637,10 @@ different thing from a requirement that is met.</p>
 <td>The earlier records leave the trail at the retention sweep, behind its watermark, and nothing else removes them. A node that must honour an erasure of one of those keys before then can only shorten retention. The rule that a non-DID resource is not personal data is still applied to the node’s other actions, and has not been established for each of them</td>
 </tr>
 <tr>
-<td>VTI-KEY-006 <em>(observed)</em></td>
-<td>A client identifier is not reused across trust contexts</td>
-<td>A client holds one identifier per node it is enrolled with, used in every context that entry is scoped to</td>
-<td>Derive a client identifier per context, or scope a client to one context. Until then a node can link a client’s activity across every context it reaches, and so can anything that observes two of them</td>
+<td>VTI-KEY-006 <em>(observed; re-filed 2026-12-22)</em></td>
+<td>A client identifier is not presented beyond the node it is enrolled with, and a client uses a distinct identifier at each node</td>
+<td>A client holds one identifier per node it is enrolled with, used in every context that entry is scoped to, which VTI-KEY-006 as amended permits (it was recorded against a requirement for one identifier per context). Whether a client ever presents that identifier to another node or party has not been established</td>
+<td>Establish; close the entry if a client’s identifier never leaves the node it is enrolled with</td>
 </tr>
 <tr>
 <td>VTI-KEY-013, VTI-TRN-026, VTI-APV-013 <em>(open)</em></td>
@@ -18235,8 +18351,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-23T02:56:02.608Z">
-                            Generated: 2026-12-23T02:56:02.608Z
+                        <time class="timestamp" datetime="2026-12-23T02:59:22.221Z">
+                            Generated: 2026-12-23T02:59:22.221Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
