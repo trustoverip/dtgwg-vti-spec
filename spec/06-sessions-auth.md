@@ -46,13 +46,17 @@ expiry.
 **VTI-SES-005** — A node MUST limit the number of outstanding challenges per
 subject.
 
-**VTI-SES-006** — A node MUST refuse to issue a challenge to a subject with no
-effective access control entry.
+**VTI-SES-006** — A node MUST NOT establish a session, or persist standing, for
+a subject with no effective access control entry.
 
-**VTI-SES-007** — The refusal required by VTI-SES-006 MUST NOT be
-distinguishable, by an unauthenticated caller, from the other refusals a
-challenge request can produce. A node MUST NOT disclose whether an entry exists
-for a subject to a caller that has not authenticated as that subject.
+**VTI-SES-007** — A challenge endpoint MUST answer every syntactically valid
+request without disclosing to an unauthenticated caller whether an access
+control entry exists for the named subject — either by returning an
+indistinguishable challenge that can be redeemed at authentication only if an
+effective entry exists, or by returning a uniform response. Refusal for want of
+an effective entry MUST occur no earlier than authentication (VTI-SES-010) and
+MUST NOT be distinguishable without demonstrating control of the subject's
+private key.
 
 *Rationale for VTI-SES-007.* A challenge endpoint that answers differently for
 a known and an unknown subject is an enumeration oracle: an attacker who can
@@ -140,3 +144,35 @@ session that does not demonstrate that key.
 
 **VTI-SES-043** — A node MUST be able to enumerate the sessions active for a
 subject, and MUST be able to terminate them collectively.
+
+### Delegated portal and session signing keys
+
+A browser portal or lightweight surface often acts for a principal or member
+during one signed-in session without holding their long-term identity key.
+
+**VTI-SES-044** — Where an authentication exchange permits a principal or member
+to authorize a session-bound delegated signing key (such as an `auth/oob`
+`signingScope` grant), a node MAY accept documents signed by that key on the
+subject's behalf only for the non-administrative operation families the
+authorization explicitly names, and only while the session that armed it remains
+live. Terminating the session MUST revoke the delegated key's standing at once.
+
+**VTI-SES-045** — A node MUST NOT accept a delegated portal or session signing
+key for:
+
+1. any administrative, moderator, facilitator, host or resource-management
+   operation, or any operation that confers, widens or revokes another party's
+   authority;
+2. satisfying a step-up, consent, key-role approval or confirmation requirement
+   (VTI-APV-015, VTI-KEY-183, VTI-KEY-235);
+3. authorizing a payment without the subject's own bound re-authentication
+   factor (VTI-PAY-116), or enrolling a payment approval device (VTI-PAY-130,
+   VTI-PAY-133); or
+4. requesting an election ticket or casting a ballot (VTI-VOT-022, VTI-VOT-030).
+
+*Rationale for VTI-SES-044 and VTI-SES-045.* Defining the ceiling of a
+session-delegated browser key once keeps every application surface — boards,
+badges, events, resources and payments — on one security boundary: a compromised
+browser tab can exercise routine member reads and submissions within the armed
+session, and can never escalate to administration, approvals, secret ballots or
+unapproved spending.

@@ -1,10 +1,14 @@
 ## The Verifiable Trust Network
 
-This section is normative, and specifies a node that has no implementation at
-the time of publication. The requirements are stated so that a first
-implementation has something to build against. One structural question — whether
-a VTN is a distinct node type or a VTC operating in a curation role — is open,
-and is recorded at the end of the chapter rather than settled in it.
+This section is normative.
+
+A **Verifiable Trust Network (VTN)** is a [[ref: VTC]] operating in the
+**network curation role** (the `Network` conformance profile). Rather than
+introducing a third runtime node binary beside the VTA and VTC, a VTN uses the
+exact provisioning, key-role custody, access-control, approval, credential,
+notification and registry substrate of a VTC (*The Verifiable Trust Community*),
+configured to publish one-sided or acknowledged curation [[ref: listing]]s of
+communities and other networks.
 
 ### In plain terms
 
@@ -40,11 +44,11 @@ Registries chapter, and issues and presents under the Credentials chapter.
 
 ### Position in the architecture
 
-| Node | Decides | Unit of decision | Sides required |
+| Role | Decides | Unit of decision | Sides required |
 |---|---|---|---|
 | **VTA** | keys, contexts, delegated authority | one principal's own affairs | one — its own |
-| **VTC** | admission, membership state, recognition | one subject at a time | two — both parties agree |
-| **VTN** | which communities and networks it lists | a whole community at a time | one — the network alone |
+| **VTC (membership role)** | admission, membership state, recognition | one subject at a time | two — both parties agree |
+| **VTN (VTC curation role)** | which communities and networks it lists | a whole community at a time | one — the network alone |
 
 A VTN sits above the VTC in **aggregation**, not in **authority**. It is not a
 parent of the communities it lists. It grants them nothing, and removing a
@@ -63,8 +67,11 @@ discovery cheap without making recognition transitive.
 
 ### Ownership and governance
 
+A VTN satisfies all core VTC requirements (`VTI-VTC-001` through `VTI-VTC-043`)
+together with the curation governance requirements below.
+
 **VTI-VTN-001** — A VTN MUST be provisioned on an existing VTA and MUST derive
-its identity from it.
+its identity from it (VTI-VTC-001).
 
 **VTI-VTN-002** — A VTN MUST have an identified owner, and MUST publish a
 governance framework stating the criteria for listing, the criteria for
@@ -72,15 +79,17 @@ removal, and the means by which a listed party may contest an entry concerning
 it.
 
 **VTI-VTN-003** — A VTN's identifier MUST be resolvable by a party with no prior
-relationship to the network, using a method satisfying VTI-KEY-001.
+relationship to the network, using a method satisfying VTI-KEY-001
+(VTI-VTC-003).
 
 **VTI-VTN-004** — A VTN MUST express its own roles, capabilities, approve scope
 and approval rules using the model defined in the Access Control and Authority
 and the Approvals, Consent and Step-Up chapters, and MUST NOT define a parallel
-model.
+model (VTI-VTC-020).
 
 **VTI-VTN-005** — An administrative action on the network MUST be subject to the
-approval requirements of the Approvals, Consent and Step-Up chapter.
+approval requirements of the Approvals, Consent and Step-Up chapter
+(VTI-VTC-021).
 
 *Rationale for VTI-VTN-002.* A curated set is a published assertion about other
 parties, made without their agreement. The owner is what makes such an
@@ -252,31 +261,21 @@ members, by a party that never admitted them and answers to nobody for it. A
 network's remedy against a community it disapproves of is to stop listing it,
 publicly and under its stated criteria, and that remedy is sufficient.
 
-### The open question: one node type or two
+### Architectural resolution: curation as a VTC role
 
 This subsection is informative.
 
-A VTN and a VTC share most of their surface. Both have an owner and a
-governance framework, both are provisioned on a VTA, both publish and answer
-lookups, both issue and receive credentials, and both have something that looks
-like joining. The differences are narrow: a VTN's relationships may be
-one-sided, and it aggregates at a coarser grain.
-
-Whether that is enough to make the VTN a distinct node type, or whether a VTN
-is better understood as a VTC operating in a curation role — one-sided listing
-enabled, per-subject admission unused — is not settled.
-
-| If the resolution is | Then |
-|---|---|
-| **A distinct node type** | Its own conformance target and its own tests; the two node specifications may diverge freely where the roles differ. The cost is two implementations of a largely shared surface, and the drift between them. |
-| **A role of the VTC** | One implementation and one test suite, with curation as a configured mode. The cost is that every requirement holding for one role and not the other becomes conditional, and a reader must establish which role is in force before any requirement binds. |
-
-The requirements above are written so that either resolution is reachable: they
-state what a network must do, not what it must be built out of. The `VTN`
-requirement area is allocated, and the conformance target is marked provisional
-until the question is closed. Should the working group settle on the second
-answer, the requirements survive with their identifiers and bind a VTC
-operating in the curation role.
+Earlier drafts left open (Decision D9) whether a VTN should be specified as a
+third standalone node type or as a VTC operating in a curation role. Because a
+VTN and a VTC share identical VTA provisioning, key assurance levels, ACE/APV
+authority, audit, notification relay, credential issuance and trust-registry
+publication — differing only in enabling one-sided coarse-grained listings
+(VTI-VTN-010 – 013) alongside optional bilateral membership (VTI-VTN-014) —
+this specification models the VTN as the optional `Network` conformance profile
+of a VTC. This avoids maintaining two nearly identical node implementations and
+allows an association to curate external communities one-sidedly while also
+admitting bilateral member organisations on the same node when its governance
+framework provides for both.
 
 ### Illustrations
 

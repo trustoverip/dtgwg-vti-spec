@@ -31,7 +31,11 @@ outcome.
 **VTI-AUD-003** — A node MUST audit refusals as well as successful actions.
 
 **VTI-AUD-004** — The audit trail MUST be tamper-evident: an observer MUST be
-able to detect the modification or removal of a previously recorded event.
+able to detect the modification or removal of a previously recorded event. A
+node whose identity is at key assurance level 2 or 3 SHOULD periodically sign
+audit checkpoints with its `operational` key (VTI-KEY-081) or anchor them with a
+witness outside the host's protection boundary, so that transient host access or
+an offline write (VTI-VTC-023) cannot silently rewrite prior audit history.
 
 **VTI-AUD-005** — An audit record MUST NOT embed personal data in a form that
 cannot later be erased. Where a record must refer to personal data, it MUST do

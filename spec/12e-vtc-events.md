@@ -317,18 +317,15 @@ only to those who have a place keeps the event's existence and its door apart.
 ### Hosts
 
 **VTI-EVT-070** — The member who creates an event MUST be its first host. A host
-of an event MAY appoint another active member a host of that event. An
-appointment MUST be `vtc.events.manage` qualified by that one event and nothing
-else, written as a grant on the appointee's access control entry that names its
-appointer (VTI-ACL-070, VTI-ACL-072), beside any role the entry holds and never
-inside it, so that a member who holds no administrative role MAY be appointed.
+of an event MAY appoint another active member a host of that event as a
+resource-qualified appointment (`vtc.events.manage` qualified by that event)
+under VTI-VTC-053.
 
-**VTI-EVT-071** — A VTC MUST refuse an appointment its appointer does not cover
-when it is written (VTI-ACL-071), and one of a party who is not an active member
-or already hosts the event.
+**VTI-EVT-071** — A VTC MUST enforce VTI-VTC-053 on host appointments and MUST
+also refuse an appointment of a party who already hosts the event.
 
-**VTI-EVT-072** — A host MAY end their own appointment, and a party with the
-authority of VTI-EVT-013 over the event's calendar MAY end any host's. A VTC MUST
+**VTI-EVT-072** — Ending a host appointment MUST follow VTI-VTC-054, with
+calendar authority under VTI-EVT-013 serving as the covering scope; a VTC MUST
 refuse to end the last host's appointment while the event is published.
 
 **VTI-EVT-073** — The hosts of an event MAY change it, publish it, cancel it,
@@ -336,11 +333,8 @@ delete it while it is a draft, decide its pending registrations, and remove a
 registration. A host deciding or removing a registration MAY give a note, which a
 VTC MUST show to the registrant.
 
-**VTI-EVT-074** — A VTC MUST withdraw every appointment to an event when the
-event is deleted, and every appointment a member holds when they depart. When an
-appointment's appointer departs, a VTC MUST put the appointment to the
-community's administrators for review as VTI-BRD-092 requires of a board's
-facilitators.
+**VTI-EVT-074** — Withdrawal and departed-appointer review of host appointments
+MUST follow VTI-VTC-055.
 
 ### Policy and reports
 
@@ -386,15 +380,14 @@ still exist to answer for, a record of its own.
 
 ### Members' acts and the portal
 
-**VTI-EVT-095** — A member's acts under this chapter — reading calendars and
+**VTI-EVT-095** — A member's own acts under this chapter — reading calendars and
 events, registering, changing and withdrawing a registration, reading access
-details, reading their own registrations, and reporting an event — MUST each be a
-document signed as the member. A member portal that holds a key the member
-authorized to sign for them for this chapter's tasks (`auth/oob` `signingScope`)
-MAY sign them with it, for the session that authorization arms, as VTI-BRD-050
-allows for a board. A VTC MUST NOT accept such a key for creating, changing,
-publishing, cancelling or deleting a calendar or an event, for deciding or
-removing a registration, or for appointing or ending a host.
+details, reading their own registrations, and reporting an event — MUST each be
+a document signed as the member, and MAY be signed by a session-bound delegated
+portal signing key under VTI-SES-044. Under VTI-SES-045, a VTC MUST NOT accept
+such a key for creating, changing, publishing, cancelling or deleting a
+calendar or an event, for deciding or removing a registration, or for
+appointing or ending a host, door-staff, speaker or meeting role.
 
 ### Invitations
 
@@ -542,38 +535,33 @@ events exist for which partner.
 
 ### An event's own identity
 
-**VTI-EVT-140** — An event MAY have an identifier of its own, chosen when the
-event is created and fixed for its life. An event without one MUST have every
-artefact issued for it — a ticket (VTI-EVT-170), an attendance record — issued
-by the community.
+**VTI-EVT-140** — An event MAY have a delegated community sub-identity of its
+own (VTI-VTC-050 – VTI-VTC-052), chosen when the event is created and fixed for
+its life. An event without one MUST have every artefact issued for it — a
+ticket (VTI-EVT-170), an attendance record — issued by the community.
 
-**VTI-EVT-141** — An event's identifier MUST be created by the VTA the community
-is provisioned on, as a group's is (VTI-DIR-080), from a template of the kind
-`vtc-event`. The VTC MUST NOT hold its keys, MUST obtain every artefact signed
-under it by a signing request to that VTA, and MUST NOT record the event as
-having an identifier before the identifier exists. The identifier MUST be
-published where the community publishes the identifiers it mints for its
-groups.
+**VTI-EVT-141** — An event's identifier MUST satisfy VTI-VTC-050 (minted on the
+community's VTA from a `vtc-event` template before the event is recorded as
+having one, with VTA-held keys) and MUST be published where the community
+publishes its delegated sub-identities.
 
-**VTI-EVT-142** — The community MUST authorize an event's identifier to issue
-by an authorization credential, issued by the community to the identifier,
-which is an attestation artefact of the community (VTI-KEY-080) with a status in
-the community's revocation list. The community MUST revoke it when the event is
-cancelled, deleted or archived, and a verifier MUST treat every artefact the
-identifier issued as void from the time it is revoked.
+**VTI-EVT-142** — The community MUST authorize an event's identifier under
+VTI-VTC-052 (VTI-KEY-080, VTI-CRD-014), revoking the authorization credential
+when the event is cancelled, deleted or archived; a verifier MUST treat every
+artefact the identifier issued as void from revocation.
 
-**VTI-EVT-143** — An event's identifier document MUST NOT carry the event's
-title, its description, its place or anything else that identifies it or its
-registrants, and MUST NOT advertise a transport at which the community does not
-serve it (VTI-KEY-050).
+**VTI-EVT-143** — An event's identifier document MUST satisfy VTI-VTC-051: no
+title, description, place or registrant metadata, and no unserved transport
+(VTI-KEY-050).
 
 **VTI-EVT-144** — A series of events MUST have at most one identifier, shared by
 every occurrence, and MUST NOT be given one per occurrence.
 
 **VTI-EVT-145** — An event's identifier MAY sign the tickets and attendance
-records of its event, and nothing else. A VTC MUST NOT read anything an event's
-identifier signed in an authorization decision (VTI-EVT-002), and a grant held
-at an event's identifier confers nothing beyond that event.
+records of its event, and nothing else; under VTI-VTC-052, a VTC MUST NOT read
+anything an event's identifier signed in an authorization decision
+(VTI-EVT-002), and a grant held at an event's identifier confers nothing beyond
+that event.
 
 *Rationale for VTI-EVT-140 and VTI-EVT-144.* An identifier is created, published
 and revoked; most events — a weekly meetup — need none, and one per occurrence
@@ -621,9 +609,10 @@ satisfying a rule written for members.
 
 ### Check-in
 
-**VTI-EVT-160** — An event's hosts MAY appoint door staff: a capability
-`vtc.events.checkin` qualified by the event. Door staff MUST be able to record
-check-ins for that event and see the names its hosts see, and nothing else.
+**VTI-EVT-160** — An event's hosts MAY appoint door staff as a
+resource-qualified appointment (`vtc.events.checkin` qualified by the event,
+VTI-VTC-053 – VTI-VTC-055). Door staff MUST be able to record check-ins for
+that event and see the names its hosts see, and nothing else.
 
 **VTI-EVT-161** — Door staff MUST obtain a **door challenge** from the community
 for the event: a fresh random value of at least 128 bits, bound to the event,
@@ -819,86 +808,54 @@ calendars; keeping them, marked cancelled, is what a registrant expects to see.
 
 ### Anonymous registration
 
-**VTI-EVT-210** — An event MAY have the roster setting `anonymous`, fixed when it
-is published (VTI-EVT-051), only where the community runs a predicate credential
-system [PCS] for its members, as it may for voting (VTI-VOT-020). Under `anonymous`,
-a registration MUST name no member: a VTC MUST hold, for each registration, a tag
-(VTI-EVT-213) and the registration's state and number of guests, and nothing that
-identifies the registrant. The event's hosts and the community MUST see a count
-only, as every other registrant does.
+Anonymous registration, anonymous event-board participation, anonymous feedback
+forms and anonymous session-seat reservations instantiate the shared PCS
+anonymous class attestation ceremony defined in *Credentials and Presentations*
+(VTI-CRD-050 – VTI-CRD-054).
+
+**VTI-EVT-210** — An event MAY have the roster setting `anonymous`, fixed when
+published (VTI-EVT-051), only where the community runs a predicate credential
+system [PCS] (VTI-CRD-050). Under `anonymous`, a registration names no member:
+a VTC holds only the scoped tag (VTI-EVT-213, VTI-CRD-051), registration state
+and guest count, and shows hosts and registrants a count only.
 
 **VTI-EVT-211** — The audience of an `anonymous` event MUST be the community's
-active members or the members of named groups (VTI-EVT-020), and nothing a member
-cannot prove anonymously: a VTC MUST refuse an `anonymous` event whose audience
-names roles, a rule, partner communities or guests.
+active members or the members of named groups (VTI-EVT-020); a VTC MUST refuse
+an `anonymous` event whose audience names roles, a rule, partner communities or
+guests.
 
 **VTI-EVT-212** — A community offering anonymous registration MUST issue each
-active member, by blind issuance, a class credential for the membership and one
-for each group the member belongs to, under class labels shared by every holder —
-one per class and period, never one per member — and MUST state the length of a
-period. A member's agent MUST obtain them again for each period, and a VTC MUST
-NOT issue a credential for a period to a party that is not then an active member
-of the class. The key a member's agent holds for these credentials MUST be
-derived for this purpose alone, never the key it holds for hidden vetting.
+active member, by blind issuance under VTI-CRD-050, a class credential for the
+community membership and one for each group the member belongs to, under shared
+per-class, per-period labels of a stated period length, using an agent key
+derived for this purpose alone (never a hidden-vetting key).
 
-**VTI-EVT-213** — When an `anonymous` event is published, a VTC MUST make it an
-identity in the predicate credential system, used for that event alone, and show
-it with the event. A registration MUST carry an attestation, made by the member's
-agent with a credential for a live class of the event's audience, to the event's
-identity; its tag — determined by the member's key and the event's identity, the
-same for one member at one event and unlinkable between events — MUST be the
-registration's only identifier. A VTC MUST verify the attestation under its own
-verification key, MUST check that its class is a live class of the event's
-audience, and MUST keep one registration per tag.
+**VTI-EVT-213** — On publishing an `anonymous` event, a VTC MUST assign it a
+dedicated PCS scope identity and advertise it with the event; each registration
+MUST carry a PCS attestation (VTI-CRD-051) for a live class of the event's
+audience, whose deterministic scoped tag is the registration's sole identifier
+(at most one registration per tag).
 
-**VTI-EVT-214** — An attestation MUST be bound to the operation it is sent with:
-to the event, the operation's name, and the identifier and signer of the document
-that carries it. A document carrying one MUST be signed by a key made for that
-document alone, and SHOULD be sent from a connection that does not identify the
-member, after a pause, as a ballot is cast (VTI-VOT-004). A VTC MUST refuse an
-attestation that was carried before.
+**VTI-EVT-214** — Each attestation MUST satisfy VTI-CRD-052: bound to the event,
+operation name, document identifier and single-use document signer, sent over a
+non-identifying connection, and refused on replay.
 
-**VTI-EVT-215** — A registrant MUST change, withdraw from or check in to an
-`anonymous` event with a fresh attestation carrying the same tag. A check-in's
-attestation MUST also be bound to the door's challenge (VTI-EVT-161).
+**VTI-EVT-215** — Changing, withdrawing or checking in to an `anonymous` event
+requires a fresh attestation carrying the same scoped tag (VTI-CRD-051), with a
+check-in attestation also bound to the door challenge (VTI-EVT-161).
 
 **VTI-EVT-216** — An `anonymous` event MUST NOT take registrations by approval,
-MUST NOT ask questions, MUST NOT issue tickets, and MUST NOT name an attendance
-badge; its registrations MUST NOT count toward any member's attendance
-(VTI-EVT-183).
+ask questions, issue tickets, name an attendance badge, or count toward
+attendance (VTI-EVT-183).
 
-**VTI-EVT-217** — A VTC MUST refuse to publish an `anonymous` event unless the
-number of members holding a credential for a live class of its audience in the
-current period is at least the community's floor, which MUST NOT be below 10, and
-MUST show that number with the event.
+**VTI-EVT-217** — Under VTI-CRD-053, a VTC MUST refuse to publish an `anonymous`
+event unless at least the community's crowd floor (never below 10) holds a live
+class credential for its audience in the current period, and MUST show that
+count with the event.
 
-**VTI-EVT-218** — A VTC MUST show, with an `anonymous` event, the length of the
-community's period, since a party that stops being a member keeps a credential
-until its period ends.
-
-*Rationale for VTI-EVT-211.* A member can prove anonymously only what a credential
-they hold says; the community issues credentials for its membership and its
-groups. A role or a rule over a member's records would have to be checked against
-the member, which is what anonymity forbids.
-
-*Rationale for VTI-EVT-213.* The tag gives the event exactly what it needs and no
-more: the same member cannot register twice, because their second attestation
-carries the same tag; their registration can be changed, because they can make
-the tag again; and nothing ties it to another event, because the tag for another
-event is unrelated to it.
-
-*Rationale for VTI-EVT-214.* A registration sent over the member's own session, or
-signed by a key the community knows to be theirs, would name them however
-anonymous its contents. The binding to the document stops a captured attestation
-being replayed for another operation.
-
-*Rationale for VTI-EVT-217.* An anonymous registration hides one member among the
-holders of the class. Among three, it hides little; the floor and the number shown
-let every registrant judge how well hidden they are.
-
-*Rationale for VTI-EVT-218.* Credentials are revoked by their period running out,
-not one by one: a member who leaves can still register, anonymously, until their
-period ends. Saying so is part of the event's promise.
+**VTI-EVT-218** — A VTC MUST show the community's class-credential period length
+with an `anonymous` event, since a departed member retains their current-period
+credential until that period ends.
 
 ### Persona registration
 
@@ -1023,10 +980,9 @@ leaves stays registered and stays hidden from everyone outside the room.
 
 **VTI-EVT-250** — A board's audience MAY be an event: its registrants who are
 `going` and its hosts, as the VTC's records stand at the time of a read. This
-widens VTI-BRD-003, and arrives with `vtc/boards` 0.2: a board set or read under
-0.1 cannot carry it. An election that such a board starts for an idea MUST be
-enfranchised by roll rule `listed`, naming the registrants going when the idea is
-accepted.
+widens VTI-BRD-003 (carried by the minimum `vtc/boards` version in Appendix J).
+An election that such a board starts for an idea MUST be enfranchised by roll
+rule `listed`, naming the registrants going when the idea is accepted.
 
 **VTI-EVT-251** — On an event whose roster is `hidden`, a VTC MUST show the
 board's ideas and notes without their authors to everyone but the event's hosts
@@ -1084,12 +1040,10 @@ meeting's room, or an `https` page). Only the meeting's chair, its secretary and
 its hosts MAY change it, and a VTC MUST NOT change it once the meeting is
 cancelled.
 
-**VTI-EVT-257** — A meeting MAY have one chair and one secretary, each appointed by
-a host from the community's active members. A VTC MUST record each appointment as
-it records a host's (VTI-EVT-070 – 074) — a grant on the holder's access-control
-entry of `vtc.events.chair` or `vtc.events.secretary` qualified by the meeting,
-naming the host who appointed them, withdrawn with the meeting's appointments —
-and never as a field of the meeting. A holder MAY end their own appointment.
+**VTI-EVT-257** — A meeting MAY have one chair and one secretary, each appointed
+by a host from the community's active members as a resource-qualified
+appointment (`vtc.events.chair` or `vtc.events.secretary` qualified by the
+meeting) under VTI-VTC-053 – VTI-VTC-055, and never as a field of the meeting.
 
 **VTI-EVT-258** — A meeting's roll call MUST be its check-ins (VTI-EVT-160 – 166),
 and a VTC MUST NOT keep a list of those present beside them.
@@ -1484,8 +1438,8 @@ to keep a limited room fair.
 ### Operations
 
 *This subsection is informative.* The operations of this chapter are the
-`vtc/events/*` Trust Tasks (0.1, and 0.2 where invitations and partners changed
-an event's or a registration's shape):
+`vtc/events/*` Trust Tasks (minimum companion versions for extended task shapes
+are tabulated in Appendix J):
 
 | Operation | Requirements |
 |---|---|
@@ -1538,13 +1492,4 @@ an event's or a registration's shape):
 | `vtc/events/update` 0.4 (`sessionOutsideEvent`) | VTI-EVT-300 – 301 |
 | `vtc/events/speakers/appoint`, `accept`, `decline`, `remove`, `list` | VTI-EVT-305 – 307 |
 | `vtc/events/sessions/seats/reserve`, `seats/release` | VTI-EVT-308, 310 |
-| `vtc/events/sessions/seats/anonymous/reserve`, `anonymous/release` and `vta/pcs/member/attest` 0.2 (`seatReserve`, `seatRelease`) | VTI-EVT-309 – 310 |
-
-### Later phases
-
-*This subsection is informative.* These are designed but not yet specified; a
-later revision of this chapter states them normatively:
-
-- **Booking pages**: a member's page where others book time with them, with
-  rules per tier.
-- **Events hosted by a person** from their own VTA.
+| `vtc/events/sessions/seats/anonymous/reserve`, `anonymous/release` and `vta/pcs/member/attest` (`seatReserve`, `seatRelease`) | VTI-EVT-309 – 310 |

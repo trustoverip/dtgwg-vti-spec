@@ -19,17 +19,26 @@ two plausible owners is a decision that gets made twice, differently.
 
 ### What this chapter defines
 
-This chapter specifies the community node: what it is, how it is stood up, and
-which authority decisions belong to it rather than to the VTA beneath it.
+This chapter specifies the community node: what it is, how it is stood up,
+which authority decisions belong to it rather than to the VTA beneath it, and
+the shared sub-identity and resource-appointment primitives its optional
+features reuse.
 
-It is the first of four chapters on the community. What a community does once
-it is stood up is specified in the three that follow the Verifiable Trust
-Network chapter: Membership Lifecycle and Community Credentials, for how a
-subject becomes, remains and ceases to be a member; The Community Directory and
-Groups, for how members find each other and how the community organises them;
-and Trust Registries and Cross-Community Recognition, for what a community
-publishes and how communities recognise each other. An implementer of the VTC
-target needs all four, the third only where it offers a directory or groups.
+Together with *Membership Lifecycle and Community Credentials* (how a subject
+becomes, remains and ceases to be a member) and *Trust Registries and
+Cross-Community Recognition* (what a community publishes and how communities
+recognise each other), this chapter defines the **core community surface**
+required of every VTC (`Community` and `Registries` profiles). Eight optional
+community profiles layer on top without altering the authority model:
+
+- *The Verifiable Trust Network* (`Network` profile): operating a VTC in the
+  one-sided network curation role;
+- *The Community Directory and Groups* (`Directory` profile): member cards,
+  introductions, groups and room bindings;
+- *Community Voting*, *Community Boards* and *Community Badges* (`Voting`,
+  `Boards` and `Badges` profiles); and
+- *Community Events*, *Community Booking Pages* and *Community Resources*
+  (`CommunityEvents` profile).
 
 ### Provisioning and dependency
 
@@ -53,7 +62,8 @@ and MUST record each under the identity it presented (VTI-KEY-164).
 either form of a `did:webvh` log as VTI-KEY-169 provides, and MUST let a member
 or an administrator migrate their standing to the other form of the same log on
 a request they sign in that form, as it lets them rotate their DID, without
-vetting them again. A VTC MUST NOT switch its own identity's form (VTI-KEY-168).
+vetting them again. A VTC's own durable identity keeps the canonical form chosen
+at creation (VTI-KEY-165).
 
 ### Which authority lives where
 
@@ -136,6 +146,66 @@ what is stored, and no control inside the node can prevent it; that is the
 recovery path when every administrator is lost. What the node can do is make
 the change impossible to miss, so that the administrators' trust in the
 community is placed knowing what was done to it.
+
+### Delegated community sub-identities
+
+Several optional community profiles mint dedicated identifiers for community
+sub-scopes — such as a community group (VTI-DIR-080) or an event with its own
+identity (VTI-EVT-140) — so third parties can verify artefacts issued for that
+sub-scope without the VTC holding signing keys.
+
+**VTI-VTC-050** — Whenever a VTC mints a dedicated identifier for a community
+sub-scope, that identifier MUST be created on the VTA the VTC is provisioned on
+before the sub-scope is recorded. The VTC MUST NOT hold the sub-identity's
+keys, and MUST obtain every artefact signed under that identifier by a signing
+request to its VTA, held with the custody VTI-KEY-110 and VTI-KEY-111 require
+at the community's own key assurance level (VTI-VTC-041).
+
+**VTI-VTC-051** — A delegated community sub-identity's identifier document MUST
+NOT carry human-readable names, titles, descriptions, locations, purposes or
+member lists of the sub-scope, and MUST NOT advertise a transport endpoint at
+which the community does not serve that identifier (VTI-KEY-050).
+
+**VTI-VTC-052** — The community MUST authorize a delegated sub-identity to
+issue artefacts by an authorization credential issued by the community to the
+sub-identity (`VTI-KEY-080`), carrying status in the community's shared status
+set (VTI-CRD-014) where revocable ahead of expiry, and MUST revoke that
+authorization credential when the sub-scope is deleted, retired, cancelled or
+archived. A VTC MUST NOT consult any artefact signed by a sub-identity to
+decide internal authorization at the community (VTI-VTC-020).
+
+### Resource-qualified appointments
+
+Optional community profiles frequently delegate management of one resource
+instance — one group, one board, one event, or one meeting role — to an active
+member without making them a community-wide administrator.
+
+**VTI-VTC-053** — An appointment of an active member to manage or act in a role
+for a specific community resource instance MUST be written on the appointee's
+access control entry as a capability qualified by that resource
+(`<kind>:<id>`, VTI-ACL-035), sitting beside any administrative role the entry
+holds and naming its appointer as delegator (VTI-ACL-070 – VTI-ACL-072). A VTC
+MUST refuse an appointment whose appointer does not hold covering authority when
+it is written (VTI-ACL-071) or whose appointee is not an active member.
+
+**VTI-VTC-054** — An appointee MAY end their own appointment at any time. Ending
+another member's appointment MUST require covering authority at an enclosing or
+unqualified scope; peer appointees of the same resource instance MUST NOT end
+one another's appointments.
+
+**VTI-VTC-055** — A VTC MUST withdraw every appointment to a resource instance
+when that resource is deleted, and every appointment a member holds when that
+member departs. When an appointment's appointer departs or loses covering
+authority over the resource, a VTC MUST NOT leave the appointment standing
+unexamined: it MUST put the appointment to eligible administrators for review
+and MUST withdraw it unless an eligible administrator or covering authority
+holder re-adopts it as appointer by the review deadline.
+
+*Rationale for VTI-VTC-050 to VTI-VTC-055.* Defining delegated sub-identities
+and resource-qualified appointments once ensures groups, badges, boards and
+events share identical custody, PII-free DID documents, single-bit revocation,
+peer non-eviction and departed-appointer review without re-deriving a parallel
+delegation model per feature.
 
 ### Governance binding
 

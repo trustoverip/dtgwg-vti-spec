@@ -131,10 +131,21 @@ after its receipt beyond that tolerance, and one whose expiry is not after its
 time of issue.
 
 **VTI-OPS-028** — A document's expiry horizon is thirty days after its time of
-issue. A node MUST NOT refuse a document that states an expiry as stale before
-that document's acceptance end, whatever the node's maximum age. Where a document states an expiry beyond its horizon, the node
-MUST apply the horizon in its place, and MUST NOT refuse the document for
-stating it.
+issue. For an asynchronous store-and-forward operation, or a request from a
+caller with standing, a node MUST NOT refuse a document that states an expiry as
+stale before that document's acceptance end, whatever the node's maximum age;
+where such a document states an expiry beyond its horizon, the node MUST apply
+the horizon in its place and MUST NOT refuse the document for stating it. For a
+synchronous request from a caller without standing, a node MAY clamp the
+acceptance end to its maximum age so that unauthenticated callers cannot force
+long-lived replay retention.
+
+**VTI-OPS-029** — A node MUST retain its record of an accepted document's
+identifier until at least that document's effective acceptance end (VTI-OPS-024,
+VTI-OPS-028), plus the clock-skew tolerance it applies, and the record MUST
+survive a restart of the node. A node MUST bound replay-record storage consumed
+by callers without standing separately from callers with standing (VTI-TRN-029),
+refusing excess unauthenticated traffic rather than evicting live replay records.
 
 *Rationale for VTI-OPS-021.* Transport-level sender authentication and
 document-level proof answer different questions. The first says who opened this
@@ -179,13 +190,8 @@ that document.
 accepted within the acceptance window of VTI-OPS-024.
 
 **VTI-OPS-027** — The record of accepted document identifiers MUST be shared
-across every binding a node exposes. A document accepted on one binding MUST NOT
-be acceptable on another.
-
-**VTI-OPS-029** — A node MUST retain its record of an accepted document's
-identifier until at least that document's acceptance end (VTI-OPS-024), plus
-the clock-skew tolerance it applies, and the record MUST survive a restart of
-the node.
+across every binding and replica a node exposes. A document accepted on one
+binding MUST NOT be acceptable on another.
 
 *Rationale.* Signing a document makes it durable evidence of intent, and
 durable evidence is replayable unless something remembers it. The acceptance
@@ -289,40 +295,52 @@ profile below. The canonical identifier and payload of each is defined by the
 catalogue specification; this table states which operations a node is required
 to have.
 
-`Core` — every node:
+`Core` — every node implementing `Core`:
 
 | Family | Operations |
 |---|---|
-| `discovery` | tasks and versions served; profiles and capabilities claimed |
+| `discovery` | tasks and versions served; profiles and capabilities claimed; acceptance window advertised |
 | `auth` | challenge; authenticate; refresh; terminate |
 | `acl` | create; get; update; delete; list *(scope filter, page)*; swap-key; lift revocation |
 | `contexts` | create; get; list *(scope filter, page)*; delete |
-| `keys` | create; get; list *(page)*; sign; rotate |
-| `credentials` | receive; get; list *(page)*; present; archival lifecycle |
 | `approvals` | list rules; set rule; delete rule; explain; request consent; approve; deny |
 | `audit` | query *(page)* |
+
+`Agent` — a VTA:
+
+| Family | Operations |
+|---|---|
+| `keys` / `dids` | create; get; list *(page)*; sign; attest; rotate; revoke; upgrade; recover |
+| `credentials` | receive; get; list *(page)*; present; archival lifecycle |
 
 `Delivery` — every node that sends:
 
 | Family | Operations |
 |---|---|
-| `delivery` | receipt; status of an outbound message |
+| `delivery` | receipt; status of an outbound message; wake set and wake request *(mediator)* |
 
-`Notifications` — every node that sends, relays or holds notifications
-(Notifications chapter):
+`Notifications` — every node that sends, relays or holds notifications:
 
 | Family | Operations |
 |---|---|
 | `notifications` | notify; relay |
-| `notifications` *(at a VTA, for the principal)* | list *(context filter, page)*; read; dismiss |
+| `notifications` *(at a VTA)* | list *(context filter, page)*; read; dismiss; hand-over; claim, release and list collection; read and update context collection setting |
+| `notifications` *(at a VTC)* | list and read received notifications; decide relay |
 
-`Community` — a VTC:
+`Registries` — a Trust Registry, VTC or VTN:
+
+| Family | Operations |
+|---|---|
+| `registry` | publish; withdraw; look up |
+| `recognition` | challenge; present |
+
+`Community` — a VTC (and optional community profiles, whose operations each
+feature chapter and Appendix J list):
 
 | Family | Operations |
 |---|---|
 | `membership` | request admission; admit; reject; get; list *(page)*; suspend; reinstate; remove *(with disposition)*; renew; rotate |
-| `registry` | publish; withdraw; look up |
-| `recognition` | challenge; present |
+| `network` *(when claiming `Network`)* | list; publish listing; withdraw listing; acknowledge; repudiate |
 
 **VTI-OPS-081** — A node MUST refuse an operation it does not serve using the
 refusal component, naming the condition. It MUST NOT fail silently and MUST NOT
@@ -524,6 +542,18 @@ explanation — an outcome the caller cannot distinguish from an unreachable
 peer, and the most expensive way to learn that two versions did not match.
 
 ### The policy gate
+
+```mermaid
+flowchart LR
+    T["Inbound Binding<br/>(TSP / DIDComm / HTTPS)"] --> W["Document Proof, Window<br/>& Shared Replay Gate"]
+    W --> A["Standing Gate<br/>(Live ACE or External Grant)"]
+    A --> P["Policy Gate<br/>(Step-Up & 2nd-Party Consent)"]
+    P --> H["Operation Handler"]
+    W -. "refusals" .-> AUD["Tamper-Evident Audit"]
+    A -. "refusals" .-> AUD
+    P -. "decisions" .-> AUD
+    H --> AUD
+```
 
 **VTI-OPS-050** — A node MUST evaluate the approval and step-up rules that apply
 to an operation before the operation's handler runs, and MUST reach the same

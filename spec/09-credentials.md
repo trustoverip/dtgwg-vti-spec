@@ -143,3 +143,45 @@ crowd is real. An issuer that allocates a list per subject, or allocates
 sequentially so that position implies issuance time, has built a mechanism with
 the shape of herd privacy and the behaviour of a unique identifier — and the
 verifier doing the responsible thing is the one generating the signal.
+
+### Anonymous class attestations and scoped tags
+
+Several community workflows — elections (Community Voting), anonymous or persona
+event registrations, anonymous event boards, anonymous feedback forms, and
+anonymous session seats (Community Events) — let a member prove membership of a
+class and prevent duplicate actions within one scope without identifying which
+member acted. They share one ceremony over a predicate credential system [PCS].
+
+**VTI-CRD-050** — A node issuing class credentials under a predicate credential
+system [PCS] MUST use a dedicated protocol key (VTI-KEY-078, VTI-KEY-079) per
+purpose, and MUST issue each credential blind so that the issuer cannot link the
+issued credential or any attestation made with it to the requesting member.
+Eligibility MUST be checked against live membership records at issuance, and a
+member's VTA MUST derive its holder secret for each purpose independently of
+every other purpose.
+
+**VTI-CRD-051** — An attestation made with a class credential toward a scoped
+context (one election, one event, or one feedback form, each given an identity
+used for nothing else) MUST produce a deterministic **tag** determined by the
+holder's secret and that scope alone: identical across repeat actions by the
+same holder in that scope, and cryptographically unlinkable across different
+scopes or holders.
+
+**VTI-CRD-052** — An attestation MUST be bound to the operation document
+carrying it (the target scope, the operation type, the document identifier and
+its one-time signing key) and MUST NOT be accepted twice. A document carrying an
+anonymous attestation MUST be signed by an ephemeral key generated for that
+document alone and discarded after use, MUST NOT be sent over a session or
+identifier linked to the member, and SHOULD be submitted directly by the client
+after a randomised delay so issuance and use cannot be paired by timing.
+
+**VTI-CRD-053** — A node MUST NOT open or disclose an anonymous interaction
+whose eligible class holds fewer than the deployment's minimum anonymity crowd
+floor, which MUST NOT be below 10 except where a chapter explicitly permits a
+disclosed lower threshold for written survey answers (VTI-VOT-065).
+
+**VTI-CRD-054** — Every operation authenticated solely by an anonymous class
+attestation (or sent by a guest without standing) MUST be charged to the node's
+resource budget for senders without standing (VTI-TRN-029), never to a member's
+or client's budget, and audit records MUST NOT pair a member identifier with a
+tag or expose a tag to viewers.

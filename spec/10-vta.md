@@ -192,13 +192,14 @@ the holder; a re-delivery that also rewrites the holder's configuration turns a 
 recovery into a silent change of its access control, as happened when a mediator
 re-installed its keys after a raise.
 
-**VTI-VTA-034** — A VTA MUST let its operator configure the identifier form in
-which it presents the durable identities it creates (VTI-KEY-165): `did:webvh`
-or the `did:scid:vh:1` form. The default MUST be `did:webvh`. A request to
-create an identity MAY name a form, and a VTA MUST then use that form in
-place of any configured one. A VTA MUST refuse to create an identity in the
-`did:scid` form when it cannot have the log witnessed from its first version
-(VTI-KEY-165).
+**VTI-VTA-034** — A VTA MUST let its operator configure the canonical identifier
+form in which it presents the durable identities it creates (VTI-KEY-165):
+`did:webvh` or the `did:scid:vh:1` form. The default MUST be `did:webvh`. A
+request to create an identity MAY name a form, and a VTA MUST then use that
+form in place of any configured one; once created, that identity's presented
+form remains fixed (VTI-KEY-165). A VTA MUST refuse to create an identity in
+the `did:scid` form when it cannot have the log witnessed from its first
+version (VTI-KEY-165).
 
 **VTI-VTA-035** — A VTA MUST let its operator configure whether a new
 `did:webvh` log lists its `did:scid` form in `alsoKnownAs` (VTI-KEY-166), and
@@ -219,41 +220,24 @@ document or the DID URL, and MUST derive the DID URL itself. It MUST gate the
 request as it gates any other update to that identity, and MUST NOT publish a
 version that changes nothing.
 
-**VTI-VTA-038** — A VTA MUST let a caller authorised to update a `did:webvh`
-identity it holds switch the form in which the VTA presents it (VTI-KEY-168),
-in either direction, gated as any other update to that identity. It MUST
-refuse a switch to the `did:scid` form while the log's latest version does not
-list the alias or is not witnessed (VTI-KEY-165), and MUST NOT list the alias
-or add witnesses as part of the switch; MUST refuse to
-switch the VTA's own identity or one it holds as another node's durable
-identity; and MUST refuse a switch to the form already presented. On a switch
-it MUST re-point to the new form every trust context whose primary DID is
-either form of the log, and MUST report the form it now presents.
+**VTI-VTA-038** — *Withdrawn.*
 
-**VTI-VTA-039** — When it switches an identity, a VTA MUST migrate
-(VTI-KEY-169) the standing it has itself recorded for either form of that
-identity — access control entries, consent grants, passkeys and the holder of
-each credential it has issued — to the form it now presents, in the same
-change as the switch, and MUST end the sessions open under the former form.
+**VTI-VTA-039** — *Withdrawn.*
 
-*Rationale for VTI-VTA-034 to VTI-VTA-039.* The VTA is the only node that
+*Note.* VTI-VTA-038 and VTI-VTA-039 previously specified live runtime switching
+of an existing identity's presented form and automatic local standing migration
+on such a switch, corresponding to withdrawn VTI-KEY-168. Canonical presented
+form is now fixed at creation (VTI-KEY-165, VTI-VTA-034), while `alsoKnownAs`
+alias management (VTI-VTA-037) and standing recognition or signed migration
+(VTI-KEY-169) remain unchanged.
+
+*Rationale for VTI-VTA-034 to VTI-VTA-037.* The VTA is the only node that
 creates durable identities (VTI-VTA-020), so it is the one place where a
-deployment's choice of form takes effect. The choice is configuration rather
-than a fixed rule because the forms trade off differently by deployment: the
-`did:webvh` form names its host and is what every existing peer expects, while
-the `did:scid` form survives a move of the log. Reporting what was applied lets
-a caller that named nothing find out what it got without resolving the new
-identity. VTI-VTA-037 extends the choice to identities that already exist, and
-puts the derivation of the DID URL in the VTA because its `src` encoding is the
-part a client gets wrong; refusing an empty version matters because every
-version of a pre-rotation log moves its update key. VTI-VTA-038 keeps the
-switch apart from listing the alias for the same reason: listing rotates the
-update key and is consented to as an update, while a switch publishes nothing,
-so a caller who wants both asks for each. The VTA is both the holder of the
-identity and the node that recorded its own standing for it, so VTI-VTA-039
-has it migrate that standing with the switch rather than leave its own records
-to recognition; the identity's peers carry theirs by recognition, or migrate
-them when the subject asks.
+deployment's choice of canonical form takes effect. Reporting what was applied
+lets a caller that named nothing find out what it got without resolving the new
+identity. VTI-VTA-037 puts `did:scid` alias derivation in the VTA because `src`
+encoding is error-prone for clients, and refuses no-op log updates because
+every version of a pre-rotation log advances its update key.
 
 ### Delegation to software agents
 
