@@ -438,6 +438,51 @@ exception: a `sign-attestation` grant written offline has no stored writing
 entry to be re-checked at each use, so it is never honoured (VTI-ACL-112); an
 administrator enrolled offline writes it once the node runs.
 
+**VTI-ACL-059** — Where no trusted party can write to a node's storage — a node
+in a trusted execution environment whose host is not trusted, for example — its
+operator MAY enrol the first administrator offline by placing that
+administrator's public bootstrap identifier (VTI-CLT-001, VTI-CLT-003) in the
+node's configuration, for the node to write as an entry when a request signed
+under it claims the node. Such a configured claim identifier is an offline
+write (*Offline writers*, above) and not a grant of standing by configuration
+(VTI-ACL-001), only where all of the following hold, and a node MUST refuse the
+claim otherwise:
+
+1. the identifier was fixed before the node first ran, and is part of the
+   configuration the node attests — measured into its image, or delivered in a
+   configuration the node verifies and covers by its attestation — so that a
+   party verifying the node can verify the identifier too;
+2. the claim is a request signed under that identifier that names the node's
+   own identifier, and the node refuses a claim naming any other;
+3. the node honours one claim only, and none once any administrator entry
+   exists, whether the claim wrote it or not;
+4. the entry the claim writes is a bootstrap entry (VTI-CLT-014): it carries a
+   `claimBy` deadline, and its holder rotates it under VTI-CLT-025 onto a
+   long-term identifier the client mints, which clears `claimBy` and keeps the
+   entry's role, scope and `expiresAt` (VTI-CLT-029);
+5. the node sends no key material in its answer (VTI-CLT-002); and
+6. the claim, and the entry it writes, are recorded under VTI-AUD-001.
+
+Where a host the node does not trust delivers the configuration, the host is
+the enrolment channel, and VTI-CLT-015 and VTI-CLT-016 apply to it: the
+operator SHOULD confirm the identifier in the node's attested configuration
+before relying on the node, and a client whose claim is refused MUST report it
+to its operator as a possible substitution (VTI-CLT-016).
+
+*Rationale for VTI-ACL-059.* A node whose storage only an untrusted host can
+reach cannot be enrolled by writing to that storage, and a first-boot claim
+open to whoever reaches the node first takes standing from deployment state
+alone, which VTI-ACL-001 forbids. Naming the identifier in attested
+configuration is the same act as an offline write — the operator decides,
+before the node runs, who its first administrator is — carried by the only
+channel such a node has. The bounds keep it to that act: one claim, fixed in
+advance, verifiable from outside, conferring nothing once an administrator
+exists, and leaving a bootstrap entry that its claim deadline retires if the
+hand-over to a long-term key never completes. Because `claimBy` is distinct
+from `expiresAt` (VTI-CLT-014), rotating off the claim key leaves a standing
+administrator rather than one that expires with the bootstrap window, so no
+separate hand-off mechanism is needed.
+
 *Rationale for VTI-ACL-051.* Reading an entry and managing it are different
 powers. An approver needs to see the grants it is being asked to bless
 decisions about; it does not thereby need to be able to change them.
