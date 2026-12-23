@@ -425,30 +425,29 @@ another member, another community — without the community attesting each
 membership in its own name.
 
 **VTI-DIR-080** — Every community group MUST have a delegated sub-identity of
-its own under VTI-VTC-050, created by the community's VTA with VTA-held
-`attestation`-level key custody (VTI-KEY-110, VTI-KEY-111).
+its own, created and held as VTI-VTC-050 requires.
 
-**VTI-DIR-081** — A VTC MUST NOT record a group before its identifier exists
-(VTI-VTC-050).
+**VTI-DIR-081** — A VTC MUST NOT record a group before its identifier exists,
+as VTI-VTC-050 requires.
 
-**VTI-DIR-082** — A group's identifier document MUST satisfy VTI-VTC-051: it
-MUST NOT carry the group's name, description, purpose or members, and MUST NOT
-advertise any unserved transport (VTI-KEY-050).
+**VTI-DIR-082** — A group's identifier document MUST satisfy VTI-VTC-051.
 
 **VTI-DIR-083** — The community MUST authorize a group's identifier to issue
-membership credentials by a community authorization credential under
-VTI-VTC-052 (VTI-KEY-080), and MUST revoke it when the group is deleted.
+membership credentials, and revoke that authorization when the group is
+deleted, as VTI-VTC-052 requires.
 
 **VTI-DIR-084** — The group's identifier MUST issue a membership credential to
 each member when they join the group, naming the member's membership
 identifier as subject, and MUST renew it, through the community's VTA, for as
-long as the member remains in the group and in the community.
+long as the member remains in the group and in the community and is not
+suspended (VTI-MEM-001). When a suspension is lifted, the group's identifier
+MUST resume renewal, issuing afresh where the credential has expired.
 
 **VTI-DIR-085** — A group membership credential MUST be short-lived, with a
 validity period the community states, and MUST NOT carry a status mechanism or
 be entered in a status set of the group's own. Its expiry is its revocation:
-the member leaving the group, the member departing the community, and the
-group being deleted MUST each stop its renewal, and deleting the group MUST
+the member leaving the group, the member's suspension or departure from the
+community, and the group being deleted MUST each stop its renewal, and deleting the group MUST
 also revoke the community's authorization credential to the group's identifier
 (VTI-DIR-083). The validity period bounds how long a removal takes to reach a verifier,
 and MUST be short enough that the credential needs no status under
@@ -495,7 +494,9 @@ any other means.
 **VTI-DIR-092** — A room membership MUST record each source that admits it —
 direct admission, or each group binding. A member leaving a group, or the
 community, MUST be removed from a room when, and only when, no source still
-admits them.
+admits them. While a member is suspended, every group binding MUST treat them
+as having left the group; when the suspension is lifted, each binding that
+still admits them MUST offer them admission again (VTI-DIR-091).
 
 **VTI-DIR-093** — A VTC MUST NOT record a room admission or removal that a
 binding causes until the community's agent, as the room's key holder, has made
@@ -517,7 +518,9 @@ rule that governs capabilities a group provisions (VTI-DIR-101).
 group carries MUST be written onto each member's access control entry, as
 capabilities that record the group as their source, when the member joins, and
 removed when they leave, so that every authorization decision reads the entry
-alone (VTI-VTC-020).
+alone (VTI-VTC-020). While the member is suspended, a capability a group
+provisioned MUST NOT be exercisable; it becomes exercisable again when the
+suspension is lifted, unless removed meanwhile.
 
 **VTI-DIR-101** — A capability a group provisions MUST be removed only when no
 source still grants it — neither the entry's own grant nor another group's
@@ -526,9 +529,10 @@ binding.
 **VTI-DIR-102** — A capability a group provisions MUST be bounded by the
 ceiling of the member's administrative role and by what the subject who bound
 the group's grants holds (VTI-ACL-071). That subject MUST be recorded as the
-grant's delegator (VTI-ACL-072). When that subject loses the authority, the
-capabilities provisioned from the binding MUST be withdrawn unless another
-holder of it re-affirms the binding under their own authority.
+grant's delegator (VTI-ACL-072). When that subject departs or loses the
+authority, the binding MUST be reviewed, and withdrawn unless re-adopted, as
+VTI-VTC-055 requires of an appointment whose appointer does so; withdrawing it
+removes the capabilities provisioned from it (VTI-DIR-101).
 
 **VTI-DIR-103** — A group carrying authority MUST have static membership that
 only its managers change; members MUST NOT join it by their own act. A dynamic

@@ -78,11 +78,13 @@ is offered (VTI-VTN-014).
 `Community` and `Registries` allows a core membership VTC or a standalone Trust
 registry to claim conformance without claiming group directories, elections,
 boards, badges, events, booking pages or resource scheduling. Profile
-dependencies follow their chapters: `Boards` requires `Voting`; `Badges`
-requires `Directory`; within `CommunityEvents`, *Community booking pages* and
-*Community resources* apply where the VTC offers booking pages or bookable
-resources on top of *Community events*; and a Host service operating an
-election ballot box implements the ballot-box requirements of `Voting`.
+dependencies follow their chapters: `Boards` requires `Voting`; `Badges` and
+`CommunityEvents` each require `Directory`; within `CommunityEvents`,
+*Community booking pages* and *Community resources* apply where the VTC offers
+booking pages or bookable resources on top of *Community events*, and a claim
+of `CommunityEvents` states which it offers (VTI-CNF-002); and a Host service
+operating an election ballot box implements the ballot-box requirements of
+`Voting`.
 Earlier drafts placed community voting in `Community`, required of every VTC;
 it is now optional, so a VTC that offers no elections conforms, and a party
 that needs elections checks that a community claims `Voting`.
@@ -101,8 +103,9 @@ target imposes nothing on it.
 
 **VTI-CNF-002** — An implementation claiming conformance MUST state: the
 version of this specification claimed against; the target or targets claimed;
-the profiles implemented; and any OPTIONAL behaviour it implements that a peer
-may rely on.
+the profiles implemented; any OPTIONAL behaviour it implements that a peer
+may rely on; and, where it claims `CommunityEvents`, whether it offers booking
+pages and whether it offers resources.
 
 **VTI-CNF-003** — An implementation MUST NOT claim conformance to a profile
 while implementing a subset of it.

@@ -189,7 +189,7 @@ notes.
 on their board, stating a reason. A withdrawn or hidden note MUST NOT be shown to
 anyone but its author and the board's facilitators; in its place the VTC MAY show
 that a note was withdrawn or hidden, and by whom, but MUST NOT show its text.
-Nobody MAY change a note's text after it is added.
+A VTC MUST refuse every change to a note's text after it is added.
 
 **VTI-BRD-022** — A note MUST NOT be carried into any election, manifest, ballot
 or ballot box. Nothing a member writes on a board is part of how an idea is
@@ -203,10 +203,14 @@ every member of a manifest except the election's identifier, title, description
 and times, which the VTC fills in when it opens an election. The template MUST NOT
 mark the election binding (VTI-VOT-081), and MUST allow closing early, so that
 closing the board can end it (VTI-BRD-006); a VTC MUST open every election on a
-board allowing closing early, whatever an earlier template stated; its roll MUST admit exactly the board's
-audience, as the roll rule of the community's active members or a credential roll
-naming the group (VTI-VOT-021, VTI-VOT-029); and it MUST name a ballot box the community
-may register elections with (VTI-VOT-082).
+board allowing closing early, whatever an earlier template stated; its roll MUST
+admit exactly the board's audience, as the roll rule of the community's active
+members, a credential roll naming the group (VTI-VOT-021, VTI-VOT-029), or, for
+a board whose audience is an event, roll rule `listed` naming the event's
+registrants going, and its hosts, when the idea is accepted (VTI-EVT-250),
+which a board whose event's roster is `hidden` or `anonymous` cannot use, so
+that no idea on it is accepted; and it MUST name a
+ballot box the community may register elections with (VTI-VOT-082).
 
 **VTI-BRD-031** — Accepting an idea MUST open one election for it, from the
 board's template, whose manifest carries the idea's title and description, the
@@ -276,8 +280,9 @@ through the member's own agent (VTI-VOT-022, VTI-VOT-023, VTI-VOT-030).
 **VTI-BRD-060** — When a member departs, a VTC MUST withdraw every idea of theirs
 that is still **proposed**, and MAY show their remaining ideas and notes as those
 of a former member without naming them. When a member's records are erased, a VTC
-MUST remove the text of their notes and of their ideas that are **proposed**,
-**declined** or **withdrawn**; an idea for which an election was opened keeps its
+MUST remove the text of their notes and of every idea of theirs for which no
+election was opened, whatever its state; an idea for which an election was
+opened keeps its
 title and description, which its manifest carries and which cannot change
 (VTI-VOT-013), but MUST NOT keep its proposer's name.
 

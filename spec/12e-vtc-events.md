@@ -82,8 +82,11 @@ be read from its time and MUST NOT be stored as a status.
 **VTI-EVT-005** — An event's time MUST be stated as a local start date and time
 with no offset, an IANA time zone in which it is read, and a duration, as
 JSCalendar (RFC 8984) states them. A VTC MUST refuse a time zone its time zone
-database does not know. An all-day event MUST start at midnight local time and
-last whole days.
+database does not know. A VTC MUST resolve a local time the zone skips or
+repeats as iCalendar does (RFC 5545, section 3.3.5): a time that does not occur
+is read with the offset in force before the gap, moving it forward by the gap's
+length, and a time that occurs twice is its first occurrence. An all-day event
+MUST start at midnight local time and last whole days.
 
 **VTI-EVT-006** — A VTC MUST keep a sequence number on each event and MUST
 increase it whenever the event's time, its access details, its status or its kind
@@ -503,7 +506,7 @@ does not know.
 audience, for that request only, when the request carries a presentation of a
 membership credential that a partner the audience names issued to them, made by
 the credential's subject who signs the request and bound to it, verified as
-VTI-VOT-016 verifies a presentation for an election, valid and unrevoked when
+VTI-VOT-025 verifies a presentation for an election, valid and unrevoked when
 presented.
 
 **VTI-EVT-133** — A VTC MUST verify such a presentation before, and without
@@ -826,7 +829,8 @@ active members or the members of named groups (VTI-EVT-020); a VTC MUST refuse
 an `anonymous` event whose audience names roles, a rule, partner communities or
 guests.
 
-**VTI-EVT-212** — A community offering anonymous registration MUST issue each
+**VTI-EVT-212** — A community offering anonymous or persona registration
+(VTI-EVT-230) MUST issue each
 active member, by blind issuance under VTI-CRD-050, a class credential for the
 community membership and one for each group the member belongs to, under shared
 per-class, per-period labels of a stated period length, using an agent key
@@ -863,11 +867,21 @@ credential until that period ends.
 
 ### Persona registration
 
-**VTI-EVT-230** — On an event that does not require identified registration, a
-member MAY register under a persona identifier — any identifier of theirs other
-than the one they are a member by — with an attestation as VTI-EVT-213 describes
-it, so that one member cannot register twice under two personas. The roster and
-the hosts MUST then show the persona identifier and never the member.
+**VTI-EVT-230** — On an event that does not require identified registration
+and whose audience VTI-EVT-232 does not exclude, a member MAY register under a
+persona identifier — any identifier of theirs other than the one they are a
+member by — with an attestation as VTI-EVT-213 describes it. On publishing such
+an event a VTC MUST assign and advertise a scope identity for it as VTI-EVT-213
+does for an `anonymous` event, and every registration on it signed by the
+identifier a member is a member by MUST carry such an attestation too; that
+attestation identifies its holder, and VTI-CRD-052's rules on ephemeral signing
+and unlinked sending do not govern it. A VTC MUST keep one registration per tag
+across identified and persona registrations, so that one member holds at most
+one registration however they sign. A member's agent MUST NOT make, for one
+event, attestations for both an identified and a persona registration of its
+principal, since the shared tag would link the persona to the member. The
+roster and the hosts MUST then show the persona identifier and never the
+member.
 
 **VTI-EVT-231** — An event MAY require identified registration, fixed when it is
 published; a VTC MUST then refuse a persona registration. A meeting whose quorum
@@ -889,7 +903,9 @@ caller with none is.
 *Rationale for VTI-EVT-230.* A member who does not want to be recognised at an
 event, on a `visible` roster (VTI-EVT-055), registers as another of their
 identities. The attestation proves that identity is a member's without saying
-whose, and its tag stops one member taking two places.
+whose, and its tag stops one member taking two places, whether as two personas
+or as a persona and themselves. An identified registration gives up nothing by
+carrying the tag, since it names the member already.
 
 *Rationale for VTI-EVT-233.* A persona's registration is still the member's plan,
 and the member's agent owes them the event in their calendar (VTI-CAL-011,
@@ -986,7 +1002,12 @@ leaves stays registered and stays hidden from everyone outside the room.
 `going` and its hosts, as the VTC's records stand at the time of a read. This
 widens VTI-BRD-003 (carried by the minimum `vtc/boards` version in Appendix J).
 An election that such a board starts for an idea MUST be enfranchised by roll
-rule `listed`, naming the registrants going when the idea is accepted.
+rule `listed`, naming the registrants going, and the hosts, when the idea is
+accepted. On a
+board whose audience is an event whose roster is `hidden` or `anonymous`, a VTC
+MUST refuse to accept an idea (VTI-BRD-031), because a roll that lists its
+registrants would show them to every party it lists (VTI-VOT-015), and an
+anonymous registrant has no identifier to list.
 
 **VTI-EVT-251** — On an event whose roster is `hidden`, a VTC MUST show the
 board's ideas and notes without their authors to everyone but the event's hosts
@@ -1073,7 +1094,11 @@ registrar, with every check the registrar makes; its roll MUST be roll rule
 voting MUST open at once and close no later than the meeting's end; and it MUST be
 non-binding — a binding decision is an election created on its own, under
 VTI-VOT-081. A VTC MUST record the motion naming the election before creating the
-election, and MUST NOT copy the election's state onto the motion.
+election, and MUST NOT copy the election's state onto the motion. A VTC MUST
+refuse to open a motion at a meeting whose roster is `hidden` or `anonymous`,
+because its roll would show those present to every party it lists
+(VTI-VOT-015), and an anonymous registrant has no identifier to list
+(VTI-EVT-250).
 
 **VTI-EVT-263** — Quorum lost after a motion opens MUST NOT close it; its election's
 own rules decide it. A member who checks in after a motion opens MUST NOT be added
@@ -1256,7 +1281,13 @@ community's period.
 **VTI-EVT-296** — A VTC MUST NOT open an `anonymous` form unless at least the
 community's floor (VTI-EVT-217) of parties have a recorded check-in for what the
 form is for; a form below the floor MUST stay unopened and be shown to its hosts
-as such, and its hosts MAY close it and make another in another mode.
+as such, and its hosts MAY close it and make another in another mode. Because an
+answer is hidden only among the respondents issued the form's class credential
+(VTI-EVT-295), not among those who checked in, a VTC MUST also show with an open
+`anonymous` form the number of those credentials it has issued, MUST refuse every
+answer until that number reaches the floor (VTI-CRD-053), and MUST NOT show the
+results of a form that closes below it; a respondent's agent MAY hold an answer
+and send it once the floor is reached.
 
 **VTI-EVT-297** — A form's results MUST be shown only to its event's hosts: for
 each `choice`, `boolean` and rating question the number of each answer, and the

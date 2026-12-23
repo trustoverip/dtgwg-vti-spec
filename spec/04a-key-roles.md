@@ -267,8 +267,8 @@ identity SHOULD be at level 2 or higher. An implementation SHOULD give a new ser
 DID, by default, the level this requirement recommends for the kind of service it
 is, so that an operator receives it without choosing, and MAY let the description
 of a kind of service — such as a DID template — set a floor below which that kind
-is not created. Neither the default nor the floor MAY exceed what the operator can
-raise: a level is always the operator's to increase.
+is not created. A VTA MUST NOT let the default or the floor limit how far the
+operator may raise a level: a level is always the operator's to increase.
 
 **VTI-KEY-224** — Where an identifier method supports next-key commitments, a VTA
 SHOULD commit a next update key in every version it publishes of an identity it
