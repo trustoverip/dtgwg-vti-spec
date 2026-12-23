@@ -35,7 +35,9 @@ Three bodies of normative material:
 | | Access control and authority | `spec/03a-access-control.md` |
 | | Approvals, consent and step-up | `spec/03b-approvals.md` |
 | | Audit | `spec/03c-audit.md` |
-| | Identity, DIDs and key management | `spec/04-identity-keys.md` |
+| | Identity and DIDs | `spec/04-identity-keys.md` |
+| | Key roles and assurance levels | `spec/04a-key-roles.md` |
+| | Key custody, rotation and recovery | `spec/04b-key-custody.md` |
 | | Transports, messaging and delivery | `spec/05-transports.md` |
 | | Notifications | `spec/05a-notifications.md` |
 | | Sessions and authentication | `spec/06-sessions-auth.md` |
@@ -64,7 +66,7 @@ Three bodies of normative material:
 | | Considerations (security, privacy, governance, i18n, accessibility) | `spec/90-considerations.md` |
 | | Conformance | `spec/95-conformance.md` |
 | | References | `spec/96-references.md` |
-| | Appendices A–I | `spec/appendix.md` |
+| | Appendices A–J | `spec/appendix.md` (with closed divergences archived in `DIVERGENCES_CLOSED.md`) |
 
 One chapter per file, because `markdown_paths` order is the rendered order and
 the file split becomes the working group's unit of assignment and review. This
@@ -137,9 +139,9 @@ where unresolved propositions are published with their status visible.
 | **D4** | Who defines conformance? | **VTI does.** Conformance (does an implementation satisfy the spec) and assurance (does a deployment hold its properties in composition) are separated. VTI defines an *assessment interface* so that any number of programmes can contribute evidence, none of which holds normative authority. |
 | **D5** | Nested contexts in this version? | **Yes.** Path-encoded identifiers with a segment-aware ancestry gate; re-parenting deferred, with the cost stated. |
 | **D6** | Are capabilities a closed set or a registry? | **Extensible registry**, with a versioned annex (Appendix C) recording the set at publication. Extension is made safe by the rule that an unrecognised capability MUST NOT be treated as granted. |
-| **D7** | Which identifier methods and algorithms are required? | **`did:webvh` and `did:key` are REQUIRED; the `did:scid:vh:1` form of a `did:webvh` identifier is REQUIRED to resolve and accept, and OPTIONAL to present (`did:webvh` is the default); all other methods OPTIONAL. Curve25519 is mandatory to implement** (Ed25519 signing, X25519 key agreement); all other algorithms OPTIONAL. |
+| **D7** | Which identifier methods and algorithms are required? | **`did:webvh` and `did:key` are REQUIRED; the `did:scid:vh:1` form of a `did:webvh` identifier and `did:webs` (alpha) are OPTIONAL method profiles (`did:webvh` is the default), and a node that does not implement one refuses it with `unsupportedDidMethod`; all other methods OPTIONAL. Curve25519 is mandatory to implement** (Ed25519 signing, X25519 key agreement); all other algorithms OPTIONAL. |
 | **D8** | Publish the composition chapter with unresolved propositions in it? | **Yes.** A backlog stated in public is worth more than a chapter withheld until it is complete. |
-| **D9** | Is the VTN a distinct node type or a role of the VTC? | **Open.** The chapter is written so either resolution is reachable: it states what a network must do, not what it is built from. The `VTN` area is allocated and the conformance target is marked provisional. Closing it either way leaves the requirement identifiers untouched. |
+| **D9** | Is the VTN a distinct node type or a role of the VTC? | **Resolved: role of the VTC (`Network` profile).** Because VTN and VTC share identical VTA provisioning, key-role custody, ACE/APV authority, audit, notifications, credentials and trust-registry publication, VTN is specified as the optional `Network` conformance profile of a VTC (`spec/11a-vtn.md`), keeping every `VTI-VTN-*` requirement identifier intact while avoiding a separate runtime node target. |
 | **D10** | Does listing require the listed party's agreement? | **No — and the asymmetry is the point.** A VTN may list a party that never asked, which is what makes curation possible at all. The cost is paid in `VTI-VTN-011` and `VTI-VTN-012`: an entry carries its acknowledgement state, and repudiations are published alongside it. |
 
 ## Status
@@ -153,20 +155,31 @@ where unresolved propositions are published with their status visible.
 | Access control and authority | **drafted** (`ACL`) |
 | Approvals, consent and step-up | **drafted** (`APV`) |
 | Audit | **drafted** (`AUD`) |
-| Identity, DIDs and key management | **drafted** (`KEY`) |
+| Identity and DIDs | **drafted** (`KEY`) |
+| Key roles and assurance levels | **drafted** (`KEY`) |
+| Key custody, rotation and recovery | **drafted** (`KEY`) |
 | Transports, messaging and delivery | **drafted** (`TRN`) |
-| Notifications | **drafted** (`NTF`) — notify, relay with the originator's signature preserved, recipient acceptance, the VTA's held notifications, a client's hand-over of them and the VTA's collection for identifiers no client has claimed and each trust context's setting for it, a community's received notifications and its administrators' relay decision, the `election` kind |
+| Notifications | **drafted** (`NTF`) — notify, relay with the originator's signature preserved, recipient acceptance, the VTA's held notifications, collection claims, per-context collection by default, persona-addressed handler seam, community received notifications and relay decisions |
 | Sessions and authentication | **drafted** (`SES`) |
 | Client onboarding and lifecycle | **drafted** (`CLT`) |
-| Trigger links | **drafted** (`LNK`) — flows `sign-in` and `vta-claim`; agent names reserved; the `sign-in` exchange after the first request specified separately |
+| Trigger links | **drafted** (`LNK`) — direct and agent-mediated flows, SSRF and proximity-binding protections, readers, producers and link hosts |
 | Operation surface | **drafted** (`OPS`) |
-| Credentials and presentations | **drafted** (`CRD`) |
+| Credentials and presentations | **drafted** (`CRD`) — issuance, status, presentations, shared PCS anonymous class attestations |
 | The Verifiable Trust Agent | **drafted** (`VTA`) |
+| The member's calendar | **drafted** (`CAL`) |
+| Events hosted by a person | **drafted** (`PEV`) |
+| The Human Context Protocol at an agent | **drafted** (`HCP`) |
+| Agent payments | **drafted** (`PAY`) |
 | The Verifiable Trust Community | **drafted** (`VTC`) |
-| The Verifiable Trust Network | **drafted** (`VTN`) — specification-first; no implementation, and D9 open |
+| The Verifiable Trust Network | **drafted** (`VTN`) — VTC curation role (`Network` profile; D9 closed) |
 | Membership lifecycle | **drafted** (`MEM`) |
-| The community directory and groups | **drafted** (`DIR`) — directory, introductions, groups with identities and credentials of their own, room and grant bindings |
-| Community voting | **drafted** (`VOT`) — tickets from a predicate credential system, a ballot box apart from the community, an append-only board, three secrecy levels, results anyone permitted can recompute |
+| The community directory and groups | **drafted** (`DIR`) |
+| Community voting | **drafted** (`VOT`) |
+| Community boards | **drafted** (`BRD`) |
+| Community badges | **drafted** (`BDG`) |
+| Community events | **drafted** (`EVT`) |
+| Community booking pages | **drafted** (`BKG`) |
+| Community resources | **drafted** (`RES`) |
 | Trust registries and recognition | **drafted** (`REG`) |
 | Composition requirements | **drafted** (`CMP`) |
 | Operational and assurance | **drafted** (`OPR`) |
@@ -178,8 +191,11 @@ where unresolved propositions are published with their status visible.
 | Appendix C — role and capability annex | **drafted as a proposal** for WG ratification |
 | Appendix D — context path grammar | **drafted** |
 | Appendix E — composition catalogue | **drafted** — E.1 (record form) normative, the rest informative |
-| Appendix F — divergence register | **drafted**; seeded, and open for implementer entries |
-| Appendix G — notification kind registry | **drafted** — `election` registered |
+| Appendix F — divergence register | **drafted**; active register in `spec/appendix.md`, closed archive in `DIVERGENCES_CLOSED.md` |
+| Appendix G — notification kind registry | **drafted** — normative registry of notification kinds |
+| Appendix H — purpose registry | **drafted** — normative registry of purposes |
+| Appendix I — acknowledgements | **drafted** |
+| Appendix J — companion Trust Task version matrix | **drafted** — consolidates minimum `0.x` companion task versions |
 
 Known gaps. Every chapter and appendix now has text; what remains are the
 items only the working group can close:
@@ -199,10 +215,6 @@ items only the working group can close:
 - **The test suite** — location and governance (VTI-CNF-007 onward). Until
   it exists, VTI-CNF-006's coverage obligation is an open defect of the
   specification, not a condition on any implementation.
-- **D9, the VTN's status as a target.** The network chapter is drafted and its
-  requirements are stated; whether the VTN is its own conformance target or a
-  curation role of the VTC is for the working group. The conformance table
-  carries the target as provisional until it decides.
 
 ## Drafting sequence
 

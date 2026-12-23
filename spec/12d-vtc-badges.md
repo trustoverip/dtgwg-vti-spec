@@ -273,7 +273,7 @@ of members cannot manufacture a wall between them.
 ### Pictures
 
 **VTI-BDG-050** — A badge's picture MUST be stored and served as the community's
-own re-encoding, as the directory requires of a card picture (VTI-DIR-051): no
+own re-encoding, as the directory requires of a card picture (VTI-DIR-016): no
 byte the uploader sent and no metadata survive. A VTC MUST show the picture of
 a badge that may not be shown outside only to active members.
 
@@ -370,12 +370,11 @@ audited by reference, never with a picture or a note.
 
 ### Members' acts and the portal
 
-**VTI-BDG-095** — A holder's acts (accepting, declining, hiding, showing,
-arranging, giving kudos, making a kudos badge, redeeming a claim code) MUST each be a document signed
-as the member. A member portal that holds a key the member authorized to sign
-for them for this chapter's tasks (`auth/oob` `signingScope`) MAY sign them
-with it, for the session that authorization arms, as VTI-BRD-050 allows for a
-board. A VTC MUST NOT accept such a key for defining, changing, retiring or
-promoting a community badge, for offering or taking back an award, for issuing
-or withdrawing a claim code, or for changing badge settings.
+**VTI-BDG-095** — A holder's own acts (accepting, declining, hiding, showing,
+arranging, giving kudos, making a kudos badge, redeeming a claim code) MUST each
+be a document signed as the member, and MAY be signed by a session-bound
+delegated portal signing key under VTI-SES-044. Under VTI-SES-045, a VTC MUST
+NOT accept such a key for defining, changing, retiring or promoting a community
+badge, for offering or taking back an award, for issuing or withdrawing a claim
+code, or for changing badge settings.
 

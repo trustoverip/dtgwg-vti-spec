@@ -10,18 +10,28 @@ specification defines the first and defines an interface for the second.
 
 ### Profiles
 
-A **profile** is a named set of chapters. Requirements bind to targets; profiles
+A **profile** is a named set of chapters. Every normative chapter in this
+specification belongs to at least one profile (aside from this chapter, which
+governs conformance claims themselves). Requirements bind to targets; profiles
 group them so that a target can state what it implements without enumerating
 requirement identifiers.
 
 | Profile | Chapters |
 |---|---|
-| `Core` | Trust contexts; Access control and authority; Approvals, consent and step-up; Audit; Identity, DIDs and key management; Sessions and authentication; Client onboarding and lifecycle; Operation surface; Credentials and presentations |
+| `Core` | Trust contexts; Access control and authority; Approvals, consent and step-up; Audit; Identity and DIDs; Key roles and assurance levels; Key custody, rotation and recovery; Sessions and authentication; Client onboarding and lifecycle; Operation surface; Credentials and presentations |
+| `Agent` | The Verifiable Trust Agent |
 | `Delivery` | Transports, messaging and delivery |
 | `Links` | Trigger links |
 | `Notifications` | Notifications |
-| `Community` | The Verifiable Trust Community; Membership lifecycle and community credentials; The community directory and groups; Community voting; Trust registries and cross-community recognition |
+| `Registries` | Trust registries and cross-community recognition |
+| `Community` | The Verifiable Trust Community; Membership lifecycle and community credentials |
 | `Network` | The Verifiable Trust Network |
+| `Directory` | The community directory and groups |
+| `Voting` | Community voting |
+| `Boards` | Community boards |
+| `Badges` | Community badges |
+| `CommunityEvents` | Community events; Community booking pages; Community resources |
+| `AgentCalendar` | The member's calendar; Events hosted by a person |
 | `HCP` | The Human Context Protocol at an agent |
 | `Payments` | Agent payments |
 | `Composition` | Composition requirements |
@@ -29,65 +39,61 @@ requirement identifiers.
 
 ### Targets
 
-| Target | `Core` | `Delivery` | `Links` | `Notifications` | `Community` | `Network` | `HCP` | `Payments` | `Composition` | `Operations` |
-|---|---|---|---|---|---|---|---|---|---|---|
-| VTA | MUST | MUST | MAY | MUST | MAY | MAY | MAY | MAY | MUST | MUST |
-| VTC | MUST | MUST | MAY | MUST | MUST | MAY | MAY | MAY | MUST | MUST |
-| VTN *(provisional)* | MUST | MUST | MAY | MUST | MAY | MUST | MAY | MAY | MUST | MUST |
-| Client | MUST | MUST | MAY | MAY | MAY | MAY | MAY | MAY | MUST | MAY |
-| Mediator | MAY | MUST | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MUST |
-| Host service | MAY | MUST | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MUST |
-| Trust registry | MAY | MAY | MAY | MAY | MUST | MAY | MAY | MAY | MUST | MUST |
+| Target | `Core` | `Agent` | `Delivery` | `Links` | `Notifications` | `Registries` | `Community` | `Network` | `Directory` | `Voting` | `Boards` | `Badges` | `CommunityEvents` | `AgentCalendar` | `HCP` | `Payments` | `Composition` | `Operations` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| VTA | MUST | MUST | MUST | MAY | MUST | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MUST | MUST |
+| VTC | MUST | MAY | MUST | MAY | MUST | MUST | MUST | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MUST | MUST |
+| Client | MUST | MAY | MUST | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MUST | MAY |
+| Mediator | MAY | MAY | MUST | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MUST |
+| Host service | MAY | MAY | MUST | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MUST |
+| Trust registry | MAY | MAY | MAY | MAY | MAY | MUST | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MAY | MUST | MUST |
 
-*Note on the `Links` profile.* It is MAY for every target because most
-implementations neither show nor read codes. A target that reads, produces or
-hosts trigger links implements it under VTI-LNK-001.
+*Note on the `Links` profile.* It is MAY for every target because headless or
+routing-only implementations neither show nor read codes. Any target that
+reads, produces or hosts trigger links implements it under VTI-LNK-001 (a link
+host is a Host service claiming `Links`).
 
 *Note on the `Notifications` profile.* It binds a target for the parts it
 plays. A VTA holds the notifications it accepts for its principal, offers
-their list, read and dismissal (VTI-NTF-050), and accepts those its
-principal's clients hand to it (VTI-NTF-055), serves collection claims,
-collects for the principal's identifiers that no client has claimed unless
-collection by default is disabled for their trust context, and holds that
-setting for each context, where a context administrator changes it at run time
-(VTI-NTF-080 – VTI-NTF-098), so the profile is MUST for it. A client acting for a principal is
-bound by VTI-NTF-054 where it receives a notification for an identifier whose
-keys the principal's VTA holds, and by VTI-NTF-081 and VTI-NTF-083 where it
-collects for one. A VTC or
-VTN is bound by the requirements on an originator, a recipient and a relayer
-only where it sends, accepts or relays a notification; a VTC that accepts one
-is also bound by VTI-NTF-070 – VTI-NTF-074. One that does none of these
-satisfies the profile by doing none of them.
+their list, read and dismissal (VTI-NTF-050), accepts those its principal's
+clients hand to it (VTI-NTF-055), serves collection claims, and collects for
+the principal's unclaimed identifiers unless collection by default is disabled
+for their trust context (VTI-NTF-080 – VTI-NTF-098), so the profile is MUST for
+it. A client acting for a principal is bound by VTI-NTF-054 where it receives a
+notification for an identifier whose keys the principal's VTA holds, and by
+VTI-NTF-081 and VTI-NTF-083 where it collects for one. A VTC is bound by the
+requirements on an originator, a recipient and a relayer only where it sends,
+accepts or relays a notification (and by VTI-NTF-070 – VTI-NTF-074 where it
+accepts one).
 
-*Note on the `HCP` profile.* It is MAY for every target because a VTA is not
-required to be an HCP provider, and its requirements (VTI-HCP-001 –
-VTI-HCP-100) bind no other target. A VTA that serves its principal's context to
-a Context Client over the `hcp/*` Trust Tasks implements it, and is then bound
-by every requirement in it, as its chapter states; a VTA that does not is bound
-by none of them. The chapter's amendments to VTI-ACL-001 and VTI-TRN-029 stay in
-the `Core` and `Delivery` profiles with the requirements they amend.
-Implementing the profile is not a claim of HCP conformance, which the chapter
-does not make.
+*Note on the `Network` profile (Verifiable Trust Network).* A VTN is a VTC
+claiming the `Network` profile (curation role). Where a VTC operates purely as
+a one-sided curator and admits no bilateral members (VTI-VTN-010 – VTI-VTN-013),
+the bilateral admission lifecycle requirements of *Membership lifecycle and
+community credentials* in `Community` impose nothing until two-sided membership
+is offered (VTI-VTN-014).
 
-*Note on the `Payments` profile.* It is MAY for every target because neither a
-VTA nor a VTC is required to offer payments. A VTA that pays on its principal's
-behalf is bound by VTI-PAY-001 – VTI-PAY-093; a VTC that holds community cards
-is bound by VTI-PAY-001 and VTI-PAY-110 – VTI-PAY-133, and the VTA that holds its
-cards by VTI-PAY-001 – VTI-PAY-093; a client is bound by VTI-PAY-001
-and, where it enrols a card or a payment approval device, by the requirements on
-enrolment. A node that does none of these is bound by none of them.
+*Note on optional community profiles (`Directory`, `Voting`, `Boards`,
+`Badges`, `CommunityEvents`).* Separating optional community applications from
+`Community` and `Registries` allows a core membership VTC or a standalone Trust
+registry to claim conformance without claiming group directories, elections,
+boards, badges, events, booking pages or resource scheduling. Profile
+dependencies follow their chapters: `Boards` requires `Voting`; `Badges`
+requires `Directory`; within `CommunityEvents`, *Community booking pages* and
+*Community resources* apply where the VTC offers booking pages or bookable
+resources on top of *Community events*; and a Host service operating an
+election ballot box implements the ballot-box requirements of `Voting`.
+Earlier drafts placed community voting in `Community`, required of every VTC;
+it is now optional, so a VTC that offers no elections conforms, and a party
+that needs elections checks that a community claims `Voting`.
 
-*Note on the community directory and groups.* The chapter is in the
-`Community` profile, and binds a VTC only for what it offers: a VTC that offers
-neither a member directory nor groups satisfies it by offering neither.
-
-*Note on the VTN target.* The Verifiable Trust Network has no implementation at
-the time of publication, and whether it is a distinct target or a role of the
-VTC is an open question stated in its chapter. The target is listed so that the
-`Network` profile has something to bind to and so that a first implementation
-can claim against it. Should the working group resolve the question the other
-way, the target is withdrawn and the `Network` profile binds a VTC claiming the
-curation role; no requirement identifier changes either way.
+*Note on `AgentCalendar`, `HCP` and `Payments`.* Each is MAY because a VTA (or
+VTC, for community cards in `Payments`) is not required to offer calendars,
+person-hosted events, HCP provider tasks, or agent payments. Where a target
+implements one of these profiles, every requirement in the profile that names
+that target binds in full. Implementing `HCP` is not a claim of external HCP
+specification conformance, which *The Human Context Protocol at an Agent* does
+not make.
 
 **VTI-CNF-001** — A target MUST satisfy every requirement of every profile
 marked MUST for it that binds that target. A requirement that does not bind a
@@ -109,27 +115,33 @@ Areas allocated:
 | Area | Chapter |
 |---|---|
 | `CTX` | Trust contexts — identifiers, ancestry, lifecycle |
-| `ACL` | Access control and authority — entries, roles, capabilities, scopes, listing, delegation, revocation |
+| `ACL` | Access control and authority — entries, roles, capabilities, scopes, listing, delegation, revocation, external scoped grants |
 | `APV` | Approvals, consent and step-up |
 | `AUD` | Audit |
-| `KEY` | Identity, DIDs and key management |
+| `KEY` | Identity and DIDs; Key roles and assurance levels; Key custody, rotation and recovery |
 | `TRN` | Transports, messaging and delivery |
-| `NTF` | Notifications — the notification, kinds, delivery, acceptance, relaying, the recipient's agent, collection for the principal's identifiers, the `election` kind |
-| `SES` | Sessions and authentication |
+| `NTF` | Notifications — the notification, kinds, delivery, acceptance, relaying, the recipient's agent, collection and persona-addressed handlers |
+| `SES` | Sessions and authentication — challenges, binding, delegated portal signing keys |
 | `CLT` | Client onboarding and lifecycle |
-| `LNK` | Trigger links — the link, its fields, flows, readers, producers and link hosts |
-| `OPS` | Operation surface — precedence, documents, versioning, retry |
-| `CRD` | Credentials and presentations |
+| `LNK` | Trigger links — direct and agent-mediated flows, readers, producers and link hosts |
+| `OPS` | Operation surface — precedence, documents, gate pipeline, versioning, retry |
+| `CRD` | Credentials and presentations — issuance, status, presentations, PCS anonymous class attestations |
 | `VTA` | The Verifiable Trust Agent |
-| `HCP` | The Human Context Protocol at an agent — grants, persistent grants, the Management Client, admission, consent, disclosure, entries and their store, credential-backed entries, audit, revocation and notices |
-| `PAY` | Agent payments — card data, instruments and scope, limits and the ledger, mandates and approvals, payments and their failure direction, rails and checkout protocols, history and audit, community cards, members' payment approval devices |
-| `VTC` | The Verifiable Trust Community |
-| `VTN` | The Verifiable Trust Network |
+| `CAL` | The member's calendar — context-scoped sync, reminders, feeds, busy time, external calendar connectors |
+| `PEV` | Events hosted by a person — persona-hosted events, invitations, invitee registrations, find-a-time |
+| `HCP` | The Human Context Protocol at an agent — grants, persistent grants, Management Client, consent, disclosure, store, revocation |
+| `PAY` | Agent payments — card data, instruments, limits, mandates, rails, audit, community cards |
+| `VTC` | The Verifiable Trust Community — provisioning, authority split, delegated sub-identities, resource-qualified appointments |
+| `VTN` | The Verifiable Trust Network — VTC curation role, one-sided listings, acknowledgement, nesting, endorsements |
 | `MEM` | Membership lifecycle and community credentials |
-| `DIR` | The community directory and groups — cards, audiences, discoverability, introductions, groups, group identities and credentials, room and grant bindings |
-| `VOT` | Community voting — elections and manifests, tickets, casts, the ballot box and its board, secrecy levels and trustees, results and audit |
-| `BRD` | Community boards — boards and their audiences, ideas, notes, the elections opened for ideas, selection, members' acts through the portal |
-| `REG` | Trust registries and recognition |
+| `DIR` | The community directory and groups — cards, audiences, discoverability, introductions, groups, room and grant bindings |
+| `VOT` | Community voting — elections and manifests, blind PCS tickets, casts, ballot box and board, secrecy levels, trustees |
+| `BRD` | Community boards — boards, ideas, notes, idea elections, selection, facilitators |
+| `BDG` | Community badges — community and kudos badges, badge groups, claim codes, Open Badges 3.0 credentials |
+| `EVT` | Community events — calendars, audiences, registrations, invitations, sub-identities, tickets, series, anonymous & persona modes, rooms, meetings, polls, feedback, sessions |
+| `BKG` | Community booking pages — member and team booking pages, availability, tiers, busy-time integration |
+| `RES` | Community resources — bookable rooms, equipment and vehicles, capacity coupling, guest links |
+| `REG` | Trust registries and cross-community recognition |
 | `CMP` | Composition requirements |
 | `OPR` | Operational and assurance requirements |
 | `CNF` | Conformance |

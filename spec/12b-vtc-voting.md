@@ -74,13 +74,16 @@ MUST NOT act as the ballot box of its own elections.
 identity of any voter: no membership identifier, roster or issuance record of an
 election it serves.
 
-**VTI-VOT-003** — A cast MUST NOT be sent from, signed by or otherwise carry the
-voter's membership identifier or any other durable identifier of the voter
-(VTI-KEY-007). It MUST be signed by a key generated for that cast alone.
+**VTI-VOT-003** — A cast MUST follow the anonymous document-signing rule of
+VTI-CRD-052: it MUST NOT be sent from, signed by or otherwise carry the voter's
+membership identifier or any other durable identifier of the voter
+(VTI-KEY-007), and MUST be signed by a single-use key generated for that cast
+alone.
 
 **VTI-VOT-004** — A ballot box MUST NOT refuse a cast because of its transport.
 It MUST accept a cast over a binding whose sender holds no persistent identifier
-and no session, and MAY accept one over any other binding it serves.
+and no session (VTI-CRD-052, VTI-CRD-054), and MAY accept one over any other
+binding it serves.
 
 **VTI-VOT-005** — A ballot box MUST advertise in its DID document every binding it
 serves, and MUST serve at least one end-to-end messaging binding (Transports
@@ -302,14 +305,15 @@ VTI-NTF-063).
 
 ### Tickets
 
-A community's **voting key** is the key it signs tickets with. A ticket is a
-class credential of a predicate credential system [PCS] issued under the class
-of one election.
+A community's **voting key** is a protocol key (VTI-KEY-078) under which it
+blindly issues election **tickets** — anonymous class credentials of a predicate
+credential system [PCS] governed by VTI-CRD-050 – VTI-CRD-054, scoped to the
+class of one election.
 
-**VTI-VOT-020** — A VTC MUST issue tickets under a voting key used for no other
-purpose, and under a class that names one election and no other. A ticket MUST
-be issued blind: the VTC MUST NOT learn the ticket it issues, or anything that
-would let it recognise a cast made with it.
+**VTI-VOT-020** — A VTC MUST issue tickets under a dedicated voting protocol key
+used for no other purpose, and under a class that names one election and no
+other, using blind issuance as VTI-CRD-050 requires so the VTC never learns the
+ticket or any value that could link a cast to its requester.
 
 **VTI-VOT-021** — A VTC MUST decide eligibility for a ticket by the election's
 roll rule — its active members; its active members and parties the manifest
@@ -470,16 +474,16 @@ what turnout can honestly say: how many of those who came for a ticket voted.
 
 ### Casting
 
-**VTI-VOT-030** — A cast MUST carry the ballot and a proof, made with the
-voter's ticket, that the holder holds a ticket of the election's class. The
-proof MUST bind the election's identifier, the community, the manifest digest
-and the ballot's exact bytes, so that it verifies for no other ballot and no
-other election.
+**VTI-VOT-030** — A cast MUST carry the ballot and a PCS class attestation
+(VTI-CRD-051 – VTI-CRD-052), made with the voter's ticket, proving that the
+holder holds a ticket of the election's class and binding the election's
+identifier, the community, the manifest digest and the ballot's exact bytes so
+that it verifies for no other ballot and no other election.
 
-**VTI-VOT-031** — The tag of a cast MUST be a function of the ticket's key and
-the election alone, so that every cast made with one ticket in one election
-carries the same tag, and casts made with different tickets, or in different
-elections, carry tags that cannot be linked to each other or to the voter.
+**VTI-VOT-031** — The tag of a cast MUST be a deterministic scoped tag under
+VTI-CRD-051 — a function of the ticket's key and the election alone — so that
+every cast made with one ticket in one election carries the same tag, while
+casts across different tickets or elections remain unlinkable.
 
 **VTI-VOT-032** — A voter's agent MUST validate the ballot against the manifest
 before casting, and MUST NOT cast a ballot the manifest does not admit.

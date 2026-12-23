@@ -380,9 +380,9 @@ visibility of its member list MUST be separate settings. A member list MUST be
 returned only to viewers its setting admits, and MUST be returned by a
 paginated listing, never inline in a read of the group.
 
-**VTI-DIR-071** — The authority to manage a group MUST be a capability on the
-manager's access control entry, qualified by the group (VTI-ACL-035), and its
-grant is a delegation subject to VTI-ACL-071 and VTI-ACL-072.
+**VTI-DIR-071** — The authority to manage a group MUST be a resource-qualified
+appointment (`vtc.groups.manage` qualified by the group, VTI-ACL-035) governed
+by VTI-VTC-053 – VTI-VTC-055, subject to VTI-ACL-071 and VTI-ACL-072.
 
 **VTI-DIR-072** — A dynamic group's membership MUST be computed only from facts
 the community has verified or decided — community role, administrator-asserted
@@ -419,31 +419,25 @@ to hold.
 
 ### Group identity and credentials
 
-A group has an identity of its own, so that its membership can be evidenced to
-parties outside the community — a room's host, another member, another
-community — without the community attesting each membership in its own name.
-The community exercises the group's identity as it exercises a room's it owns:
-through its VTA, which holds the keys.
+A group has a delegated community sub-identity (VTI-VTC-050 – VTI-VTC-052), so
+that its membership can be evidenced to external parties — a room's host,
+another member, another community — without the community attesting each
+membership in its own name.
 
-**VTI-DIR-080** — Every community group MUST have an identifier of its own,
-created by the VTA the community is provisioned on. The VTC MUST NOT hold the
-group's keys, and MUST obtain every artefact signed under the group's
-identifier by a signing request to that VTA, as VTI-KEY-111 requires for the
-community's own attestation keys. The key that signs the group's credentials
-MUST be held with the custody VTI-KEY-110 requires of an `attestation` key at the
-community's own key assurance level.
+**VTI-DIR-080** — Every community group MUST have a delegated sub-identity of
+its own under VTI-VTC-050, created by the community's VTA with VTA-held
+`attestation`-level key custody (VTI-KEY-110, VTI-KEY-111).
 
-**VTI-DIR-081** — A VTC MUST NOT record a group before its identifier exists.
+**VTI-DIR-081** — A VTC MUST NOT record a group before its identifier exists
+(VTI-VTC-050).
 
-**VTI-DIR-082** — A group's identifier document MUST NOT carry the group's name,
-its description, or anything else that identifies its purpose or its members,
-and MUST NOT advertise a transport at which the community does not serve the
-group's identifier (VTI-KEY-050).
+**VTI-DIR-082** — A group's identifier document MUST satisfy VTI-VTC-051: it
+MUST NOT carry the group's name, description, purpose or members, and MUST NOT
+advertise any unserved transport (VTI-KEY-050).
 
 **VTI-DIR-083** — The community MUST authorize a group's identifier to issue
-membership credentials by an authorization credential, issued by the community
-to the group's identifier, which is an attestation artefact of the community
-(VTI-KEY-080). The community MUST revoke it when the group is deleted.
+membership credentials by a community authorization credential under
+VTI-VTC-052 (VTI-KEY-080), and MUST revoke it when the group is deleted.
 
 **VTI-DIR-084** — The group's identifier MUST issue a membership credential to
 each member when they join the group, naming the member's membership
@@ -471,52 +465,19 @@ of them fails. A verifier
 MUST NOT rely on a group membership credential as evidence of membership of the
 community without that chain.
 
-**VTI-DIR-087** — A VTC MUST NOT consult a group membership credential, or a
-group's record, to decide whether a subject is authorized (VTI-VTC-020,
-VTI-ACL-070). A group membership credential is evidence for parties outside the
-community's access control: a room's host, a peer, another community. Another
-community that relies on one is bound by VTI-REG-023. Eligibility for a ticket
-under a credential roll that names the group (VTI-VOT-025) is not authority,
-since a ticket and a result confer none (Community Voting chapter); a VTC
-deciding it verifies the credential as such a party does, and checks its own
-records besides.
+**VTI-DIR-087** — As VTI-VTC-052 requires, a VTC MUST NOT consult a group
+membership credential, or a group's record, to decide whether a subject is
+authorized (VTI-VTC-020, VTI-ACL-070). A group membership credential is
+evidence for parties outside the community's access control (a room's host, a
+peer, or another community bound by VTI-REG-023); eligibility for a ticket
+under a credential roll naming the group (VTI-VOT-025) confers no authority and
+is verified alongside the community's own records.
 
-*Rationale for VTI-DIR-080.* The keys that make a group's credentials are
-attestation keys in all but name: whoever holds them can say who is in the
-group to everyone who trusts the group. Holding them where the community's own
-attestation keys are held, and nowhere else, keeps a compromised community
-process able to ask for a group credential and unable to mint one.
-
-*Rationale for VTI-DIR-081.* A group recorded before its identifier exists is a
-group with no way to evidence its membership, and a failure between the two
-steps leaves a record that the rest of the system takes for a working group.
-Creating the identity first means a failure leaves, at worst, an unused
-identifier.
-
-*Rationale for VTI-DIR-082.* An identifier document is public and permanent:
-every version of it can be read by anyone, for as long as the identifier
-exists. A group's name in that document publishes, to the world, a fact the
-community may have shown only to the group's own members — and a name like
-"Survivors' support" publishes something about every holder of its credential.
-
-*Rationale for VTI-DIR-085.* A status list is fetched by whoever checks a
-credential on it, and fetching the list of a five-member group tells the list's
-host that one of five people is being checked: a status set per group is the
-set per cohort VTI-CRD-014 forbids, and for a small group the crowd is too
-small to hide in. A short-lived credential needs no status query at all, so the
-check identifies nobody. The cost is that a removal reaches a verifier when the
-last credential expires rather than at once, which is why the validity period
-is short and stated, and why the community's own authorization credential —
-one per group, not per member — keeps a status a verifier can check when the
-whole group goes.
-
-*Rationale for VTI-DIR-087.* A credential in a member's hands is portable and
-long-lived; the community's access control entry is neither. Accepting the
-first as authority at the community would let it outlive a removal from the
-group until it expired, and would make the group record a second
-authority model by the back door. The credential is for parties who cannot
-read the community's access control, which is precisely who has no other
-evidence.
+*Rationale for VTI-DIR-085.* A status list fetched for a five-member group
+narrows the checked subject to one of five people, violating VTI-CRD-014. A
+short-lived statusless member credential avoids per-check status fetches while
+the community's single authorization credential for the group (VTI-DIR-083,
+VTI-VTC-052) still revokes the entire group with one status bit.
 
 ### Groups and rooms
 

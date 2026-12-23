@@ -191,7 +191,7 @@ created is exactly what its entry already gave it over that part of the tree
 
 A context's **primary DID** is the identifier the context is issued as and
 names itself by: the issuer of what is issued as the context, and the identity
-the node presents for it (VTI-KEY-168). A context has none from its creation
+the node presents for it (VTI-KEY-165). A context has none from its creation
 until one is set. "Has none" means that no primary DID is recorded for it; an
 empty or placeholder value is not a primary DID and does not stand in for one.
 
@@ -216,8 +216,8 @@ context it was made for:
 
 1. A rotation (VTI-CLT-025) moves the entry, so the record follows it: the
    rotated entry remains the creator.
-2. A hand-off rollover (VTI-ACL-054) writes a different entry, so the successor
-   entry is not the creator.
+2. Any separately written entry — including a replacement entry created by an
+   administrator — is a different entry, so its holder is not the creator.
 3. Once the creating entry is removed, no entry is the creator; an entry later
    written for the same subject is a different entry and is not the creator.
 4. Deleting a context MUST delete its creator record. A context later created at
@@ -287,5 +287,6 @@ later, unrelated entry that happened to reuse the subject. Left behind after the
 context it describes is deleted, it would let its creator name a context an
 administrator re-created at the same path and chose to leave unnamed — which is
 the outcome VTI-CTX-028's limit exists to prevent. A rotation keeps the entry
-and so keeps the record; a hand-off writes a new entry under a new granter's
-decision, and the successor that needs to name a context asks an administrator.
+and so keeps the record; a separately written replacement entry is created
+under an administrator's decision, and a successor holding a new entry that
+needs to name a context asks an administrator.

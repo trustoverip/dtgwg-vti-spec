@@ -204,10 +204,11 @@ answers (VTI-EVT-090) after its end, keeping only what its audit records.
 **VTI-RES-062** — A VTC MUST apply the bounds of VTI-TRN-029 to every operation of
 this chapter, as VTI-EVT-082 does to the events chapter's.
 
-**VTI-RES-063** — A member's acts under this chapter MUST each be a document signed
-as the member. A VTC MUST NOT accept a key a member portal holds for a member
-(VTI-EVT-095) for creating, changing or retiring a resource, for booking a
-resource for an event, or for deciding a booking.
+**VTI-RES-063** — A member's own acts under this chapter MUST each be a document
+signed as the member, and MAY use a session-bound delegated portal signing key
+under VTI-SES-044. Under VTI-SES-045, a VTC MUST NOT accept such a key for
+creating, changing or retiring a resource, for booking a resource for an event,
+or for deciding a booking.
 
 *Rationale for VTI-RES-063.* Booking a room for an event and deciding another
 member's booking are a host's and a manager's acts; as with an event's own

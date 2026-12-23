@@ -110,9 +110,11 @@ requirements of its own; each item names the requirements that carry it.
     verifier's policy decides whether that is enough (VTI-KEY-200).
 24. **A level is a checked structure and an unchecked claim.** A verifier can
     establish from the document and its history that roles are separated, that
-    a recovery commitment is named, carried forward and witnessed, and that the
-    level never fell; it cannot establish where any key is held (VTI-KEY-199
-    and the note after it). A level that falls is treated as a compromise.
+    a recovery commitment is named, carried forward and witnessed, that the
+    witness set was never swapped without recovery-key or quorum authorization
+    (VTI-KEY-129, VTI-KEY-181), and that the level never fell; it cannot
+    establish where any key is held (VTI-KEY-199 and the note after it). A
+    level that falls is treated as a compromise.
 25. **A threshold custodian is only as many approvers as it has operators.**
     A threshold of whole keys lets t of n custodians authorize a recovery, each
     checking what it signs, with the count made by the witness and by verifiers
@@ -121,6 +123,18 @@ requirements of its own; each item names the requirements that carry it.
     fallback that lowers the threshold when too few answer is the attack, not a
     remedy, and a key reconstructed from shares to sign is no threshold custodian
     at all (VTI-KEY-217, VTI-KEY-220).
+26. **Portable self-certifying logs still need freshness against abandoned
+    hosts.** Under `did:scid:vh:1`, a decommissioned `src` host can still serve
+    an older snapshot carrying genuine historical witness approvals. Durable
+    version floors protect known peers, while bounded resolution validity
+    periods and witness or watcher cross-checks protect first contact
+    (VTI-KEY-162, VTI-KEY-165).
+27. **Agent-mediated trigger links turn an external link into a server fetch and
+    a remote consent prompt.** Connect-time resolved-IP blocking closes SSRF
+    against loopback, link-local cloud metadata and private networks
+    (VTI-LNK-061, VTI-LNK-134), and proximity match codes or visitor-session
+    confirmations stop an attacker relaying their own link to capture a victim's
+    remote approval (VTI-LNK-137).
 
 ## Privacy Considerations
 

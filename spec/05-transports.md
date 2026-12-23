@@ -119,16 +119,17 @@ learns.
 
 **VTI-TRN-029** — A node MUST bound the resources any one subject can consume,
 and MUST bound those available to unauthenticated peers separately. A node MAY
-exempt from the bound on a subject an operation that only withdraws authority
-the subject granted, where the exemption is fixed in the implementation, not
-configurable, and the operation writes nothing when repeated.
+exempt from the bound on a subject an idempotent operation that only withdraws
+or relinquishes authority or an external grant (VTI-ACL-001) the subject holds
+or granted, where the exemption is fixed in the implementation, not
+configurable, and repeating the operation writes nothing.
 
-*Rationale for the exemption in VTI-TRN-029.* HCP forbids limiting, delaying or
-conditioning revocation (HCP 6.2.1, 6.2.3). A bound that can stop a person
-withdrawing access protects the node at the cost of the person it serves. An
-exemption for withdrawal alone, fixed in code and idempotent, cannot be used to
-exhaust the node, and a sender without standing is still held to the bound on
-unauthenticated peers.
+*Rationale for the exemption in VTI-TRN-029.* A resource bound that can stop a
+principal or client withdrawing access protects the node at the cost of the
+party it serves (for example, HCP 6.2.1 and 6.2.3 forbid limiting or delaying
+grant revocation). An exemption confined in code to idempotent withdrawal
+operations cannot be used to exhaust storage, while senders without standing
+remain held to the unauthenticated peer budget.
 
 ### Truthful send
 
