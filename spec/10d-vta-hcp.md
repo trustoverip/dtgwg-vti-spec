@@ -357,7 +357,7 @@ Revoking a grant that is already revoked or expired MUST succeed and MUST record
 nothing further.
 
 **VTI-HCP-091** — A VTA MUST NOT refuse, delay or condition a revocation: not
-for an exhausted operation budget (see the amendment to VTI-TRN-029), not for a
+for an exhausted operation budget (VTI-TRN-029), not for a
 policy rule, and not for an audit record that could not be written, which it
 records as an alert instead.
 

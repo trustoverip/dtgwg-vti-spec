@@ -88,9 +88,12 @@ principal's agent a source of unsolicited messages.
 `vta/findtime/invitee/*` as persona-addressed handler families under
 VTI-NTF-087. A VTA MUST accept an invitee operation (`vta/events/invitee/*`)
 only as a signed Trust Task addressed to the host, whose proven signer is the
-identifier an invitation in force names, for the event the invitation names. It
-MUST answer every other sender, and every event the sender was not invited to,
-as if the event did not exist.
+identifier an invitation in force names, for the event the invitation names,
+except that it MUST also accept `vta/events/invitee/withdraw`,
+`vta/events/invitee/show` and `vta/events/invitee/mine/list` from a signer whose
+registration for the event it still holds (VTI-PEV-023), for that event alone.
+It MUST answer every other sender, and every event the sender was not invited
+to, as if the event did not exist.
 
 **VTI-PEV-021** — As VTI-NTF-087 requires of every persona-addressed handler, a
 VTA MUST charge every invitee operation to the budget it keeps for senders
@@ -156,8 +159,8 @@ for.
 **VTI-PEV-034** — A VTA MUST send each such operation as the invited identifier
 (VTI-TRN-023, VTI-TRN-024), addressed to the host the invitation names, and MUST
 NOT send it as its own durable identity or as any other identifier it holds. It
-MUST give a resent request the same document identifier as the first, so that a
-host that already took it answers it as already done.
+MUST resend a request unchanged, the same document under the same identifier,
+so that a host that already took it answers it as already done (VTI-OPS-026).
 
 **VTI-PEV-035** — A VTA MUST keep the host's signed reply to a registration, a
 change or a withdrawal as a receipt (VTI-PEV-022, VTI-CAL-030), and MUST report a
@@ -288,7 +291,8 @@ answers for them. Only one word per time leaves the VTA, as for a community's po
 ### What a VTA never does
 
 **VTI-PEV-040** — A VTA MUST NOT open an event to, answer an invitee operation
-from, or disclose an event to a party no invitation in force names.
+from, or disclose an event to a party no invitation in force names, except as
+VTI-PEV-020 admits a party whose registration it still holds.
 
 **VTI-PEV-041** — A VTA MUST NOT disclose who was invited, beyond what the roster
 setting shows registrants, and MUST NOT disclose any registrant's answers to

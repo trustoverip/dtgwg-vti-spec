@@ -354,6 +354,10 @@ such notification, and MUST NOT use the record for any other purpose. A
 relayer MAY relay a revision that arrives after it has discarded the record to
 the parties it would relay a new notification to.
 
+**VTI-NTF-045** — A relay MUST NOT be read as a statement by the relayer about
+the thing. It states only that the relayer passed the originator's notification
+to the relay's addressee.
+
 **VTI-NTF-046** — Before a relayer relays a notification of a kind whose
 definition says that a relay discloses something about the relayer, whoever
 decides the relay — the relayer's administrator, or for an individual, the
@@ -364,10 +368,6 @@ in that community's directory may otherwise keep from them (VTI-DIR-040).
 
 **VTI-NTF-047** — A relayer MUST NOT relay a notification to its originator,
 to any relayer the chain it received names, or to itself.
-
-**VTI-NTF-045** — A relay MUST NOT be read as a statement by the relayer about
-the thing. It states only that the relayer passed the originator's notification
-to the relay's addressee.
 
 *Rationale for VTI-NTF-041 and VTI-NTF-042.* Carrying the received document
 whole, rather than restating it, is what lets the final recipient check the
@@ -435,7 +435,9 @@ and listable when asked for, until it lapses. A VTA SHOULD discard a
 notification that has lapsed or been withdrawn after a period it states.
 
 **VTI-NTF-053** — A VTA MUST NOT, in consequence of receiving a notification,
-send anything to its originator, to any relayer, or to the thing's holder, and
+send anything to its originator, to any relayer, or to the thing's holder,
+except the reply VTI-NTF-023 requires and a receipt under VTI-TRN-061, each to
+the party that delivered the document, and
 MUST NOT open the thing except at the choice of the principal or of a party
 with authority in the context.
 

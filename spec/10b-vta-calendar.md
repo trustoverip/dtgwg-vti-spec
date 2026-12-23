@@ -75,10 +75,11 @@ holds, and MUST NOT ask for two identifiers' registrations in one read.
 
 **VTI-CAL-015** — A VTA MUST hold what it reads as a persona identifier apart
 from what it reads as the membership identifier, attributed to that persona, and
-MUST show such an event as `mine` under the persona. It SHOULD NOT read as a
-persona identifier in the same pass, or over the same connection, as it reads as
-the membership identifier or as another persona, and MUST stop reading as a
-persona once that persona holds no registration the community answers.
+MUST show such an event as `mine` under the persona. It MUST NOT read as a
+persona identifier in the same request, or over the same connection, as it reads
+as the membership identifier or as another persona, SHOULD NOT do so in the same
+pass, and MUST stop reading as a persona once that persona holds no
+registration the community answers.
 
 **VTI-CAL-012** — A VTA SHOULD read incrementally, asking only for what changed
 since the last read it completed for that community, and MUST keep each
@@ -358,7 +359,13 @@ provider on its own schedule and cannot be updated in between; a connector is
 written by the VTA when something changes, and is the only way the VTA learns when
 the principal is busy elsewhere.
 
-**VTI-CAL-100** — A connector MUST belong to one trust context. A VTA MUST let only
+**VTI-CAL-100** — A connector MUST be held in one owning trust context, the one
+it was created in, and MAY serve the other contexts its coverage names
+(VTI-CAL-113, VTI-CAL-127). Its credential (VTI-CAL-106), its audit
+(VTI-CAL-118) and its lifecycle — creation, grant, renewal and removal — MUST sit
+in the owning context, and `connectors/list` MUST return it for the owning
+context and for each context it serves, only to a party this requirement lets
+read it. A VTA MUST let only
 a party with standing in every context a connector writes or counts busy time in
 create, read, change or remove it, MUST answer any other party as though the
 connector did not exist, and MUST stop writing a context's entries, and remove what

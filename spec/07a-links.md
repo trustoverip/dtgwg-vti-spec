@@ -176,7 +176,13 @@ in another order if it always reports the same reason for the same text.
    (VTI-LNK-044): `unsupported-version`.
 9. The flow does not allow the contact (VTI-LNK-031), such as a contact no
    route of the contact rule (VTI-LNK-118) can qualify: `from-not-allowed`. The
-   flow requires an expiry and `_exp` is absent: `missing-exp`.
+   flow requires an expiry and `_exp` is absent: `missing-exp`. Then the flow's
+   own field rules, in this order: the text is longer than the flow allows
+   (`hcp-connect`, VTI-LNK-145): `too-long`; `_id` is not of the form the flow
+   requires (a UUID for `vta-ask` and `hcp-connect`, VTI-LNK-140,
+   VTI-LNK-145): `bad-id`; `_exp` is present for a flow that carries none
+   (`hcp-connect`), or is further ahead than the flow allows (`hcp-fetch` and
+   `vta-ask`, VTI-LNK-133, VTI-LNK-140): `bad-exp`.
 10. `_exp + 60 <= now`, by the reader's clock: `expired`.
 11. Accept.
 
@@ -453,9 +459,10 @@ name under `localhost` or `local` [RFC 6761] [RFC 6762], or a name under
 `home.arpa` [RFC 8375].
 
 **VTI-LNK-061** — A reader, and any node fetching an endpoint derived from an
-untrusted contact's document (including route B under VTI-LNK-120 and an
-agent-mediated fetch under VTI-LNK-134), MUST verify at connection time — after
-DNS resolution — that every address it connects to is a globally reachable
+unauthenticated message, link or document (including an untrusted contact's
+document, route B under VTI-LNK-120, an agent-mediated fetch under
+VTI-LNK-134 and a site's use of a `vta-ask` answer under VTI-LNK-142), MUST
+verify at connection time — after DNS resolution — that every address it connects to is a globally reachable
 unicast address, and MUST refuse any other. Before checking, it MUST convert an
 IPv4-mapped (`::ffff:0:0/96`) or IPv4-compatible IPv6 address, and an address
 of a well-known IPv4/IPv6 translation prefix (`64:ff9b::/96`), to the IPv4
@@ -592,6 +599,8 @@ starts on the Trust Task operation surface according to its topology
    generated for this exchange alone, whose recipient is the contact, with a
    unique `id`, carrying the handle as `parentThreadId`, sent only after the
    person approves (VTI-LNK-052) over the transport chosen under VTI-LNK-053.
+   For `step-up`, the issuer is instead the step-up's subject, as VTI-LNK-129
+   states.
    For `vta-ask`, the one direct message is signed by the person's VTA as
    VTI-LNK-141 states.
 2. For an **agent-mediated** flow (`hcp-fetch`, `hcp-connect`), the reader sends
@@ -849,7 +858,9 @@ the link is made.
 sent to the party that sent the refused operation, for an operation bound under
 VTI-APV-015. It MUST answer each handle at most once, MUST answer every handle
 it cannot answer with the same refusal, and MUST NOT treat the reading of a
-handle as any part of an approval. A service SHOULD use a 16-byte handle (22
+handle as any part of an approval. It MUST answer a handle only to a reading
+signed by the step-up's subject (VTI-LNK-129), and MUST answer any other reading
+with that same refusal, without spending the handle. A service SHOULD use a 16-byte handle (22
 characters).
 
 **VTI-LNK-127** — The party that sent the refused operation is the link's
@@ -869,8 +880,11 @@ service qualified when the person added it.
 
 **VTI-LNK-129** — For `step-up`, the first request (VTI-LNK-054) is
 `auth/step-up/requests/show/0.1`, carrying the handle as `handle` as well as
-`parentThreadId`. A reader that receives the refusal for an unanswerable handle
-MUST stop with `step-up-gone` (outcome `expired`).
+`parentThreadId`. As an exception to VTI-LNK-054 item 1, its issuer MUST be the
+identity the reader's records hold for that service, signed by that identity's
+key; where they hold more than one, the person MUST choose which, and the reader
+MUST NOT try another after a refusal. A reader that receives the refusal for an
+unanswerable handle MUST stop with `step-up-gone` (outcome `expired`).
 
 **VTI-LNK-130** — On the response, a reader MUST verify the returned step-up
 request as a Trust Task document in its own right: signed by the contact,
@@ -900,11 +914,13 @@ the operation the service holds, not from anything the assistant says, and
 recomputing the binding proves the two belong together. The assistant could
 show a link to another service's step-up, but the wallet would then show that
 service's operation, which is still the operation that service would perform.
-The handle is the one thing an onlooker can take from the screen. Spending it
-first denies the person their read, which they see as an expired code and
-answer by having the assistant send the operation again for a new one, and it
-grants nothing: the answer takes the person's own factor and their own
-signature. The flow needs no new trust between the wallet and the service. The
+The handle is the one thing an onlooker can take from the screen, and it is
+worth nothing to them: the service shows the signed step-up request, with its
+subject and its operation, only to a reading signed as the subject, and a
+reading by anyone else neither reveals the request nor spends the handle. That
+is why the first request is signed as the subject and not by a fresh key: the
+service already knows the identity, so signing as it links nothing new. The
+answer, in turn, takes the person's own factor and their own signature. The flow needs no new trust between the wallet and the service. The
 service is already in the wallet's records and the subject is already the
 person's identity there, so a step-up for anyone else is refused before the
 person is asked anything.
@@ -1105,8 +1121,11 @@ second answer changes nothing the site holds, whatever it names. It MUST ignore
 an answer with no proof or a proof that does not verify, and one that arrives
 after the code's `_exp`. It MUST apply the host rules (VTI-LNK-060) to the
 answering VTA's DID and to each endpoint host and mediator in its resolved
-document before it contacts either, and MUST contact neither when they fail;
-such an answer is ignored and does not count as the first. A
+document before it contacts either, and MUST contact neither when they fail. It
+MUST apply VTI-LNK-061 to every connection it makes to resolve that DID and to
+reach those endpoints and that mediator, and MUST contact nothing further for
+an answer once one fails it. Such an answer is ignored and does not count as
+the first. A
 reader (wallet) that scans a code its person has already answered MUST say so
 and send nothing.
 
@@ -1125,7 +1144,8 @@ VTI-LNK-081 does not apply.
 
 **VTI-LNK-145** — For `hcp-connect`, `_from` MUST be an Ed25519 `did:key`,
 `_id` MUST be a lower-case version 4 UUID written with hyphens (VTI-LNK-140
-applies to it as to `vta-ask`), `_exp` is not carried, and `_type` MUST be given.
+applies to it as to `vta-ask`), `_exp` MUST NOT be present (a reader refuses it
+with `bad-exp`, VTI-LNK-020 step 9), and `_type` MUST be given.
 A producer MUST NOT emit a link longer than 251 bytes, VTI-LNK-081's limit at
 level M, and a reader MUST refuse a longer one with `too-long`. A reader MUST
 refuse a link whose `_from` is any other contact with `from-not-allowed`. No
@@ -1384,7 +1404,7 @@ https://link.trustoverip.org/t#_from=did:webvh:QmPEQVM1JPTyrvEgBcDXwjK4TeyLGSX1P
 | The link above, for a community not in the reader's records | `not-in-records` (`invalid`); nothing is sent |
 | `_exp` absent | `missing-exp` (`invalid`) |
 | `_from=did:key:z6Mk…` | `not-in-records` (`invalid`): no service in a reader's records is a `did:key` |
-| The service answers `notFound` (the handle was spent, or the step-up settled or expired) | `step-up-gone` (`expired`) |
+| The service answers `notFound` (the handle was spent, the step-up settled or expired, or the reading was not signed by the subject) | `step-up-gone` (`expired`) |
 | The returned request names a subject the reader holds no identity for at that community | `not-the-subject` (`invalid`); nothing further is sent |
 | The returned operation's payload differs by one member from the one the binding was computed over | `binding-mismatch` (`invalid`); nothing further is sent |
 
@@ -1440,6 +1460,7 @@ https://link.trustoverip.org/t#_from=did:peer:2.Vz6Mkf8TtQJcu4yRGkPeMGACtwMBPN2d
 | A second signed answer for the code reaches the site | ignored; nothing the site holds changes |
 | An answer with no proof, or whose proof does not verify | ignored; the site contacts nothing |
 | An answer whose VTA DID or mediator breaks VTI-LNK-060 | ignored; the site contacts neither |
+| An answer whose VTA endpoint resolves to `10.0.0.5` | ignored; the site refuses the connection (VTI-LNK-061) |
 
 An `hcp-connect` link for the grant client above, 166 bytes:
 
@@ -1456,6 +1477,7 @@ The match number of that link's thread `urn:uuid:7c2a9e41-5b3d-4f6a-8e1c-0a9b8d7
 | The same link, the VTA holding no such request | `not-fetched` (`expired`); nothing is sent |
 | `_from` a `did:web`, or a `did:key` that is not Ed25519 | `from-not-allowed` (`invalid`) |
 | `_id` a version 1 UUID, or upper case | `bad-id` (`invalid`) |
+| `_exp=1800000600` added | `bad-exp` (`invalid`) |
 | `_type` the flow's `0.2` | `unsupported-version` (`update`) |
 | `_label` and `_c=site` appended | accepted; the label and the website claim are read as VTI-LNK-143 states |
 | Any link over 251 bytes | `too-long` (`invalid`) |

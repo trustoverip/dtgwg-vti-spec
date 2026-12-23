@@ -73,12 +73,15 @@ identifier it holds, and where none of these is available it MUST NOT send the
 document by any other path and MUST report that no transport matches.
 
 **VTI-TRN-024** — Sending as an identifier MUST NOT open a connection that
-collects for it. A VTA MUST send over a mediated transport by the transport's
-own send path — a TSP message posted to the recipient's endpoint, a DIDComm
-message forwarded to the recipient's mediator — which needs no connection of
-the sender's, or over the connection it already holds for the identifier under
-VTI-NTF-080, and MUST NOT send while a claimant collects for the identifier by
-opening a connection of its own (VTI-NTF-081). For an identifier to receive the
+collects for it. Where a VTA sends over a mediated transport, it MUST use the
+transport's own send path — a TSP message posted to the recipient's endpoint, a
+DIDComm message forwarded to the recipient's mediator — which needs no
+connection of the sender's, or the connection it already holds for the
+identifier under VTI-NTF-080, and MUST NOT send while a claimant collects for
+the identifier by opening a connection of its own (VTI-NTF-081). Where it sends
+over HTTPS (VTI-TRN-023), the document's proof is the only proof of the
+identifier, and the VTA MUST NOT authenticate the connection as itself, by a
+client certificate or any other credential of its own. For an identifier to receive the
 replies, its document MUST advertise a transport through a mediator; a VTA
 MUST NOT advertise, in the identifier's document, a transport at which nothing
 collects for it.
@@ -197,10 +200,16 @@ and is never reused for another recipient. A retry of the same delivery carries
 the same delivery id.
 
 **VTI-TRN-061** — A receiver SHOULD send a receipt for a message that requests
-one, and MAY decline. It MUST send one only for a message that requests one; only
-to that message's transport-authenticated sender, never to an in-band issuer the
-transport did not authenticate; and only once it holds the message durably and
-has deduplicated it under VTI-TRN-043. A redelivered message is receipted again.
+one where that message's transport-authenticated sender holds an access control
+entry at the receiver or is a party with which the receiver, or its principal,
+holds a relationship of the kind VTI-NTF-030 or VTI-NTF-034 counts, and MAY
+decline. It MUST send one only for a message that requests one; only to a
+sender meeting that test, and to no other; only to that message's
+transport-authenticated sender, never to an in-band issuer the transport did
+not authenticate; and only once it holds the message durably and has
+deduplicated it under VTI-TRN-043. It MUST charge the work of receipting to the
+bound VTI-TRN-029 places on that sender, or on peers without standing where the
+sender has none. A redelivered message is receipted again.
 A receipt MUST state only that the message is held, and MUST NOT be delayed,
 withheld or varied according to the validation, acceptance or outcome of the
 operation it carries.
@@ -265,7 +274,9 @@ the window the recipient advertises in an authenticated discovery response
 (VTI-OPS-046), where it advertises one. Otherwise it MUST use the acceptance
 window the operation's definition states, where it states one, and otherwise a
 window the sender documents and applies to every recipient for which it has no
-other.
+other. For a synchronous operation (VTI-OPS-028) sent where the sender has no
+standing at the recipient, it MUST take the acceptance end as no later than the
+time of issue plus that window's maximum age, whatever expiry it states.
 
 **VTI-TRN-046** — A sender MUST NOT send a document after its latest
 acceptable instant at the recipient, and SHOULD NOT send one after its
@@ -286,7 +297,7 @@ key (VTI-OPS-064). The sender:
 4. MUST bound the number of new documents one delivery can issue, and MUST mark
    the delivery failed and surface it to the operator when the bound is reached.
 
-**VTI-TRN-047** — A node SHOULD advertise its acceptance window in its
+**VTI-TRN-047** — A node MUST advertise its acceptance window in its
 discovery response, where the discovery definition provides for it, and MUST
 NOT advertise a window longer than the one it applies.
 
@@ -380,7 +391,10 @@ that share a mediator and unavailable between parties that do not. The receipt
 is the class that does not depend on any mediator. It is requested per message
 rather than sent for everything because a receipt tells the sender when the
 recipient came online: sent unasked, it would hand that signal to any party
-able to reach the recipient. A receipt is accepted only from the party the
+able to reach the recipient, and sent to anyone who asks, it would do the same
+for any party willing to ask. A receiver therefore receipts only for parties it
+already stands in a relationship with, and a stranger's delivery is evidenced
+by a reply, or by nothing. A receipt is accepted only from the party the
 message was addressed to, so a delivery id is not a credential, and a receipt is
 never answered, so a lost receipt costs one redelivery and nothing recurses.
 VTI-TRN-063 exists because the receipt was deployed before it was specified:
