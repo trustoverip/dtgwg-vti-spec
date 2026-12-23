@@ -69,6 +69,19 @@ implementation computes the same digest. Digests MUST be compared as octets.
 the requester's session on the strength of another party's approval. Approval
 of one action MUST NOT admit any other action.
 
+**VTI-APV-026** — Where an entry carries a step-up requirement (its `stepUp`
+member, VTI-ACL-002), a node MUST apply it as an approval requirement to every
+operation the subject performs under that entry, on every transport
+(VTI-APV-002), in addition to any approval rule that applies. A weaker or absent
+rule MUST NOT satisfy it, and a token's claim of assurance MUST NOT stand in for
+the re-authentication the node records. A requirement that the subject alone
+meets (`self`) is a re-authentication requirement (VTI-APV-003). One that names
+another party is a consent requirement, met only as VTI-APV-004 – VTI-APV-008
+provide. A node that cannot satisfy the requirement an entry carries MUST refuse
+each operation under the entry, and MUST NOT ignore the member. The requirement
+does not apply to the operations that answer it, or to the subject ending its
+own session.
+
 **VTI-APV-006** — A party satisfying a consent requirement MUST hold approve
 authority covering every context the operation reaches. Where the operation
 reaches every context of the node or none, or creates or widens unrestricted

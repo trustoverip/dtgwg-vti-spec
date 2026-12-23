@@ -163,7 +163,7 @@ A representative entry:
   "capabilities": ["vault-read", "sign-trust-task"],
   "keys": ["key-3f2a"],
   "approve": "none",
-  "stepUp": { "require": "consent", "approver": "acme-approvers" },
+  "stepUp": { "require": "self" },
   "purposes": ["https://registry.trustoverip.org/dtg/purpose/task-execution/1"],
   "claimBy": "2026-09-11T09:14:00Z",
   "expiresAt": "2026-10-10T00:00:00Z",
@@ -182,7 +182,7 @@ A representative entry:
 | `capabilities` | narrowing within the ceiling | VTI-ACL-030, VTI-ACL-031 |
 | `keys` | which keys the subject may reach: `"all"`, `"none"`, or a non-empty list | VTI-ACL-006, VTI-ACL-007 |
 | `approve` | where the subject may bless another's change | independent of `act` (VTI-ACL-040) |
-| `stepUp` | an additional-human requirement carried on the entry | Approvals section |
+| `stepUp` | a re-authentication or consent requirement carried on the entry | applied to every operation under the entry (VTI-APV-026) |
 | `purposes` | what the subject may use content it reads for: `"any"` or a non-empty list | stated, never inferred (VTI-ACL-100, VTI-ACL-101); `any` excludes `modelTraining` (VTI-ACL-105) |
 | `claimBy` | optional bootstrap claim deadline before first rotation | evaluated at every decision until first rotation clears it (VTI-ACL-002, VTI-ACL-004, VTI-CLT-014) |
 | `expiresAt` | when the entry stops conferring | evaluated at every decision (VTI-ACL-004) |
@@ -724,6 +724,7 @@ different thing from a requirement that is met.
 | VTI-ACL-061 | A context-filtered listing without a direction is refused | An absent direction is treated as `acting-in` | Require the direction; a transition may warn before refusing, but MUST NOT ship as the long-term behaviour |
 | VTI-ACL-060 | Every context-filtered listing can express both directions | At least one canonical listing operation defines no direction member, and its payload is closed, so the subtree question cannot be asked through it at all | A change to the operation definition; until then a subtree sweep cannot be performed through that operation and MUST NOT be reported as complete |
 | VTI-ACL-066 | A pagination cursor binds the direction it was minted under | At least one paginated listing does not bind direction, so a resumed listing can change question mid-sweep | Include the direction in the cursor binding and refuse a mismatched resume |
+| VTI-APV-026 *(observed, 2026-12-23)* | An entry's step-up requirement is applied to every operation under the entry; a requirement naming another party is met by that party's consent | The agent applies a `self` requirement on every path, but refuses every operation under an entry whose requirement names another party (`delegated`, `delegated-any`), because meeting it by raising the subject's session would breach VTI-APV-005; it refuses such a requirement on write | Implement the delegated modes as consent bound to each operation's digest (VTI-APV-004), or retire them from the entry's schema |
 | VTI-ACL-083 – VTI-ACL-089 *(observed, 2026-12-12)* | A revocation writes a durable record; a write that would give the revoked subject an entry reaching the revoked scope is refused; the record is removed only by a separate, audited lift | Revoking an entry deletes it and keeps no record, at both the agent and the community implementations. A revoked identifier can be enrolled again by a grant, a rotation, or as the successor of a hand-off, and at the agent this has happened: a client reused a revoked key as a hand-off's successor | Implement the record and the refusal at the agent first, where the failure was observed, then at the community. Until then an operator re-checks the subject of every hand-off and rotation against the revocations it has made |
 
 #### F.2 Operations and versioning
