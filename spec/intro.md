@@ -141,7 +141,7 @@ The specification is in four parts.
 | Part | Chapters | Binds |
 |---|---|---|
 | **A — Foundations** | Introduction; Terminology; Architecture and conformance targets | nothing normatively; fixes the vocabulary and names the targets |
-| **B — The common model** | Trust contexts; Access control and authority; Approvals, consent and step-up; Audit; Identity and DIDs; Key roles and assurance levels; Key custody, rotation and recovery; Transports, messaging and delivery; Notifications; Sessions and authentication; Client onboarding and lifecycle; Trigger links; Operation surface; Credentials and presentations | every node type (with `Links` and `Notifications` scoped by profile) |
+| **B — The common model** | Trust contexts; Access control and authority; Approvals, consent and step-up; Audit; Identity and DIDs; Key roles and assurance levels; Key custody, rotation and recovery; Transports, messaging and delivery; Notifications; Sessions and authentication; Client onboarding and lifecycle; Trigger links; Operation surface; Credentials and presentations | each node type as the Conformance chapter's targets table assigns its profiles (`Core` is optional for a Mediator, a Host service and a Trust registry) |
 | **C — Node specifications & optional profiles** | **Core agent & community:** The Verifiable Trust Agent; The Verifiable Trust Community; Membership lifecycle and community credentials; Trust registries and cross-community recognition.<br/>**Optional agent profiles:** The member's calendar; Events hosted by a person; The Human Context Protocol at an agent; Agent payments.<br/>**Optional community profiles:** The Verifiable Trust Network (curation role); The community directory and groups; Community voting; Community boards; Community badges; Community events; Community booking pages; Community resources | the named node target and claimed optional profiles |
 | **D — System properties** | Composition requirements; Operational and assurance requirements; Considerations; Conformance; References; Appendices A–J | the deployment and the relying party |
 
@@ -211,4 +211,9 @@ This section governs the version of *this document*. Compatibility between peers
 
 ## Requirements Language
 
-The key words “MUST”, “MUST NOT”, “REQUIRED”, “SHALL”, “SHALL NOT”, “SHOULD”, “SHOULD NOT”, “RECOMMENDED”, “MAY”, and “OPTIONAL” in this document are to be interpreted as described in [IETF RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
+The key words “MUST”, “MUST NOT”, “REQUIRED”, “SHALL”, “SHALL NOT”, “SHOULD”,
+“SHOULD NOT”, “RECOMMENDED”, “NOT RECOMMENDED”, “MAY”, and “OPTIONAL” in this
+document are to be interpreted as described in BCP 14
+[RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119)
+[RFC 8174](https://datatracker.ietf.org/doc/html/rfc8174) when, and only when,
+they appear in all capitals, as shown here.

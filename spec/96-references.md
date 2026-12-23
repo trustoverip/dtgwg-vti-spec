@@ -11,6 +11,8 @@ their current versions before this specification leaves Working Draft.
 
 - [RFC 2119] *Key words for use in RFCs to Indicate Requirement Levels.*
   <https://datatracker.ietf.org/doc/html/rfc2119>
+- [RFC 8174] *Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words* —
+  with RFC 2119, BCP 14. <https://datatracker.ietf.org/doc/html/rfc8174>
 - [RFC 5234] *Augmented BNF for Syntax Specifications: ABNF.*
   <https://datatracker.ietf.org/doc/html/rfc5234> — the notation used in
   Appendix D.
@@ -111,6 +113,18 @@ their current versions before this specification leaves Working Draft.
 - [MPP] *The `Payment` HTTP Authentication Scheme* (`draft-httpauth-payment`),
   Internet-Draft — the HTTP 402 challenge and credential exchange a VTA pays a
   seller over (VTI-PAY-073). *(pending: the draft version cited)*
+
+**Calendaring**
+
+- [RFC 5545] *Internet Calendaring and Scheduling Core Object Specification
+  (iCalendar)* — the public calendar feed (VTI-EVT-280) and the resolution of
+  a local time a time zone skips or repeats (VTI-EVT-005).
+  <https://datatracker.ietf.org/doc/html/rfc5545>
+- [RFC 7953] *Calendar Availability* — the shape of a booking page's
+  availability (VTI-BKG-020). <https://datatracker.ietf.org/doc/html/rfc7953>
+- [RFC 8984] *JSCalendar: A JSON Representation of Calendar Data* — how an
+  event's time is stated (VTI-EVT-005).
+  <https://datatracker.ietf.org/doc/html/rfc8984>
 
 **Cryptography**
 

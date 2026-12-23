@@ -8,8 +8,9 @@ rendered specification.
 
 VTI is the **system specification**: it defines the infrastructure that DTG
 components are composed into, and it specifies the nodes of that
-infrastructure — including the Verifiable Trust Community in full, and the
-Verifiable Trust Network ahead of any implementation of it. It does not
+infrastructure — including the Verifiable Trust Community in full, with the
+Verifiable Trust Network as a VTC in its `Network` curation profile (D9). It
+does not
 restate the component specifications it binds (identifier methods, credential
 data models, Trust Task definitions, transports); it references them and
 states how they compose.
@@ -18,9 +19,11 @@ Three bodies of normative material:
 
 1. **The common model** — trust contexts and the authority model built over
    them, identity and keys, transports and delivery, sessions, the client
-   lifecycle, the operation surface, credential handling. Binds to every node.
-2. **The node specifications** — VTA, VTC, VTN, supporting hosts — and, where two
-   nodes could each plausibly own an authority decision, which one does.
+   lifecycle, the operation surface, credential handling. Binds each node as
+   the Conformance chapter's targets table assigns its profiles.
+2. **The node specifications** — VTA, VTC (with the VTN as its `Network`
+   profile, D9), supporting hosts — and, where two nodes could each plausibly
+   own an authority decision, which one does.
 3. **The composition requirements** — properties that must hold across a
    complete interaction and that no single component can establish.
 
@@ -80,9 +83,11 @@ that adds, removes or moves a chapter updates all three in the same pull
 request. The profile table in `spec/95-conformance.md` names chapters too, and
 changes with them when a chapter in a profile is split or renamed.
 
-One requirement area per chapter. Every area in the Conformance chapter's area
-table has a chapter of its own, so that a reader looking for an area's
-requirements finds them under its name. The Trust Contexts chapter originally
+Each area's requirements live in the chapters its row in the Conformance
+chapter's area table names, so that a reader looking for an area's
+requirements finds them under its name. Most areas have one chapter; `KEY`
+spans three (Identity and DIDs; Key roles and assurance levels; Key custody,
+rotation and recovery). The Trust Contexts chapter originally
 carried four areas (`CTX`, `ACL`, `APV`, `AUD`) and was split along them
 ([#32](https://github.com/trustoverip/dtgwg-vti-spec/issues/32)); no requirement
 identifier changed.
@@ -133,7 +138,7 @@ where unresolved propositions are published with their status visible.
 
 | # | Decision | Resolution |
 |---|---|---|
-| **D1** | Is the VTC in scope, or referenced? | **In scope, fully.** Chapters 11–13 (with 12a), with `spec/11-vtc.md` stating which authority decisions are the VTC's and which remain the VTA's. |
+| **D1** | Is the VTC in scope, or referenced? | **In scope, fully.** Chapters 11–13 (with 11a and 12a–12g), with `spec/11-vtc.md` stating which authority decisions are the VTC's and which remain the VTA's. |
 | **D2** | Is the post-enrolment key roll MUST or SHOULD? | **SHOULD.** The strength of the recommendation tracks the exposure of the bootstrap identifier. The *mechanism* is REQUIRED of a VTA, an unrolled bootstrap entry MUST expire, and a roll that does happen MUST be atomic and preserve scope exactly. |
 | **D3** | Trust Tasks or bespoke interfaces? | **Trust Task wherever one exists.** A private interface is permitted only where no canonical task covers the operation, and must be namespaced, discoverable, and carry a retirement path. Private is a waiting room, not a destination. |
 | **D4** | Who defines conformance? | **VTI does.** Conformance (does an implementation satisfy the spec) and assurance (does a deployment hold its properties in composition) are separated. VTI defines an *assessment interface* so that any number of programmes can contribute evidence, none of which holds normative authority. |

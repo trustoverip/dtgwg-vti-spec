@@ -644,8 +644,8 @@ require more than one approval, and MUST NOT wait on any pending change.
 approver's own evidence: a proof by a key of the approver's own identifier, or an
 assertion by a passkey registered to the approver. A proof by a key that a node
 records as acting for the approver — a console signing key, or any other
-delegation — MUST NOT count as an approval; no key of the identity being changed,
-and no key of any node's own identity, MUST count as an approver.
+delegation — MUST NOT count as an approval; a key of the identity being
+changed, or of any node's own identity, MUST NOT count as an approver.
 
 *Rationale.* Replacing the attestation seal, altering the level-3 witness set,
 or disarming recovery are the first acts an attacker holding one administrator
@@ -739,7 +739,7 @@ authorized by its current update authority, that:
 3. declares the new level in `keyAssurance` (VTI-KEY-197), and, at level 3, commits
    the recovery key (VTI-KEY-119) and is witnessed (VTI-KEY-129).
 
-No key MAY keep its place across a raise unless its custody already meets the new
+A raise MUST NOT keep a key in its place unless its custody already meets the new
 level, as the `operational` and `messaging` keys of a level-2 identity meet level 3.
 Key material MUST NOT move from one role to another in a raise (VTI-KEY-071). The
 single key of a level-1 identity has been held by the service process, which is

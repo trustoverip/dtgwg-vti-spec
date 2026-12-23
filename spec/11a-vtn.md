@@ -67,29 +67,25 @@ discovery cheap without making recognition transitive.
 
 ### Ownership and governance
 
-A VTN satisfies all core VTC requirements (`VTI-VTC-001` through `VTI-VTC-043`)
-together with the curation governance requirements below.
+A VTN satisfies the core VTC requirements — VTI-VTC-001 – VTI-VTC-005,
+VTI-VTC-010 – VTI-VTC-013, VTI-VTC-020 – VTI-VTC-023, VTI-VTC-030 –
+VTI-VTC-032 and VTI-VTC-040 – VTI-VTC-043, with "community" read as
+"network" — and VTI-VTC-050 – VTI-VTC-055 wherever it mints a delegated
+sub-identity or makes a resource-qualified appointment, together with the
+curation governance requirements below.
 
-**VTI-VTN-001** — A VTN MUST be provisioned on an existing VTA and MUST derive
-its identity from it (VTI-VTC-001).
+**VTI-VTN-001** — A VTN MUST satisfy VTI-VTC-001.
 
 **VTI-VTN-002** — A VTN MUST have an identified owner, and MUST publish a
 governance framework stating the criteria for listing, the criteria for
 removal, and the means by which a listed party may contest an entry concerning
 it.
 
-**VTI-VTN-003** — A VTN's identifier MUST be resolvable by a party with no prior
-relationship to the network, using a method satisfying VTI-KEY-001
-(VTI-VTC-003).
+**VTI-VTN-003** — A VTN MUST satisfy VTI-VTC-003.
 
-**VTI-VTN-004** — A VTN MUST express its own roles, capabilities, approve scope
-and approval rules using the model defined in the Access Control and Authority
-and the Approvals, Consent and Step-Up chapters, and MUST NOT define a parallel
-model (VTI-VTC-020).
+**VTI-VTN-004** — A VTN MUST satisfy VTI-VTC-020.
 
-**VTI-VTN-005** — An administrative action on the network MUST be subject to the
-approval requirements of the Approvals, Consent and Step-Up chapter
-(VTI-VTC-021).
+**VTI-VTN-005** — A VTN MUST satisfy VTI-VTC-021.
 
 *Rationale for VTI-VTN-002.* A curated set is a published assertion about other
 parties, made without their agreement. The owner is what makes such an
