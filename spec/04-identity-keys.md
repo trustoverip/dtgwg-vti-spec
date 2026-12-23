@@ -245,7 +245,12 @@ stranger a link pointing `src` at a decommissioned host.
 it holds, where that relationship does not require a publicly resolvable
 identity.
 
-**VTI-KEY-006** — A client identifier MUST NOT be reused across trust contexts.
+**VTI-KEY-006** — A client MUST use a distinct identifier at each node it is
+enrolled with, and MUST NOT present the identifier it is enrolled under to any
+party other than that node. One entry for a client MAY be scoped to several
+contexts of one node (VTI-ACL-002); a client whose activity in two contexts must
+not be linkable even by the node holds a distinct identifier, and entry, in
+each.
 
 **VTI-KEY-007** — A durable node identifier is publicly resolvable and
 therefore inherently correlatable. A node MUST NOT use its durable identifier
@@ -256,7 +261,10 @@ and an identifier that spans contexts defeats it without touching a single
 credential: the observer does not need to read anything, only to notice the
 same name in two places. This is the identifier-layer form of the composition
 requirement on privacy — a set of unlinkable credentials presented under one
-stable identifier composes into a linkable interaction.
+stable identifier composes into a linkable interaction. A node already sees
+every context it holds, so a client identifier shared among one node's contexts
+tells that node nothing it could not learn; the boundary a client identifier
+must not cross is the node's.
 
 ### Cryptography
 
@@ -434,7 +442,8 @@ that bind it are those of its level (VTI-KEY-195).
 **VTI-KEY-193** — A DID MUST belong to one class only. A persona DID MUST NOT be
 used as the identity of a node, a service or an integration; a service DID MUST
 NOT list a key held by a person (VTI-KEY-154); a relationship DID MUST NOT be used
-outside the relationship it exists for (VTI-KEY-007).
+outside the relationship it exists for (VTI-KEY-005, VTI-KEY-006,
+VTI-KEY-190).
 
 *Rationale for VTI-KEY-190 to VTI-KEY-193.* The requirements in *Key Roles and
 Assurance Levels* and *Key Custody, Rotation and Recovery* protect artefacts

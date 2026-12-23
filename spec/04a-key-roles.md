@@ -110,9 +110,9 @@ identities would make the compromise of one identity the compromise of another,
 and would link the two for every observer.
 
 *Rationale for VTI-KEY-074.* Extension is made safe the same way the capability
-registry makes it safe (D6): a role nobody recognises confers nothing. The
-failure this closes is the verifier that, not recognising a role, falls back to
-the relationship the method appears in and so treats it as whatever that
+registry makes it safe (VTI-ACL-032): a role nobody recognises confers nothing.
+The failure this closes is the verifier that, not recognising a role, falls back
+to the relationship the method appears in and so treats it as whatever that
 relationship ordinarily means.
 
 *Rationale for VTI-KEY-075.* An operational request that invokes authority at

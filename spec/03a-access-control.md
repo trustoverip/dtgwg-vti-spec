@@ -51,7 +51,9 @@ role; the set of contexts the entry is scoped to; and provenance sufficient to
 establish who created it and when. An entry MAY additionally carry: a narrowed
 capability set; a narrowed set of key identifiers; an approve scope; a step-up
 requirement; an expiry (`expiresAt`); a bootstrap claim deadline (`claimBy`,
-VTI-CLT-014); a human-readable label; and ecosystem-defined extension members.
+VTI-CLT-014); a delegator (`delegator`, VTI-ACL-071); a permission to
+re-delegate (`redelegate`, VTI-ACL-073), which when absent does not permit it; a
+human-readable label; and ecosystem-defined extension members.
 
 **VTI-ACL-003** — Every field of an entry MUST default to the interpretation
 that grants least authority, except where this chapter states otherwise.
@@ -76,7 +78,9 @@ narrowing nor an explicit statement that it is unnarrowed MUST be refused.
 
 **VTI-ACL-008** — More generally, a node MUST NOT derive any element of
 authority from the absence of a member, the emptiness of a collection, or a
-default applied by a serializer.
+default applied by a serializer. The one exception is a data-room authority
+credential issued before VTI-ACL-110 required `purposes`, which VTI-ACL-110
+reads as granting `any`.
 
 *Rationale.* Omitting an empty collection is a common and usually harmless
 serialization convention. Applied to a grant it is not harmless: it converts
@@ -499,26 +503,54 @@ A **delegate** is a subject acting for another — a client, a device, a softwar
 agent. Delegation in a VTI deployment is expressed as an access control entry
 and by no other means.
 
+A **delegation** is authority written so that it is drawn from, and stands or
+falls with, another entry's: the **delegating entry**, whose subject is the
+**delegator**. The authority so written — an entry, or a grant carried on one —
+is the **delegated entry**. A delegated entry names its delegator: an entry by
+its `delegator` member, an explicit `sign-attestation` grant by its writer
+(VTI-ACL-112), an appointment by its appointer (VTI-VTC-053), and a capability
+provisioned through a group by the subject who bound the group's grants
+(VTI-DIR-102). The delegating entry is the delegator's entry under which the
+delegation was written, followed through that entry's rotation (VTI-ACL-052
+item 1, VTI-CLT-025). Every other entry is an **ordinary entry**: its writer is
+bounded when it writes (VTI-ACL-053), and its authority does not lapse when its
+writer's does. An entry written offline (*Offline writers*, above) names no
+delegator and is an ordinary entry.
+
 **VTI-ACL-070** — Delegated authority MUST be expressed as an access control
 entry. A node MUST NOT infer authority from the fact that a subject is able to
 execute a protocol, hold a key, or reach an endpoint.
 
-**VTI-ACL-071** — A delegate MUST NOT hold authority the delegator does not
-hold at the moment the delegation is created, and MUST NOT retain authority the
-delegator has since lost.
+**VTI-ACL-071** — A delegated entry MUST NOT hold authority its delegating
+entry does not hold at the moment the delegation is written, and MUST NOT
+retain authority the delegating entry has since lost; a node MUST check both at
+each use, not only when the delegation is written. A delegated entry whose
+delegating entry is no longer live MUST confer no authority. This requirement
+binds delegations only; an ordinary entry is bounded by VTI-ACL-053 when it is
+written and does not lapse with its writer.
 
 **VTI-ACL-072** — A node MUST be able to determine, for any action taken by a
 delegate, the entry that authorized it and the subject that created that entry.
 
-**VTI-ACL-073** — Re-delegation MUST be refused unless the delegating entry
-explicitly permits it, and a re-delegated entry MUST NOT be wider in any axis
-than the entry it derives from.
+**VTI-ACL-073** — **Re-delegation** is the writing of a delegation whose
+delegating entry is itself a delegated entry. It MUST be refused unless that
+entry's `redelegate` member states that it is permitted (VTI-ACL-002), and a
+re-delegated entry MUST NOT be wider in any axis than the entry it derives
+from.
 
 *Rationale.* Protocol capability is not authority. An agent that can construct
 a well-formed request, reach the node, and authenticate has demonstrated
 exactly that and nothing about whether the action was granted to it. This
 requirement is the local form of the composition requirement on delegation
 lineage.
+
+*Rationale for VTI-ACL-071.* A delegation acts for its delegator, so it can be
+worth no more than the delegator's authority is now. An administrator's
+ordinary writes are different: they are the node's decisions, made by someone
+entitled to make them at the time, and a rule that unwound every entry an
+administrator ever wrote when that administrator was revoked would turn one
+revocation into an outage. A writer that means an entry to act for it — an
+entry for its own software agent or device — writes it as a delegation.
 
 ### Revocation
 
@@ -753,9 +785,12 @@ only a request that names exactly that purpose.
 
 **VTI-ACL-110** — Where authority over a resource is carried by a credential
 rather than by an entry — the authority credentials of a data room — the
-credential MAY state `purposes` with the meaning this section gives an entry's,
+credential states `purposes` with the meaning this section gives an entry's,
 and the node that verifies the credential applies VTI-ACL-103 – VTI-ACL-107 to
-it. A credential that does not state `purposes` grants `any`.
+it. An issuer that implements this section MUST state `purposes` in every such
+credential it issues. A credential that does not state `purposes` — one issued
+before this requirement — grants `any`; this is the exception VTI-ACL-008
+names.
 
 *Rationale for VTI-ACL-100 and VTI-ACL-101.* Absence is not a grant
 (VTI-ACL-008). An entry that predates this section had no purpose narrowing, so
@@ -779,4 +814,6 @@ widest grant does not reach it.
 a credential, because a room's host holds no entries. It reaches content the
 same way an entry does, and the same declaration applies to it. Unlike an entry,
 a credential already issued cannot be rewritten to state `any`, so its silence
-is given that meaning here; an issuer that means less states less.
+is given that meaning here, as the one exception to VTI-ACL-008. Requiring new
+credentials to state `purposes` confines that reading to credentials issued
+before the requirement, as VTI-ACL-101 does for entries.

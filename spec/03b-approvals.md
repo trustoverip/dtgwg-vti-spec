@@ -38,9 +38,13 @@ There are two kinds of requirement, and they are not interchangeable.
 | Threshold | not applicable | N-of-M, optionally excluding the requester |
 
 **VTI-APV-001** — An approval rule MUST name the operation it applies to, and
-MAY additionally name the contexts it applies in. Where both a
-context-scoped and an unscoped rule name the same operation, the
-context-scoped rule MUST apply in the contexts it names.
+MAY additionally name the contexts it applies in. A context-scoped rule applies
+in each context it names and in every descendant of one (the ancestry predicate
+of the Trust Contexts chapter). In a given context, the rule that applies to an
+operation MUST be the context-scoped rule naming the deepest context that is
+the same as, or an ancestor of, that context; an unscoped rule for the
+operation MUST apply only where no context-scoped rule does. An operation that
+reaches several contexts MUST satisfy the rule that applies in each.
 
 **VTI-APV-002** — A node MUST evaluate applicable approval rules before the
 operation's handler runs, and MUST reach the same decision on every transport.
@@ -53,14 +57,22 @@ under VTI-APV-015.
 
 **VTI-APV-004** — A consent requirement MUST be bound to the digest of the
 exact payload approved. An approval MUST NOT be redeemable for a payload other
-than the one approved, and MUST NOT be redeemable more than once.
+than the one approved, and MUST NOT be redeemable more than once. Where the
+Trust Task that carries the consent defines how the digest is computed, as
+`task-consent/decision` does [TRUST-TASKS], it MUST be computed as that task
+defines; otherwise it MUST be the SHA-256 [FIPS-180-4] of the JSON
+Canonicalization Scheme [RFC 8785] serialisation of the operation's request
+document with its proof removed, so that an approver on another device or
+implementation computes the same digest. Digests MUST be compared as octets.
 
 **VTI-APV-005** — A node MUST NOT implement a consent requirement by elevating
 the requester's session on the strength of another party's approval. Approval
 of one action MUST NOT admit any other action.
 
 **VTI-APV-006** — A party satisfying a consent requirement MUST hold approve
-authority covering the context the operation acts in.
+authority covering every context the operation reaches. Where the operation
+reaches every context of the node or none, or creates or widens unrestricted
+act scope (VTI-APV-014), the party MUST hold approve scope `all`.
 
 **VTI-APV-007** — Where a rule excludes the requester, the requester MUST NOT
 count toward the threshold. A single subject MUST NOT count more than once
@@ -73,7 +85,11 @@ NOT be redeemable.
 rule that cannot be satisfied. At minimum this includes: a rule naming an
 approver set that does not exist or is empty; a threshold larger than the set
 it draws on; approver configuration on a re-authentication rule; and two rules
-for one operation whose context scopes overlap.
+for one operation that both name one context, or that are both unscoped. An
+unscoped rule and a context-scoped rule for one operation, and two whose
+contexts are nested, do not conflict: VTI-APV-001 decides which applies. A node
+MUST also refuse a rule that would require more than one approval for a
+revocation for compromise (VTI-KEY-182).
 
 **VTI-APV-010** — A node MUST be able to report, for a given operation and
 context: which rule applies, what it requires, which subjects can satisfy it,
@@ -283,7 +299,10 @@ distinction is invisible in the approval interface and decisive in effect.
 *Rationale for VTI-APV-009.* An unsatisfiable rule is a lockout that has not
 happened yet. Refusing it when it is written costs the author one error
 message; discovering it at the moment it blocks an operator costs an incident,
-and the error at that point names a condition the operator cannot act on.
+and the error at that point names a condition the operator cannot act on. A
+rule that would hold a revocation for compromise for a second approver is
+refused for the same reason: it is a lockout timed for the moment an identity
+is compromised.
 
 *Rationale for VTI-APV-011.* Several requirements in this specification depend
 on a human understanding what they are approving. An approval a person cannot
