@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-23T04:04:06.440Z"
+      "lastUpdated": "2026-12-23T04:04:44.410Z"
     }
   ]
 };</script>
@@ -11438,8 +11438,10 @@ unacknowledged.</p>
 acknowledge or repudiate an entry concerning it, and MUST publish a repudiation
 it has received alongside the entry.</p>
 <p><strong>VTI-VTN-013</strong> — A VTN MUST NOT describe an unacknowledged entry as membership,
-and MUST NOT issue a membership credential to a party that has not acknowledged
-its entry.</p>
+and MUST NOT hold out a membership credential as evidence of the membership of
+a party that has not acknowledged its entry. A membership credential the
+network issued, without the party’s acknowledgement, evidences no membership
+([DTG-CRED], <em>Membership Edge Completion</em>).</p>
 <p><strong>VTI-VTN-014</strong> — Where membership of a VTN is two-sided, it MUST follow the
 Membership Lifecycle chapter: admission is a decision, evidenced by a
 credential, with states, audit and departure dispositions as required there.</p>
@@ -11450,6 +11452,15 @@ different facts about different numbers of parties, and a consumer who cannot
 tell them apart will read the weaker as the stronger every time, because the
 stronger is what a list normally means. Publishing the distinction costs one
 field. Recovering it afterwards is impossible.</p>
+<p><em>Rationale for VTI-VTN-013.</em> Under [DTG-CRED] a membership is a pair: the
+community’s grant, and the member’s acknowledgement, which carries the grant’s
+digest and so cannot exist before it. A rule against issuing the grant to a
+party that has not yet acknowledged could not be met by any join, and it guards
+against nothing: a grant without its acknowledgement is not accepted as
+evidence of membership by any verifier following [DTG-CRED]. The protection
+belongs in what a credential is held out as, which this requirement states. A
+network’s listing of a party is a separate statement (<code>lists/1</code>), so an
+unacknowledged entry needs no membership credential at all.</p>
 <p><em>Rationale for VTI-VTN-012.</em> A party listed against its wishes has two
 remedies: argue with the owner, or say publicly that it does not accept the
 entry. Requiring the network to publish repudiations keeps the second remedy
@@ -19021,8 +19032,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-23T04:04:05.913Z">
-                            Generated: 2026-12-23T04:04:05.913Z
+                        <time class="timestamp" datetime="2026-12-23T04:04:43.950Z">
+                            Generated: 2026-12-23T04:04:43.950Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
