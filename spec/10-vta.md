@@ -40,6 +40,11 @@ and MUST be audited.
 VTI-KEY-110 and VTI-KEY-113 permit them to leave the VTA only in its own backup, at
 level 2, and never at level 3.
 
+*Note.* `key-export` is a capability of the kind this requirement names.
+`context-secrets-release` is another, narrower one: it releases the keys of one
+context's DID only, under the bounds of VTI-CTX-030 through VTI-CTX-036, and is
+audited as an export.
+
 *Rationale.* The distinction in VTI-VTA-002 is what makes revocation
 meaningful. A caller that holds a key retains it after its authority is
 withdrawn; a caller that can ask for an operation loses the ability at the

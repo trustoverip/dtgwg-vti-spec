@@ -106,7 +106,10 @@ their current versions before this specification leaves Working Draft.
   required by VTI-OPS-001 published in its registry at <https://trusttasks.org/>.
   <https://github.com/trustoverip/dtgwg-trust-tasks-spec>
 - [DIDCOMM] *DIDComm Messaging v2.*
-- [TSP] *Trust Spanning Protocol.* *(pending)*
+- [TSP] *Trust Spanning Protocol (TSP) Specification*, Release 1.0, Trust Over
+  IP Foundation — the protocol every TSP binding and TSP-transported message in
+  this specification refers to. <https://doi.org/10.5281/zenodo.24987936>
+  <https://trustoverip.github.io/tswg-tsp-specification/>
 - [HCP] *Human Context Protocol*, version 2.0-draft-3 — the protocol a VTA
   serves under the Human Context Protocol at an Agent chapter (VTI-HCP-*).
   Cited at commit `b790561`.

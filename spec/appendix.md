@@ -241,6 +241,7 @@ the annex can be settled without changing them.
 | `room-open` | opening a sealed data-room record (`rooms/keys/open`) |
 | `holder` *(additive)* | acting for the holder over their own identity across every context |
 | `context-create` *(additive)* | creating child contexts beneath a context the entry acts in (VTI-CTX-020, VTI-CTX-026, VTI-CTX-027), and setting the primary DID of a context it so created (VTI-CTX-028, VTI-CTX-029) |
+| `context-secrets-release` *(additive)* | releasing, through `vta/contexts/secrets` 2.0 only, the private keys of the DID recorded on the one context the entry's act scope names, derived under that context's own base and never a descendant's (VTI-CTX-030 – VTI-CTX-037) |
 | `payment-instrument-read` *(additive)* | reading the payment instruments in scope: label, brand, last four digits, scope and state (VTI-PAY-020) |
 | `payment-instrument-manage` *(additive)* | enrolling, suspending, resuming and deleting a payment instrument, from the owner's device only (VTI-PAY-010) |
 | `payment-policy-manage` *(additive)* | a payment instrument's limits, scope and mandates; an agent holding it may only lower a limit (VTI-PAY-032) |
@@ -264,6 +265,39 @@ while that context has none, and only to a `did:key` of a signing key the
 context itself holds; changing or clearing an established primary DID, or
 setting one on a context it did not create, remains an administrator's act. An administrator
 creating a child context does not need it.
+
+`context-secrets-release` is additive for the same reason as `context-create`,
+and the two are separate so that neither implies the other: creating a context
+confers nothing (VTI-CTX-027), and taking a context's keys is an export that
+VTI-VTA-003 requires a distinct capability for. It is granted by name, under
+unrestricted act authority, with second-party consent recommended
+(VTI-CTX-032). It is held only on an entry whose act scope names exactly one
+context, reaches that context alone, follows a rotation of its entry, passes by
+no replacement entry and never revives for a later entry of the same subject; a change
+to that entry's act scope, expiry, `stepUp` or key narrowing either drops it or
+is held to the grant's authority (VTI-CTX-031). It serves only a context whose
+DID is a durable identity whose keys the node changes, so an administrator sets
+a `did:webvh` or `did:scid` identity on the context first: a context a
+provisioner named itself with a `did:key` (VTI-CTX-028) is never releasable
+under it. It releases only material derived strictly under that context's own
+derivation base, as VTI-CTX-037 attributes paths, matched against the node's
+key-role record and within the entry's key narrowing; never a key named by a
+path outside that base, an `attestation` or `update` key, the DID's update
+authority, a non-exportable, imported or generated key, a revoked or retired
+key, a chain code, or a key that authenticates as the subject of an access
+control entry (VTI-CTX-033). Keys the task leaves out — revoked, retired, retiring past their
+hold, and staged or retiring ones for any requester whose entry is not a holder
+of record — are left out here too; any other failure refuses the whole request,
+with the task's own refusals to an entitled entry and the same
+`permissionDenied` for every condition the capability adds, a binding that is
+not end to end refused before the context is looked up (VTI-CTX-034). Delivery
+is the 2.0 version 3 seal to the request's `sealingKey`, on an end-to-end
+binding the task alone does not require, and adds the entry as a holder of
+record, removed again with the entry (VTI-CTX-035, VTI-CTX-032). No DID the node
+presents as itself is ever released under it.
+Every release and refusal is audited as an export (VTI-CTX-036). An entry that
+also holds `key-export` for the context is answered under `key-export` alone
+(VTI-CTX-030); an administrator holding it does not need this capability.
 
 `sign-attestation` is implied by the `administrator` role, for the identities
 within the entry's act scope: an administrator whose act scope reaches the
@@ -898,7 +932,7 @@ can be tracked and updated in one table prior to ratification (see
 
 | Task or family | Minimum version | Required property | Referenced by |
 |---|---|---|---|
-| `vrc/relationships/propose`, `vrc/relationships/issue` | `0.2`, `0.1` | Proposal naming the pairwise DID, declined by `accept: false`; the order the `shared-connect` ceremony `0.1` gives | VTI-LNK-150 – 159 |
+| `binding/tsp` | `0.3` | Carries the envelope in TSP 1.0 [TSP] messages and refuses TSP drafts (MAJOR `0`); envelope `deliveryId` for receipts | VTI-TRN-023, VTI-TRN-060 |
 | `trust-task-discovery` | `0.3` | Advertises recipient acceptance window (`maxAge`, `skewTolerance`) | VTI-TRN-045, VTI-TRN-047 |
 | `auth/oob/claim`, `auth/oob/prove` | `0.4`, `0.6` | Responder step-1 and step-2 proofs verify under `authentication` (`operational` key role) | VTI-KEY-087, VTI-KEY-088 |
 | `auth/oob/grant` (in `auth/oob/respond`) | `0.5` (`0.5`) | Approver sign-in grant verifies under `authentication` (`operational` key role) and excludes approval tasks from delegated `signingScope` | VTI-KEY-089, VTI-KEY-234, VTI-KEY-235, VTI-SES-044 |
@@ -914,6 +948,7 @@ can be tracked and updated in one table prior to ratification (see
 | `vtc/events/feedback/show` | `0.2` | Includes community PCS verification key and deployment parameters on anonymous forms | VTI-EVT-313 |
 | `vtc/resources/{create,update,show,list}` | `0.2` | Manager-only rotatable 256-bit `guests`-tier Trigger Link | VTI-RES-013, VTI-RES-014 |
 | `vta/calendar/connectors/*` | `0.3` (`providers/list` `0.2`) | Multi-context external calendar connectors and sealed `icsBusy` feeds | VTI-CAL-100 – 132 |
+| `vrc/relationships/propose`, `vrc/relationships/issue` | `0.2`, `0.1` | Proposal naming the pairwise DID, declined by `accept: false`; the order the `shared-connect` ceremony `0.1` gives | VTI-LNK-150 – 159 |
 
 Copyright © 2026 Trust Over IP (ToIP) Contributors  
 This work is licensed under a Creative Commons Attribution 4.0 International License.

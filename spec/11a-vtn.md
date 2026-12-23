@@ -109,8 +109,10 @@ acknowledge or repudiate an entry concerning it, and MUST publish a repudiation
 it has received alongside the entry.
 
 **VTI-VTN-013** — A VTN MUST NOT describe an unacknowledged entry as membership,
-and MUST NOT issue a membership credential to a party that has not acknowledged
-its entry.
+and MUST NOT hold out a membership credential as evidence of the membership of
+a party that has not acknowledged its entry. A membership credential the
+network issued, without the party's acknowledgement, evidences no membership
+([DTG-CRED], *Membership Edge Completion*).
 
 **VTI-VTN-014** — Where membership of a VTN is two-sided, it MUST follow the
 Membership Lifecycle chapter: admission is a decision, evidenced by a
@@ -123,6 +125,16 @@ different facts about different numbers of parties, and a consumer who cannot
 tell them apart will read the weaker as the stronger every time, because the
 stronger is what a list normally means. Publishing the distinction costs one
 field. Recovering it afterwards is impossible.
+
+*Rationale for VTI-VTN-013.* Under [DTG-CRED] a membership is a pair: the
+community's grant, and the member's acknowledgement, which carries the grant's
+digest and so cannot exist before it. A rule against issuing the grant to a
+party that has not yet acknowledged could not be met by any join, and it guards
+against nothing: a grant without its acknowledgement is not accepted as
+evidence of membership by any verifier following [DTG-CRED]. The protection
+belongs in what a credential is held out as, which this requirement states. A
+network's listing of a party is a separate statement (`lists/1`), so an
+unacknowledged entry needs no membership credential at all.
 
 *Rationale for VTI-VTN-012.* A party listed against its wishes has two
 remedies: argue with the owner, or say publicly that it does not accept the
