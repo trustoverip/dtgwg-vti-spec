@@ -870,10 +870,14 @@ credential until that period ends.
 **VTI-EVT-230** — On an event that does not require identified registration
 and whose audience VTI-EVT-232 does not exclude, a member MAY register under a
 persona identifier — any identifier of theirs other than the one they are a
-member by — with an attestation as VTI-EVT-213 describes it. On publishing such
-an event a VTC MUST assign and advertise a scope identity for it as VTI-EVT-213
-does for an `anonymous` event, and every registration on it signed by the
-identifier a member is a member by MUST carry such an attestation too; that
+member by — with an attestation as VTI-EVT-213 describes it. Where the
+community offers persona registration (VTI-EVT-212), on publishing such an
+event a VTC MUST assign it a scope identity used for that event alone and
+advertise it with the event, as VTI-EVT-213 does for an `anonymous` event, so
+that a registrant's agent finds it there. VTI-EVT-217's floor governs
+`anonymous` events alone and does not bar publishing such an event. Every
+registration on it signed by the identifier a member is a member by MUST carry
+such an attestation too; that
 attestation identifies its holder, and VTI-CRD-052's rules on ephemeral signing
 and unlinked sending do not govern it. A VTC MUST keep one registration per tag
 across identified and persona registrations, so that one member holds at most

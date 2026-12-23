@@ -941,13 +941,39 @@ can be tracked and updated in one table prior to ratification (see
 | `task-consent/decision` | `0.3` | Consent decision verifies under `authentication` (`operational` key role) and carries user-verification evidence | VTI-KEY-089, VTI-KEY-234 |
 | `vault/sign-trust-task` | `0.4` | Selects proof purpose by task version and enforces bound principal `userVerification` for approval tasks | VTI-KEY-089 |
 | `vta/dids/_shared` | `0.5` | Key-role method profiles and cryptographic posture suites (`classical`, `hybrid`, `pq`) | VTI-KEY-172, VTI-KEY-225 |
+| `auth/challenge` | `0.2` | Challenge bound to the named subject; the per-subject limit neither refuses nor evicts, issuing statelessly beyond it; no disclosure of whether the subject is enrolled | VTI-SES-002, VTI-SES-005, VTI-SES-007 |
+| `auth/step-up/requests/show` | `0.2` (`0.1` during transition) | Read signed by the step-up's subject; any other reading is answered `notFound` without spending the handle; the hand-off travels as a second `expects` entry of the next step carrying the inline request (`auth/step-up/approve-request/0.7`) | VTI-LNK-126, VTI-LNK-129 |
+| `acl/_shared` (AclEntry) | `0.5` | Ordinary entry distinguished from delegation (`delegator`), explicit `redelegate`, `claimBy`, recorded `writer`, and `suspension` of a departed writer's dependants (§15 tracks the writer-departure draft, trustoverip/dtgwg-vti-spec#221) | VTI-ACL-002, VTI-ACL-053, VTI-ACL-071, VTI-ACL-073, VTI-CLT-014 |
+| `acl/{grant,update,show,list}` | `0.5`, `0.6`, `0.5`, `0.6` | Read and write AclEntry 0.5 | VTI-ACL-002, VTI-ACL-050 – 053, VTI-ACL-071, VTI-ACL-073 |
+| `acl/swap-key` | `0.3` | Self-service rotation preserves every axis of authority and clears `claimBy` | VTI-CLT-014, VTI-CLT-025, VTI-CLT-029 |
+| `acl/revoke` | `0.4` | A removal states the disposition of the removed entry's dependants (adopting entry or suspension; a compromised entry's are all suspended) | VTI-ACL-080, VTI-ACL-083; writer-departure draft (trustoverip/dtgwg-vti-spec#221) |
+| `acl/suspended/{list,re-establish}` | `0.1` | Disclosure of suspended dependants to covering administrators, and their re-establishment by an adopting administrator | VTI-ACL-002; writer-departure draft (trustoverip/dtgwg-vti-spec#221) |
+| `voting/_shared` | `0.5` | `ManifestProjection` and the manifest digest over the projection (conventions §10.1); `committedCast`, `revealedCast` and `ticketCount` board entries; `crowdFloor` | VTI-VOT-011, VTI-VOT-012, VTI-VOT-014, VTI-VOT-061, VTI-VOT-066 |
+| `voting/election/register` | `0.5` | Registers the manifest or its projection under the projection digest, with `crowdFloor`; refuses a result before close under a credential roll | VTI-VOT-012, VTI-VOT-014, VTI-VOT-066, VTI-CRD-053 |
+| `voting/election/ticket-count` | `0.1` | The community's signed count of tickets issued, recorded on the board | VTI-VOT-066 |
+| `voting/ballot/cast` | `0.2` | Commits an open cast until close; a receipt's unpublished head is the ballot box's commitment | VTI-VOT-043, VTI-VOT-054, VTI-VOT-061 |
+| `voting/board/{read,head,consistency}`, `voting/election/show` | `0.3`, `0.2`, `0.2`, `0.5` | Hourly batch publication until close; consistency proved from any signed head, a receipt's included | VTI-VOT-050, VTI-VOT-054 |
+| `voting/result/show`, `voting/election/close` | `0.2` | Result counts revealed casts; reveal before tally on early close; no result below the crowd floor | VTI-VOT-061, VTI-VOT-066 |
+| `voting/trustees/decrypt` | `0.2` | Ballot box refuses partial decryption below the crowd floor (`belowCrowdFloor`) | VTI-VOT-066 |
+| `vtc/elections/{create,show,certify}` | `0.6`, `0.8`, `0.2` | Projection digest; crowd floor at creation (`belowCrowdFloor`) and disclosed (`crowdFloor`); no certification while a committed cast is unrevealed or mismatched | VTI-VOT-011, VTI-VOT-061, VTI-VOT-066, VTI-VOT-071, VTI-VOT-090 |
+| `vta/pcs/{voter/register,vote,vote-encrypted}` | `0.6`, `0.5`, `0.6` | Projection digest, or the earlier whole-manifest digest learnt from the community-published `manifestDigest` (`manifestMismatch`); records a committed cast | VTI-VOT-011, VTI-VOT-012, VTI-VOT-061 |
+| `vta/pcs/voter/receipt` | `0.2` | Checks the reveal of the voter's committed cast (`revealed`, `revealMismatch`) and accepts an unpublished receipt head | VTI-VOT-053, VTI-VOT-054, VTI-VOT-061 |
+| `vta/pcs/trustee/decrypt` | `0.3` | Trustee verifies the ticket count itself against the larger of 10 and its deployment's floor (`belowCrowdFloor`) | VTI-VOT-066, VTI-CRD-053 |
 | `vtc/boards/{create,update,show,list}` | `0.2` | Event-scoped board audiences (`event:<eventId>`) | VTI-EVT-250 |
+| `vtc/boards/ideas/decide` | `0.2` | An event board's idea election is enfranchised by a `listed` roll, refused at a `hidden` or `anonymous` roster (`rosterNotListable`), and may close early | VTI-EVT-250, VTI-BRD-030, VTI-BRD-031 |
 | `vta/pcs/member/{enrol-request,enrol-accept,attest}` | `0.2` | Anonymous board, feedback-form class enrolment, and session-seat attestations | VTI-CRD-050 – 052, VTI-EVT-253, VTI-EVT-295, VTI-EVT-309 |
-| `vtc/events/{create,update,show,list,publish,cancel}` | `0.4` (`show`, `list` `0.5` for `parties`) | Delegated event sub-identity, guests, recurring series, PCS anonymity, sessions, and `parties` booking scope | VTI-EVT-140 – 313, VTI-BKG-050 |
+| `vtc/events/{create,update,show,list,publish,cancel}` | `0.4` (`show`, `list` `0.5` for `parties`; `publish` `0.5` for persona-enabled events) | Delegated event sub-identity, guests, recurring series, PCS anonymity, sessions, and `parties` booking scope; a persona-enabled event advertises its scope identity in `anonymity` | VTI-EVT-140 – 313, VTI-BKG-050 |
 | `vtc/events/polls/{show,answer}` | `0.2` | Agent-computed scheduling-poll answers and member-override locking | VTI-EVT-274 – 276, VTI-PEV-054 |
-| `vtc/events/feedback/show` | `0.2` | Includes community PCS verification key and deployment parameters on anonymous forms | VTI-EVT-313 |
+| `vtc/events/registrations/register`, `vtc/events/personas/register` | `0.4`, `0.2` | An identified registration on a persona-enabled event carries an attestation; one registration per tag across identified and persona registrations | VTI-EVT-230 |
+| `vtc/events/meeting/motions/open` | `0.2` | Refuses a motion at a `hidden` or `anonymous` roster (`rosterNotListable`) | VTI-EVT-262 |
+| `vtc/events/feedback/_shared`, `vtc/events/feedback/show` | `0.3` | Includes community PCS verification key and deployment parameters on anonymous forms, and the number of the form's class credentials issued (`credentialsIssued`) | VTI-EVT-296, VTI-EVT-313 |
+| `vtc/events/feedback/{anonymous/answer,results}` | `0.2` | Refuses answers until the credentials issued reach the floor (`belowFloor`), and withholds the results of a form closed below it (`resultsWithheld`) | VTI-EVT-295 – 297, VTI-CRD-053 |
 | `vtc/resources/{create,update,show,list}` | `0.2` | Manager-only rotatable 256-bit `guests`-tier Trigger Link | VTI-RES-013, VTI-RES-014 |
-| `vta/calendar/connectors/*` | `0.3` (`providers/list` `0.2`) | Multi-context external calendar connectors and sealed `icsBusy` feeds | VTI-CAL-100 – 132 |
+| `vtc/resources/bookings/book` | `0.2` | A booking for an event is admitted by a tier of the resource | VTI-RES-020 |
+| `vtc/booking/{bookings/book,slots/list}` | `0.2` | A pending booking holds its slot except a `guests`-tier booking against a `members`-tier booker; pending bookings bounded (`pendingLimitReached`) | VTI-BKG-022, VTI-BKG-041, VTI-BKG-051 |
+| `vta/events/invitee/{show,mine/list,withdraw}` | `0.2` | Accepted from a registrant whose registration the host still holds after its invitation left force | VTI-PEV-020, VTI-PEV-023, VTI-PEV-040 |
+| `messaging/receipt` | `0.2` | Receipts only to senders with standing or a counted relationship; envelope `deliveryId` of TSP binding `0.3` | VTI-TRN-061 |
+| `vta/calendar/connectors/*` | `0.3` (`providers/list` `0.2`; `list` `0.4`) | Multi-context external calendar connectors and sealed `icsBusy` feeds; a `contextId` filter answers every connector that serves the context | VTI-CAL-100 – 132 |
 
 Copyright © 2026 Trust Over IP (ToIP) Contributors  
 This work is licensed under a Creative Commons Attribution 4.0 International License.
