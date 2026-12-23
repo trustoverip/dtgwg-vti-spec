@@ -47,7 +47,11 @@ their current versions before this specification leaves Working Draft.
   the claim check (VTI-LNK-115).
   <https://datatracker.ietf.org/doc/html/rfc4648>
 - [FIPS-180-4] *Secure Hash Standard (SHS)* — SHA-256, for the claim check
-  (VTI-LNK-115). <https://csrc.nist.gov/pubs/fips/180-4/upd1/final>
+  (VTI-LNK-115) and the approval digest (VTI-APV-004).
+  <https://csrc.nist.gov/pubs/fips/180-4/upd1/final>
+- [RFC 8785] *JSON Canonicalization Scheme (JCS)* — the serialisation over
+  which an approval digest is computed (VTI-APV-004).
+  <https://datatracker.ietf.org/doc/html/rfc8785>
 - [RFC 9110] *HTTP Semantics* — that a client sends no fragment in a request or
   in `Referer`, and that a redirect without a fragment carries the original one
   (VTI-LNK-010, VTI-LNK-083). <https://datatracker.ietf.org/doc/html/rfc9110>

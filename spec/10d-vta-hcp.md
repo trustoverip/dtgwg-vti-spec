@@ -150,7 +150,13 @@ delay again from that time.
 **VTI-HCP-024** — A VTA MUST keep, for every identifier ever on the list, each
 period it was listed, who added and who removed it, and any mark that its key
 was compromised from a stated time, and MUST NOT delete that history. A mark
-MUST only ever move earlier.
+MUST only ever move earlier. A listed identifier MAY mark its own key at once.
+A mark on another listed identifier's key MUST be accepted only from an
+identifier in the list, and MUST take effect only after the delay, and with
+the cancellation, that VTI-HCP-022 sets for removing that identifier; while it
+is pending, entries are not withheld under VTI-HCP-025 on its account. A VTA
+MUST refuse a mark that would leave no listed identifier unmarked once every
+pending mark and removal took effect.
 
 **VTI-HCP-025** — An entry whose current version was written by a listed
 identifier at or after the time its key is marked compromised from MUST be
