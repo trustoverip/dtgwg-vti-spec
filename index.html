@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-23T04:05:21.012Z"
+      "lastUpdated": "2026-12-23T04:54:28.327Z"
     }
   ]
 };</script>
@@ -5243,7 +5243,8 @@ idempotency key, as required by VTI-OPS-061.</p>
 layer. Its wire form is the Trust Task
 <code>https://trusttasks.org/spec/messaging/receipt/0.1</code>, requested per message by a
 delivery id the binding carries: the <code>deliveryId</code> envelope member of the TSP
-binding <code>0.2</code>, or the <code>delivery_id</code> header of the DIDComm binding <code>0.2</code>.</p>
+binding <code>0.3</code>, which carries TSP 1.0 [TSP] messages, or the <code>delivery_id</code>
+header of the DIDComm binding <code>0.2</code>.</p>
 <p><strong>VTI-TRN-060</strong> — A sender that wants a receipt MUST request one per message, by
 stamping a delivery id through the binding. It MUST choose a delivery id that
 identifies the delivery it tracks, is not derived from the message’s content,
@@ -16758,7 +16759,10 @@ specification conforms to, including the outcome evidence of a cited exchange
 required by VTI-OPS-001 published in its registry at <a href="https://trusttasks.org/">https://trusttasks.org/</a>.
 <a href="https://github.com/trustoverip/dtgwg-trust-tasks-spec">https://github.com/trustoverip/dtgwg-trust-tasks-spec</a></li>
 <li>[DIDCOMM] <em>DIDComm Messaging v2.</em></li>
-<li>[TSP] <em>Trust Spanning Protocol.</em> <em>(pending)</em></li>
+<li>[TSP] <em>Trust Spanning Protocol (TSP) Specification</em>, Release 1.0, Trust Over
+IP Foundation — the protocol every TSP binding and TSP-transported message in
+this specification refers to. <a href="https://doi.org/10.5281/zenodo.24987936">https://doi.org/10.5281/zenodo.24987936</a>
+<a href="https://trustoverip.github.io/tswg-tsp-specification/">https://trustoverip.github.io/tswg-tsp-specification/</a></li>
 <li>[HCP] <em>Human Context Protocol</em>, version 2.0-draft-3 — the protocol a VTA
 serves under the Human Context Protocol at an Agent chapter (VTI-HCP-*).
 Cited at commit <code>b790561</code>.
@@ -18864,6 +18868,12 @@ can be tracked and updated in one table prior to ratification (see
 </thead>
 <tbody>
 <tr>
+<td><code>binding/tsp</code></td>
+<td><code>0.3</code></td>
+<td>Carries the envelope in TSP 1.0 [TSP] messages and refuses TSP drafts (MAJOR <code>0</code>); envelope <code>deliveryId</code> for receipts</td>
+<td>VTI-TRN-023, VTI-TRN-060</td>
+</tr>
+<tr>
 <td><code>trust-task-discovery</code></td>
 <td><code>0.3</code></td>
 <td>Advertises recipient acceptance window (<code>maxAge</code>, <code>skewTolerance</code>)</td>
@@ -19075,8 +19085,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-23T04:05:20.518Z">
-                            Generated: 2026-12-23T04:05:20.518Z
+                        <time class="timestamp" datetime="2026-12-23T04:54:27.811Z">
+                            Generated: 2026-12-23T04:54:27.811Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
