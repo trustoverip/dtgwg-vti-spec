@@ -770,7 +770,13 @@ every descendant of it. Within a service:
    the service root's subtree. This is an exception to VTI-CTX-031 item 1 for an
    entry within a service, and to nothing else;
 2. a context in the reach of a service owner is in it whoever created it,
-   including one an administrator created beneath the service root; and
+   including one an administrator created beneath the service root, and from
+   the moment it is created: the grant of `service-owner`, and of each
+   capability held with it, is the approval for every context later created
+   beneath the service root, and a node MUST NOT require a further approval
+   for a context to enter that reach. A node MAY require approval for an
+   operation within the reach by an approval rule (VTI-APV-001), as for any
+   other operation; and
 3. a node MUST decide reach from the entry and the context tree when each
    request is answered, and MUST refuse, as it refuses a request outside an
    entry's act scope, where it cannot establish that the context named is in
@@ -876,8 +882,9 @@ entry's reach by VTI-CTX-040 and is otherwise unchanged.
    written under it (VTI-ACL-071); the node SHOULD then alert its
    administrators, naming every DID whose keys any entry of the service took,
    and recommend rotating those keys; and
-3. before a grant of `context-messaging-release` or `context-secrets-release`
-   to a service owner, the node SHOULD show the granter that the capability
+3. before a grant of `service-owner`, or of `context-messaging-release` or
+   `context-secrets-release` to a service owner, the node MUST show the
+   granter that the capability
    reaches every context beneath the service root, those not yet created
    included, and that a holder of a `messaging` key can read everything
    encrypted to it and, under an envelope that authenticates its sender by key
@@ -905,10 +912,16 @@ signing keys never leave the node.
 
 VTI-CTX-030's rationale binds `context-secrets-release` to one context so that
 one grant does not become the keys of a whole subtree as a provisioner creates
-more contexts beneath it. Within a service that is the intent rather than the
-risk: the grant names a service root, says that its reach covers what is
-created beneath it (VTI-CTX-045), and is made under unrestricted act authority
-with second-party consent recommended. A provisioner that is not a service
+more contexts beneath it. Within a service that growth is the intent, not the
+risk, and the grant approves it in advance: a person approves the service root
+once, knowing that every context later created beneath it enters the service's
+reach (VTI-CTX-045), and no context waits for a further approval. That keeps
+the rule simple — what an entry reaches is its context and everything beneath
+it, at every moment — consistent with how VTI-CTX-017 extends every other
+authority, and predictable to the service, which never finds a context it
+created outside its own reach. The bounds that make this safe are where the
+growth can happen: only beneath the service root, never across or up, and
+never into `key-export`. A provisioner that is not a service
 owner is bound to one context as before.
 
 *Rationale for VTI-CTX-043.* A connection point's DID is relied on by the peers
