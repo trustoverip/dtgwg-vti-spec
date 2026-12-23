@@ -191,7 +191,8 @@ The first class of VTI-TRN-040 is a receipt from the recipient's delivery
 layer. Its wire form is the Trust Task
 `https://trusttasks.org/spec/messaging/receipt/0.1`, requested per message by a
 delivery id the binding carries: the `deliveryId` envelope member of the TSP
-binding `0.2`, or the `delivery_id` header of the DIDComm binding `0.2`.
+binding `0.3`, which carries TSP 1.0 [TSP] messages, or the `delivery_id`
+header of the DIDComm binding `0.2`.
 
 **VTI-TRN-060** — A sender that wants a receipt MUST request one per message, by
 stamping a delivery id through the binding. It MUST choose a delivery id that

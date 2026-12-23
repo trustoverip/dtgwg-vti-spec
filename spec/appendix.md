@@ -932,6 +932,7 @@ can be tracked and updated in one table prior to ratification (see
 
 | Task or family | Minimum version | Required property | Referenced by |
 |---|---|---|---|
+| `binding/tsp` | `0.3` | Carries the envelope in TSP 1.0 [TSP] messages and refuses TSP drafts (MAJOR `0`); envelope `deliveryId` for receipts | VTI-TRN-023, VTI-TRN-060 |
 | `trust-task-discovery` | `0.3` | Advertises recipient acceptance window (`maxAge`, `skewTolerance`) | VTI-TRN-045, VTI-TRN-047 |
 | `auth/oob/claim`, `auth/oob/prove` | `0.4`, `0.6` | Responder step-1 and step-2 proofs verify under `authentication` (`operational` key role) | VTI-KEY-087, VTI-KEY-088 |
 | `auth/oob/grant` (in `auth/oob/respond`) | `0.5` (`0.5`) | Approver sign-in grant verifies under `authentication` (`operational` key role) and excludes approval tasks from delegated `signingScope` | VTI-KEY-089, VTI-KEY-234, VTI-KEY-235, VTI-SES-044 |
