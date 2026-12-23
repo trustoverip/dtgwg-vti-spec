@@ -251,8 +251,11 @@ context it was made for:
    rotated entry remains the creator.
 2. Any separately written entry — including a replacement entry created by an
    administrator — is a different entry, so its holder is not the creator.
-3. Once the creating entry is removed, no entry is the creator; an entry later
-   written for the same subject is a different entry and is not the creator.
+3. When the creating entry departs, the record is transferred to an adopting
+   entry or suspended (VTI-ACL-075); a suspended record makes no entry the
+   creator until it is re-established (VTI-ACL-077), and a withdrawn one makes
+   no entry the creator. An entry later written for the same subject is a
+   different entry and is not the creator.
 4. Deleting a context MUST delete its creator record. A context later created at
    the same identifier (VTI-CTX-025) has a creator only if it is itself created
    under VTI-CTX-026, and then the creator is the entry that created it.
