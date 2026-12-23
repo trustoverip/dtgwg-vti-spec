@@ -99,11 +99,13 @@ context and capability set the client's purpose requires.
 crossed a channel outside the trust system, and the node has no evidence of
 which party controls it beyond the assertion of the person who relayed it.
 
-**VTI-CLT-014** — The entry created at enrolment SHOULD carry a short bootstrap
-claim deadline (`claimBy`, VTI-ACL-002) distinct from the grant's steady-state
-expiry (`expiresAt`). Where the client does not perform the rotation in Step 3
-before `claimBy`, the entry MUST lapse (VTI-ACL-004); where no `claimBy` is set
-and no rotation is performed, the entry MUST carry a short `expiresAt`.
+**VTI-CLT-014** — The entry created at enrolment MUST carry a short bootstrap
+claim deadline (`claimBy`, VTI-ACL-002) distinct from its `expiresAt`, which is
+the grant's steady-state life and which rotation preserves (VTI-CLT-029). Where
+the client does not perform the rotation in Step 3 before `claimBy`, the entry
+MUST lapse (VTI-ACL-004). The one exception is an entry for a client the
+enrolling administrator decides, at enrolment, will not rotate (VTI-CLT-021):
+it carries no `claimBy`, and its `expiresAt` MUST be short.
 
 **VTI-CLT-017** — *Withdrawn.*
 
@@ -139,7 +141,7 @@ starts wide is rarely narrowed at all.
 
 ### Step 3 — connect, then roll the key
 
-**VTI-CLT-020** — A VTA MUST implement the rotation operation specified in this
+**VTI-CLT-020** — A node MUST implement the rotation operation specified in this
 section — the `acl` family's key-swap operation in the required catalogue
 (VTI-OPS-080) — so that the decision whether to rotate belongs to the
 deployment rather than to the implementation.

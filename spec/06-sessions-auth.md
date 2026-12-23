@@ -44,7 +44,15 @@ expiry.
 **VTI-SES-004** — A challenge MUST be redeemable at most once.
 
 **VTI-SES-005** — A node MUST limit the number of outstanding challenges per
-subject.
+subject that it holds state for. Reaching the limit MUST NOT cause a refusal,
+and MUST NOT evict or invalidate a challenge already issued. Beyond the limit, a
+node MUST issue each challenge statelessly — for example as a keyed MAC over
+the subject, a nonce and an expiry — redeemable as any other challenge, holding
+a record of it only once it is redeemed by a response that verifies
+(VTI-SES-010), until its expiry, so that it is redeemable at most once
+(VTI-SES-004). Such a challenge MUST NOT differ in form or timing from one
+within the limit, and its issuance MUST be charged to the bound on
+unauthenticated peers (VTI-TRN-029).
 
 **VTI-SES-006** — A node MUST NOT establish a session, or persist standing, for
 a subject with no effective access control entry.
@@ -63,6 +71,13 @@ for that challenge — deriving it statelessly, for example as a keyed MAC over
 the subject and an expiry, or holding it only within a global limit on
 challenges issued to unauthenticated callers charged under VTI-TRN-029 — and
 its answer MUST NOT differ in form or timing from one for an enrolled subject.
+
+*Rationale for VTI-SES-005.* Anyone can ask for a challenge for any subject. A
+node that refused at the limit would tell a prober which subjects others are
+signing in as, and one that evicted the oldest challenge would let the prober
+cancel the legitimate client's challenge before it is answered. A challenge
+that costs no state until a response signed by the subject's key redeems it
+leaves the prober nothing to fill.
 
 *Rationale for VTI-SES-007.* A challenge endpoint that answers differently for
 a known and an unknown subject is an enumeration oracle: an attacker who can
