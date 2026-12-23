@@ -427,7 +427,13 @@ for which every one of the following holds:
    is `retiring`, its `holdUntil` has not passed. A `staged` or `retiring` key
    is released only where the entry itself is recorded as a
    [[ref: holder of record]] of the DID (VTI-KEY-227, VTI-CTX-035); to any
-   other requester the node answers with the `active` keys alone.
+   other requester the node answers with the `active` keys alone. A `messaging`
+   key that a history entry has already removed from the DID's document is
+   `retiring`, not `retired`, until that entry's cache horizon (conventions §8).
+   During that decryption hold it is released to the holder of record alone, for
+   decryption only, with the `holdUntil` the node recorded when it published the
+   entry (VTI-KEY-236). It is never released to any other requester, and a key
+   revoked for compromise is never released at all.
 5. The key is not one that no caller may export: not an `attestation` or
    `update` key (VTI-KEY-110, VTI-KEY-112, VTI-VTA-033), not the DID's update
    authority in whatever form its method gives it, not a key marked
