@@ -141,9 +141,9 @@ The specification is in four parts.
 | Part | Chapters | Binds |
 |---|---|---|
 | **A — Foundations** | Introduction; Terminology; Architecture and conformance targets | nothing normatively; fixes the vocabulary and names the targets |
-| **B — The common model** | Trust contexts; Access control and authority; Approvals, consent and step-up; Audit; Identity, DIDs and key management; Transports, messaging and delivery; Notifications; Sessions and authentication; Client onboarding and lifecycle; Trigger links; Operation surface; Credentials and presentations | every node type |
-| **C — Node specifications** | The Verifiable Trust Agent; The Human Context Protocol at an agent; Agent payments; The Verifiable Trust Community; The Verifiable Trust Network; Membership lifecycle and community credentials; The community directory and groups; Community voting; Trust registries and cross-community recognition | the named node |
-| **D — System properties** | Composition requirements; Operational and assurance requirements; Considerations; Conformance | the deployment and the relying party |
+| **B — The common model** | Trust contexts; Access control and authority; Approvals, consent and step-up; Audit; Identity and DIDs; Key roles and assurance levels; Key custody, rotation and recovery; Transports, messaging and delivery; Notifications; Sessions and authentication; Client onboarding and lifecycle; Trigger links; Operation surface; Credentials and presentations | each node type as the Conformance chapter's targets table assigns its profiles (`Core` is optional for a Mediator, a Host service and a Trust registry) |
+| **C — Node specifications & optional profiles** | **Core agent & community:** The Verifiable Trust Agent; The Verifiable Trust Community; Membership lifecycle and community credentials; Trust registries and cross-community recognition.<br/>**Optional agent profiles:** The member's calendar; Events hosted by a person; The Human Context Protocol at an agent; Agent payments.<br/>**Optional community profiles:** The Verifiable Trust Network (curation role); The community directory and groups; Community voting; Community boards; Community badges; Community events; Community booking pages; Community resources | the named node target and claimed optional profiles |
+| **D — System properties** | Composition requirements; Operational and assurance requirements; Considerations; Conformance; References; Appendices A–J | the deployment and the relying party |
 
 A node type's chapter in Part C states what it adds to the common model, not
 what it replaces in it. The Conformance chapter states which parts each target
@@ -173,12 +173,14 @@ formulation is one that has already been implemented, and has already failed.
 | If you are | Read |
 |---|---|
 | Deciding whether VTI fits your ecosystem | This chapter, then Architecture and conformance targets |
-| Implementing a client | Client onboarding and lifecycle; Sessions and authentication; Operation surface; Trigger links, for a wallet that reads codes |
-| Implementing or operating a VTA | Trust contexts; Access control and authority; Approvals, consent and step-up; Audit; The Verifiable Trust Agent; Operational and assurance requirements |
-| Serving a principal's context to other organisations' clients as an HCP provider | The Verifiable Trust Agent; The Human Context Protocol at an agent; Access control and authority; Approvals, consent and step-up; Audit; Appendix F |
+| Implementing a client | Client onboarding and lifecycle; Sessions and authentication; Operation surface; Trigger links, for a wallet or agent reader that dispatches links |
+| Implementing or operating a core VTA | Trust contexts; Access control and authority; Approvals, consent and step-up; Audit; Identity and DIDs; Key roles and assurance levels; Key custody, rotation and recovery; The Verifiable Trust Agent; Operational and assurance requirements |
+| Adding agent calendar or person-hosted events to a VTA | The Verifiable Trust Agent; Notifications; The member's calendar; Events hosted by a person |
+| Serving a principal's context to external AI clients as an HCP provider | The Verifiable Trust Agent; The Human Context Protocol at an agent; Access control and authority; Trigger links; Approvals, consent and step-up; Audit; Appendix F |
 | Letting agents pay, or holding a community card | The Verifiable Trust Agent; Agent payments; Approvals, consent and step-up; Audit; for a community card, The Verifiable Trust Community and The community directory and groups |
-| Implementing or operating a VTC | Trust contexts; Access control and authority; Approvals, consent and step-up; Audit; The Verifiable Trust Community; Membership lifecycle and community credentials; The community directory and groups, and Community voting, for a community that offers them; Trust registries and cross-community recognition |
-| Curating communities into a network | The Verifiable Trust Network; Trust registries and cross-community recognition |
+| Implementing or operating a core VTC | Trust contexts; Access control and authority; Approvals, consent and step-up; Audit; Key roles and assurance levels; The Verifiable Trust Community; Membership lifecycle and community credentials; Trust registries and cross-community recognition |
+| Adding optional community features (directory, voting, boards, badges, events, booking, resources) | The Verifiable Trust Community; Credentials and presentations (for PCS anonymous class attestations); and the chapters for the profiles offered: The community directory and groups; Community voting; Community boards; Community badges; Community events; Community booking pages; Community resources |
+| Curating communities into a network | The Verifiable Trust Community; The Verifiable Trust Network; Trust registries and cross-community recognition |
 | Assessing a deployment | Composition requirements; Conformance; Appendix E |
 | Writing a governance framework | Access control and authority; Approvals, consent and step-up; Governance Considerations |
 
@@ -209,4 +211,9 @@ This section governs the version of *this document*. Compatibility between peers
 
 ## Requirements Language
 
-The key words “MUST”, “MUST NOT”, “REQUIRED”, “SHALL”, “SHALL NOT”, “SHOULD”, “SHOULD NOT”, “RECOMMENDED”, “MAY”, and “OPTIONAL” in this document are to be interpreted as described in [IETF RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
+The key words “MUST”, “MUST NOT”, “REQUIRED”, “SHALL”, “SHALL NOT”, “SHOULD”,
+“SHOULD NOT”, “RECOMMENDED”, “NOT RECOMMENDED”, “MAY”, and “OPTIONAL” in this
+document are to be interpreted as described in BCP 14
+[RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119)
+[RFC 8174](https://datatracker.ietf.org/doc/html/rfc8174) when, and only when,
+they appear in all capitals, as shown here.

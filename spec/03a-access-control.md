@@ -38,24 +38,30 @@ Authority is held in **access control entries**. An entry names a subject and
 states what that subject may do.
 
 **VTI-ACL-001** — A node MUST derive every authorization decision from an
-access control entry, or, for the `hcp/*` tasks a Context Client sends and only
-for them, from an HCP grant under the Human Context Protocol at an Agent
-chapter (VTI-HCP-001). Configuration, deployment state, network position and
-possession of a transport credential MUST NOT confer authority.
+access control entry, or — solely for non-administrative operations that an
+optional profile explicitly admits under an **external scoped grant** — from a
+revocable, expiring grant bounded to one trust context or resource that confers
+no standing elsewhere (such as an HCP grant under VTI-HCP-001, a data-room
+authority credential under VTI-ACL-110, or a single-purpose invitation or guest
+link under VTI-EVT-107 or VTI-RES-013). Configuration, deployment state, network
+position and possession of a transport credential MUST NOT confer authority.
 
 **VTI-ACL-002** — An entry MUST carry at least: the subject identifier; the
 role; the set of contexts the entry is scoped to; and provenance sufficient to
 establish who created it and when. An entry MAY additionally carry: a narrowed
 capability set; a narrowed set of key identifiers; an approve scope; a step-up
-requirement; an expiry; a human-readable label; and ecosystem-defined extension
-members.
+requirement; an expiry (`expiresAt`); a bootstrap claim deadline (`claimBy`,
+VTI-CLT-014); a delegator (`delegator`, VTI-ACL-071); a permission to
+re-delegate (`redelegate`, VTI-ACL-073), which when absent does not permit it; a
+human-readable label; and ecosystem-defined extension members.
 
 **VTI-ACL-003** — Every field of an entry MUST default to the interpretation
 that grants least authority, except where this chapter states otherwise.
 
-**VTI-ACL-004** — An expired entry MUST confer no authority. Expiry MUST be
-evaluated at every authorization decision, and MUST NOT be evaluated only when
-a session is established.
+**VTI-ACL-004** — An expired entry — one past `expiresAt`, or an unrotated
+bootstrap entry past `claimBy` (VTI-CLT-014) — MUST confer no authority. Expiry
+MUST be evaluated at every authorization decision, and MUST NOT be evaluated
+only when a session is established.
 
 **VTI-ACL-005** — A node MUST NOT interpret an ecosystem-defined extension
 member as conferring authority.
@@ -72,7 +78,9 @@ narrowing nor an explicit statement that it is unnarrowed MUST be refused.
 
 **VTI-ACL-008** — More generally, a node MUST NOT derive any element of
 authority from the absence of a member, the emptiness of a collection, or a
-default applied by a serializer.
+default applied by a serializer. The one exception is a data-room authority
+credential issued before VTI-ACL-110 required `purposes`, which VTI-ACL-110
+reads as granting `any`.
 
 *Rationale.* Omitting an empty collection is a common and usually harmless
 serialization convention. Applied to a grant it is not harmless: it converts
@@ -87,10 +95,12 @@ deployment holds depends on a library's configuration.
 
 #### Storage of subject identifiers
 
-**VTI-ACL-009** — A node SHOULD store the subject identifier of an entry under
-a one-way function rather than in the clear, and MUST be able to answer an
-authorization question without disclosing the set of subjects it holds entries
-for.
+**VTI-ACL-009** — A node MUST protect the stored subject identifiers of its
+entries at rest (VTI-OPR-010), SHOULD index subject lookups under a keyed
+one-way function rather than an unkeyed digest, and MUST answer every
+authentication or authorization check without disclosing to an unauthenticated
+or unauthorized caller the set of subjects it holds entries for (VTI-SES-007,
+VTI-OPS-035).
 
 ### Roles
 
@@ -222,32 +232,34 @@ signing capability the entry holds (VTI-VTA-007), or by a grant for another
 identity.
 
 **VTI-ACL-112** — An explicit grant of `sign-attestation` for an identity is
-delegated authority, bounded by its **writer**: the entry that wrote it, followed
-through that entry's rotation (VTI-ACL-052 item 1, VTI-CLT-025) and through a
-hand-off rollover to the successor the rollover writes (VTI-ACL-054 –
-VTI-ACL-056). A node MUST refuse, when written, a grant whose writer does not
-itself hold `sign-attestation` for that identity, and, where the identity is the
-node's own, a grant whose writer is not a stored entry with unrestricted act
-authority. Under VTI-ACL-071, a node MUST NOT honour a grant whose writing
-entry is no longer live or no longer holds `sign-attestation` for that identity,
-nor, for the node's own identity, one whose writing entry no longer has
-unrestricted act authority, and MUST check both at each use, not only when the
-grant is written. The test follows the writing entry, never its subject: a grant
-whose writing entry has expired, or has been removed for any reason other than a
-rotation or a hand-off rollover, MUST NOT be honoured again, even if the same
-subject is later enrolled or granted anew (VTI-ACL-087, VTI-ACL-088); only a
-party that holds the capability stating the grant anew restores it. A grant
-written by a party with no stored entry, an offline writer included, has no
-writing entry and MUST NOT be honoured.
+delegated authority, bounded by its **writer**: the entry that wrote it,
+followed through that entry's rotation (VTI-ACL-052 item 1, VTI-CLT-025):
 
-A write of the grantee's entry by another party, including a change of its role,
-MUST be refused unless that party holds `sign-attestation` for the identity of
-every grant the resulting entry carries (VTI-ACL-053). A grant for an identity
-the entry carried before the write and still carries after it is **unchanged**
-and keeps its writer, even where the write replaces the whole capability list; a
-grant for an identity the entry did not carry before the write is **stated anew**
-and takes that party as its writer. VTI-ACL-112 never refuses a write that only
-removes a grant, nor the removal or revocation of the grantee's entry.
+1. A node MUST refuse, when written, a grant whose writer does not itself hold
+   `sign-attestation` for that identity, and, where the identity is the node's
+   own, a grant whose writer is not a stored entry with unrestricted act
+   authority.
+2. Under VTI-ACL-071, a node MUST NOT honour a grant whose writing entry is no
+   longer live or no longer holds `sign-attestation` for that identity, nor,
+   for the node's own identity, one whose writing entry no longer has
+   unrestricted act authority, and MUST check both at each use, not only when
+   the grant is written.
+3. The test follows the writing entry, never its subject: a grant whose writing
+   entry has expired, or has been removed for any reason other than a rotation,
+   MUST NOT be honoured again, even if the same subject is later enrolled or
+   granted anew (VTI-ACL-087, VTI-ACL-088); only a party that holds the
+   capability stating the grant anew restores it.
+4. A grant written by a party with no stored entry, an offline writer included,
+   has no writing entry and MUST NOT be honoured.
+5. A write of the grantee's entry by another party, including a change of its
+   role, MUST be refused unless that party holds `sign-attestation` for the
+   identity of every grant the resulting entry carries (VTI-ACL-053). A grant
+   for an identity the entry carried before the write and still carries after it
+   is **unchanged** and keeps its writer, even where the write replaces the
+   whole capability list; a grant for an identity the entry did not carry before
+   the write is **stated anew** and takes that party as its writer. This rule
+   never refuses a write that only removes a grant, nor the removal or
+   revocation of the grantee's entry.
 
 *Rationale for VTI-ACL-111 and VTI-ACL-112.* An identity's seal is the one key
 whose signatures others rely on as that identity's decisions, so the authority to
@@ -278,13 +290,10 @@ holding the capability is not enough at write or at use, because a context
 administrator whose scope reaches the context of the node's identity would
 otherwise read a grant from it as no wider than its own (VTI-ACL-037); only an
 entry with unrestricted act authority confers that seal, and the grant lapses
-when its writer stops being one. The writer is followed through rotation and
-rollover because both carry the same authority to a new subject and are not
-losses of it: a rotation moves the entry itself, and a rollover's successor is
-bounded by the authority recorded with the marker (VTI-ACL-055), so the grant
-stays bounded by an authority no wider than the one that wrote it. A third party
-that rewrites the grantee's entry is held to VTI-ACL-053 like any other writer of
-it, so it cannot keep a grant it could not itself have written.
+when its writer stops being one. The writer is followed through rotation because
+rotation moves the entry itself to a new subject without widening its authority.
+A third party that rewrites the grantee's entry is held to VTI-ACL-053 like any
+other writer of it, so it cannot keep a grant it could not itself have written.
 
 ### Approve scope
 
@@ -309,9 +318,11 @@ not a control; it is a second way to do the thing the control exists to gate.
 ### Visibility and management of entries
 
 **VTI-ACL-050** — A caller MUST be able to modify an entry only where the
-caller's act scope covers every context in the entry's act scope and in its
-approve scope. Overlap is sufficient for reading (VTI-ACL-051) and is not
-sufficient for modification or removal.
+caller's act scope covers the entry's reach (VTI-ACL-084): every context in the
+entry's act scope and in its approve scope, and, where the reach is `all` —
+including an entry whose act and approve scopes name no context — only where the
+caller's act scope is unrestricted. Overlap is sufficient for reading
+(VTI-ACL-051) and is not sufficient for modification or removal.
 
 **VTI-ACL-051** — A caller MUST be able to read or list an entry where
 VTI-ACL-050 permits modification, and additionally where the entry's approve
@@ -339,45 +350,39 @@ effective capability set MUST be contained in the caller's (additive
 capabilities are governed by VTI-ACL-033 instead), where the caller's entry
 narrows the keys it may use the resulting entry MUST be narrowed to a subset of
 them, where the caller's entry carries an expiry the resulting entry MUST
-carry one no later, and its approve scope MUST satisfy VTI-ACL-042. A node MUST
-evaluate this against the caller's stored entry, not against a credential that
-summarises it, and MUST refuse the write of a caller that has no live entry.
+carry one no later, where the caller's entry carries a step-up requirement the
+resulting entry MUST carry one at least as strict, its purposes MUST be a subset
+of the caller's (VTI-ACL-107, VTI-ACL-110), it MUST NOT permit re-delegation
+the caller's entry does not permit (VTI-ACL-073), and its approve scope MUST
+satisfy VTI-ACL-042. Every member that narrows authority — those named here and
+any a profile defines — MUST be at least as narrow in the resulting entry as in
+the caller's. A caller
+whose entry still carries a `claimBy` deadline — one not yet cleared by
+rotation (VTI-CLT-014, VTI-CLT-025) — MUST NOT create or modify an entry for any
+subject other than itself, so that authority written by an unclaimed bootstrap
+identifier cannot outlive its claim window. A node MUST evaluate this against
+the caller's stored entry, not against a credential that summarises it, and
+MUST refuse the write of a caller that has no live entry.
 
-**VTI-ACL-054** — A caller creating an entry for another subject MAY mark it
-as a **hand-off**: authority for its subject to exercise, exactly once, a
-rollover that writes one successor entry for a different subject and removes
-the marked entry. The node MUST record with the marker the granter's identifier
-and the granter's authority as it stood when the marker was set: role, act
-scope, effective capability set, key narrowing, approve scope and expiry. A
-node MUST accept the marker only on a create, only on an entry that carries an
-expiry, and only from a caller whose own entry carries no marker. A node MUST
-refuse a request to set, extend or re-set the marker by any other operation,
-including an update and a rotation. A rotation (VTI-CLT-025) MUST NOT carry
-the marker to the new subject.
+**VTI-ACL-054** — *Withdrawn.*
 
-**VTI-ACL-055** — A node MUST refuse a rollover unless the caller is the
-subject of the marked entry, the entry is unexpired, and its marker has not
-been exercised. The successor MUST NOT exceed the marked entry, nor the
-granter's authority recorded with the marker, on role, act scope, effective
-capability set, key narrowing or approve scope. The successor's expiry MUST be
-no later than the granter's recorded expiry, and the successor MUST NOT be
-permanent where the granter's entry was not. The marked entry's own expiry
-does not bound the successor; that is the one exception the marker makes to
-VTI-ACL-053.
+**VTI-ACL-055** — *Withdrawn.*
 
-**VTI-ACL-056** — A rollover MUST consume the marker, write the successor and
-remove the marked entry as one atomic operation. Of concurrent rollovers of the
-same entry, at most one MUST succeed. A failure before the commit MUST leave
-the marked entry, with its marker, authoritative.
+**VTI-ACL-056** — *Withdrawn.*
 
-**VTI-ACL-057** — A node MUST durably record a rollover in its audit log before
-committing it, identifying the granter, the marked subject and the successor.
-A node that cannot record it MUST NOT commit it.
+**VTI-ACL-057** — *Withdrawn.*
 
-**VTI-ACL-058** — A node MUST NOT infer a hand-off from any property of an
-entry other than the marker. In particular, an entry that carries an expiry
-without a marker is bounded by VTI-ACL-053 in full, and a node MUST refuse a
-write by its subject of an entry that would outlive it.
+**VTI-ACL-058** — *Withdrawn.*
+
+*Note.* VTI-ACL-054 through VTI-ACL-058 defined a separate hand-off marker and
+successor-entry rollover so that a short-lived bootstrap entry could establish a
+longer-lived steady-state entry without violating VTI-ACL-053's expiry bound.
+They are withdrawn in favour of the entry's `claimBy` bootstrap claim deadline
+(VTI-ACL-002, VTI-CLT-014, VTI-CLT-029): the enrolling administrator sets both a
+short `claimBy` window for the initial rotation and the grant's full `expiresAt`,
+and one atomic self-service rotation (`acl/swap-key`, VTI-CLT-025) clears
+`claimBy` on the same entry while preserving its provenance, creator record and
+`expiresAt`.
 
 *Rationale for VTI-ACL-050.* An entry acting in two contexts carries one
 capability set, one key narrowing and one expiry, and they apply in both. An
@@ -410,21 +415,12 @@ highest audit severity — and keeps the one consequence that cannot be undone
 from inside the node: an edit that would leave no unrestricted entry is
 refused.
 
-*Rationale for VTI-ACL-054 – VTI-ACL-058.* Onboarding hands a bootstrap
-identifier a short-lived grant, and the identifier then establishes the
-long-term one that replaces it (Client Onboarding, Step 2). Where the long-term
-entry is written by the bootstrap identifier itself, VTI-ACL-053 refuses it,
-because it outlives its writer. Nothing about a time-boxed entry distinguishes
-a bootstrap from any other short-lived administrator, so exempting "the
-bootstrap" by inference would exempt every time-boxed administrator from the
-expiry bound, which is the widening VTI-ACL-053 exists to close. The marker
-makes the exemption the granter's explicit, recorded decision instead. It is
-one-shot, it lapses with the entry, and it is bounded by what the granter held
-when it made the decision, so the successor can be no more than the granter
-could have granted directly. The subject cannot create the marker, so it
-cannot manufacture an exemption for itself. Atomicity and the audit record
-before the commit ensure that the marker cannot be spent twice, and that a
-spent marker is always accounted for.
+*Rationale for `claimBy` vs. VTI-ACL-053.* Onboarding hands a bootstrap
+identifier a short claim window (`claimBy`, VTI-CLT-014) while fixing the
+grant's full lifetime (`expiresAt`, bounded by VTI-ACL-053 against the enrolling
+administrator). Rotating before `claimBy` via VTI-CLT-025 moves the same entry
+onto the client's freshly minted long-term key and clears `claimBy`, without
+needing a second entry or relaxing VTI-ACL-053 for time-boxed entries.
 
 *Offline writers.* VTI-ACL-052 and VTI-ACL-053 bound callers: parties whose
 requests a running node authorizes. A node's operator writing an entry directly
@@ -507,26 +503,54 @@ A **delegate** is a subject acting for another — a client, a device, a softwar
 agent. Delegation in a VTI deployment is expressed as an access control entry
 and by no other means.
 
+A **delegation** is authority written so that it is drawn from, and stands or
+falls with, another entry's: the **delegating entry**, whose subject is the
+**delegator**. The authority so written — an entry, or a grant carried on one —
+is the **delegated entry**. A delegated entry names its delegator: an entry by
+its `delegator` member, an explicit `sign-attestation` grant by its writer
+(VTI-ACL-112), an appointment by its appointer (VTI-VTC-053), and a capability
+provisioned through a group by the subject who bound the group's grants
+(VTI-DIR-102). The delegating entry is the delegator's entry under which the
+delegation was written, followed through that entry's rotation (VTI-ACL-052
+item 1, VTI-CLT-025). Every other entry is an **ordinary entry**: its writer is
+bounded when it writes (VTI-ACL-053), and its authority does not lapse when its
+writer's does. An entry written offline (*Offline writers*, above) names no
+delegator and is an ordinary entry.
+
 **VTI-ACL-070** — Delegated authority MUST be expressed as an access control
 entry. A node MUST NOT infer authority from the fact that a subject is able to
 execute a protocol, hold a key, or reach an endpoint.
 
-**VTI-ACL-071** — A delegate MUST NOT hold authority the delegator does not
-hold at the moment the delegation is created, and MUST NOT retain authority the
-delegator has since lost.
+**VTI-ACL-071** — A delegated entry MUST NOT hold authority its delegating
+entry does not hold at the moment the delegation is written, and MUST NOT
+retain authority the delegating entry has since lost; a node MUST check both at
+each use, not only when the delegation is written. A delegated entry whose
+delegating entry is no longer live MUST confer no authority. This requirement
+binds delegations only; an ordinary entry is bounded by VTI-ACL-053 when it is
+written and does not lapse with its writer.
 
 **VTI-ACL-072** — A node MUST be able to determine, for any action taken by a
 delegate, the entry that authorized it and the subject that created that entry.
 
-**VTI-ACL-073** — Re-delegation MUST be refused unless the delegating entry
-explicitly permits it, and a re-delegated entry MUST NOT be wider in any axis
-than the entry it derives from.
+**VTI-ACL-073** — **Re-delegation** is the writing of a delegation whose
+delegating entry is itself a delegated entry. It MUST be refused unless that
+entry's `redelegate` member states that it is permitted (VTI-ACL-002), and a
+re-delegated entry MUST NOT be wider in any axis than the entry it derives
+from.
 
 *Rationale.* Protocol capability is not authority. An agent that can construct
 a well-formed request, reach the node, and authenticate has demonstrated
 exactly that and nothing about whether the action was granted to it. This
 requirement is the local form of the composition requirement on delegation
 lineage.
+
+*Rationale for VTI-ACL-071.* A delegation acts for its delegator, so it can be
+worth no more than the delegator's authority is now. An administrator's
+ordinary writes are different: they are the node's decisions, made by someone
+entitled to make them at the time, and a rule that unwound every entry an
+administrator ever wrote when that administrator was revoked would turn one
+revocation into an outage. A writer that means an entry to act for it — an
+entry for its own software agent or device — writes it as a delegation.
 
 ### Revocation
 
@@ -567,10 +591,9 @@ never had the authority to undo it, often without knowing that it has.
 
 A **revocation** is the removal of an entry by the node's revoke operation
 (the `acl` family's delete), including every removal made by a sweep under
-VTI-ACL-081. The following are removals but not revocations: the replacement
-of an entry by its successor in a rollover (VTI-ACL-056), the move of an entry
+VTI-ACL-081. The following are removals but not revocations: the move of an entry
 to a new subject by a rotation (VTI-CLT-025), the lapse of an entry at its
-expiry, the removal of an entry because the context it was scoped to was
+expiry or `claimBy` deadline, the removal of an entry because the context it was scoped to was
 deleted, and a node undoing its own write of an entry that it could not
 complete. Narrowing an entry is not a revocation.
 
@@ -596,8 +619,8 @@ requires of an entry, and it confers no authority (VTI-ACL-001).
 
 **VTI-ACL-086** — A node MUST refuse any write that would leave a subject
 holding an entry whose reach overlaps that subject's revoked scope: a create
-or grant of an entry for the subject; a move of an entry to the subject, by a
-rotation (VTI-CLT-025) or as the successor of a rollover (VTI-ACL-055); and a
+or grant of an entry for the subject; a move of an entry to the subject by a
+rotation (VTI-CLT-025); and a
 change that widens an entry the subject already holds, including a grant that
 re-asserts one. Two scopes overlap where either is `all`, or where a context of
 one is the same as, an ancestor of, or a descendant of a context of the other
@@ -614,7 +637,7 @@ the caller holds an administrative role, the caller's act scope covers every
 context of the revoked scope (unrestricted act scope where the revoked scope
 is `all`), and the caller is not the record's subject. A lift removes the whole
 record. A node MUST NOT lift a record implicitly: not as part of a grant, a
-rotation, a rollover or a restore, and not in response to any member or flag
+rotation or a restore, and not in response to any member or flag
 of those operations.
 
 **VTI-ACL-088** — A node MUST durably record a lift in its audit log before
@@ -650,7 +673,7 @@ widening of an existing entry as well as a new one: a subject revoked in one
 context and later enrolled in an unrelated one must not be widened back into
 the first by an update.
 
-Only revocation writes a record. A rollover or a rotation moves a grant to an
+Only revocation writes a record. A rotation moves a grant to an
 identifier the subject's holder chose, and leaves the identifier it retires
 without standing and without a holder who wants it back (VTI-CLT-034). An
 expiry, the deletion of a context and an undone write withdraw nothing anyone
@@ -695,11 +718,11 @@ be more permissive.
 
 ### Purpose of use
 
-An entry says who may do what, where and until when. It can also say **what
-for**: the purposes for which its subject may use content it is given. A
-software agent granted a reading of its principal's memory for personalising a
-conversation has not thereby been granted the same content for analytics, or for
-training a model.
+An entry says who may do what, where and until when. It can also state a
+[[ref: purpose of use]]: the purposes for which its subject may use content it
+is given. A software agent granted a reading of its principal's memory for
+personalising a conversation has not thereby been granted the same content for
+analytics, or for training a model.
 
 A node cannot observe what a subject does with content once it has it. What it
 can do is hold the subject to what it declared: refuse a read made for a
@@ -762,9 +785,12 @@ only a request that names exactly that purpose.
 
 **VTI-ACL-110** — Where authority over a resource is carried by a credential
 rather than by an entry — the authority credentials of a data room — the
-credential MAY state `purposes` with the meaning this section gives an entry's,
+credential states `purposes` with the meaning this section gives an entry's,
 and the node that verifies the credential applies VTI-ACL-103 – VTI-ACL-107 to
-it. A credential that does not state `purposes` grants `any`.
+it. An issuer that implements this section MUST state `purposes` in every such
+credential it issues. A credential that does not state `purposes` — one issued
+before this requirement — grants `any`; this is the exception VTI-ACL-008
+names.
 
 *Rationale for VTI-ACL-100 and VTI-ACL-101.* Absence is not a grant
 (VTI-ACL-008). An entry that predates this section had no purpose narrowing, so
@@ -788,4 +814,6 @@ widest grant does not reach it.
 a credential, because a room's host holds no entries. It reaches content the
 same way an entry does, and the same declaration applies to it. Unlike an entry,
 a credential already issued cannot be rewritten to state `any`, so its silence
-is given that meaning here; an issuer that means less states less.
+is given that meaning here, as the one exception to VTI-ACL-008. Requiring new
+credentials to state `purposes` confines that reading to credentials issued
+before the requirement, as VTI-ACL-101 does for entries.

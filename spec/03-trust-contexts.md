@@ -128,12 +128,20 @@ The grammar for a context identifier is given in Appendix D.
 
 ### Context lifecycle
 
-**VTI-CTX-020** — Creating a context MUST require that the creator holds act
-authority covering the parent under which it is created. Creating a root
-context MUST require unrestricted act authority.
+**VTI-CTX-020** — Creating a context MUST require that the creator's entry
+holds an administrative role and act authority covering the parent under which
+it is created, or holds the `context-create` capability as VTI-CTX-026
+provides. Act scope under a non-administrative role MUST NOT suffice. Creating
+a root context MUST require an administrative role with unrestricted act
+authority.
 
 **VTI-CTX-021** — A context MUST be bound at creation to a key-derivation base,
-and that base MUST NOT change for the lifetime of the context.
+and that base MUST NOT change for the lifetime of the context. A node MUST NOT
+bind a derivation base, or one nesting under it, to any other context, including
+after the context it was bound to has been deleted, and MUST keep the
+retirement and revocation state of keys derived under it (VTI-KEY-125) when the
+context is deleted (VTI-CTX-023), so that no later context re-derives a retired
+or revoked key.
 
 **VTI-CTX-022** — The derivation base of a child context MUST nest under the
 derivation base of its parent.
@@ -145,8 +153,8 @@ base strictly above it. A path exactly equal to a context's base is therefore
 attributed to the context's parent, not to the context: a key derived at that
 path is the parent's key, and since no operation releases a chain code with a
 key (VTI-CTX-033 item 3, VTI-KEY-033), it derives nothing under the child's base.
-A deleted context's base MUST remain reserved to it and attributed to it, and
-MUST NOT become the base of another context. A node SHOULD NOT allocate a key
+A deleted context's base remains reserved to it, as VTI-CTX-021 requires, and
+paths under it remain attributed to it. A node SHOULD NOT allocate a key
 path equal to the base of a child context, or a child's base equal to a key
 path already allocated.
 
@@ -157,9 +165,7 @@ strictly above" a single answer. A node that allocates a context's key paths and
 its children's bases from separate counters under the same base produces a key
 at exactly a child's base path; the key is the parent's, and the private key at a
 node without its chain code yields none of the keys beneath it. That is safe but
-confusing to audit, hence the recommendation to keep the two apart. A deleted
-context's base stays its own for the reason VTI-CTX-025 keeps its identifier: a
-base given to a new context would hand it every key the old one derived.
+confusing to audit, hence the recommendation to keep the two apart.
 
 **VTI-CTX-023** — Deleting a context MUST either refuse when the context has
 descendants, or delete the entire subtree. An implementation MUST document
@@ -214,7 +220,7 @@ created is exactly what its entry already gave it over that part of the tree
 
 A context's **primary DID** is the identifier the context is issued as and
 names itself by: the issuer of what is issued as the context, and the identity
-the node presents for it (VTI-KEY-168). A context has none from its creation
+the node presents for it (VTI-KEY-165). A context has none from its creation
 until one is set. "Has none" means that no primary DID is recorded for it; an
 empty or placeholder value is not a primary DID and does not stand in for one.
 
@@ -226,7 +232,11 @@ only for key agreement MUST NOT be named. The entry MUST NOT set the primary DID
 of a context it did not create, and MUST NOT change or clear a primary DID once
 set; each of these remains an act of administrative authority. Deleting or
 rotating the named key afterwards MUST NOT clear or change the primary DID, and
-replacing it is likewise an act of administrative authority. A node that
+replacing it is likewise an act of administrative authority. Because a
+`did:key` carries no history through which verifiers could learn of a
+compromise, a node MUST stop issuing as, and presenting, a primary DID whose
+named key has been deleted, rotated away or revoked, refusing such requests
+with a reason naming the primary DID, until an administrator replaces it. A node that
 permits this MUST record, for each context created under VTI-CTX-026, which
 entry created it (VTI-CTX-029). A node MUST refuse the request when it cannot
 establish both that the caller's entry is the recorded creator of the context
@@ -239,8 +249,8 @@ context it was made for:
 
 1. A rotation (VTI-CLT-025) moves the entry, so the record follows it: the
    rotated entry remains the creator.
-2. A hand-off rollover (VTI-ACL-054) writes a different entry, so the successor
-   entry is not the creator.
+2. Any separately written entry — including a replacement entry created by an
+   administrator — is a different entry, so its holder is not the creator.
 3. Once the creating entry is removed, no entry is the creator; an entry later
    written for the same subject is a different entry and is not the creator.
 4. Deleting a context MUST delete its creator record. A context later created at
@@ -310,8 +320,9 @@ later, unrelated entry that happened to reuse the subject. Left behind after the
 context it describes is deleted, it would let its creator name a context an
 administrator re-created at the same path and chose to leave unnamed — which is
 the outcome VTI-CTX-028's limit exists to prevent. A rotation keeps the entry
-and so keeps the record; a hand-off writes a new entry under a new granter's
-decision, and the successor that needs to name a context asks an administrator.
+and so keeps the record; a separately written replacement entry is created
+under an administrator's decision, and a successor holding a new entry that
+needs to name a context asks an administrator.
 
 ### Releasing a context's secrets without administrative authority
 
@@ -363,9 +374,9 @@ to the entry's subject identifier, and to exactly one context:
    `stepUp` member, widens its `keys` member, or changes its subject other than
    by a rotation.
 3. A rotation (VTI-CLT-025) moves the entry, so the capability follows it.
-4. A hand-off rollover (VTI-ACL-054) writes a different entry, and MUST NOT
-   carry the capability to the successor, whatever the granter's recorded
-   authority.
+4. Any separately written entry, including a replacement entry an
+   administrator creates for the same holder, is a different entry and MUST NOT
+   hold the capability except by a grant of its own.
 5. Once the entry is removed, the capability MUST NOT revive: an entry later
    written for the same subject MUST NOT hold it except by a grant of its own.
 
@@ -443,10 +454,11 @@ for which every one of the following holds:
       the node cannot decode MUST be treated as embedding the key, and the
       release refused.
 
-   A node that stores subjects under a one-way function (VTI-ACL-009) cannot
-   decode them, so it MUST keep the digests of part 2 or refuse every release
-   under the capability; it MUST NOT need to enumerate subjects of other
-   methods.
+   A node whose subject index is a keyed one-way function (VTI-ACL-009) cannot
+   decode the index, so it decodes those subjects from their protected stored
+   form or keeps the digests of part 2; one that can do neither MUST refuse
+   every release under the capability. Neither part needs the node to
+   enumerate subjects of any other method.
 7. Where the entry narrows the keys its subject may reach (VTI-ACL-006,
    VTI-ACL-034), the key is within that narrowing; an entry whose key
    narrowing is `none` releases nothing under the capability.
@@ -545,7 +557,8 @@ means no change to a role hands the power to every holder of that role, and
 granting it needs unrestricted act authority: a person decides, per entry, that
 this entry may take the keys of this one context. Binding it to the entry
 rather than to the subject identifier gives it the properties VTI-CTX-029
-gives the creator record: it survives a rotation, does not pass by a hand-off,
+gives the creator record: it survives a rotation, does not pass to a
+separately written replacement entry,
 and does not revive for a later entry that reuses the subject. Binding it to
 exactly one context, descendants excluded, keeps one grant from becoming the
 keys of a whole subtree as the provisioner creates more contexts beneath it.
@@ -623,10 +636,11 @@ up. An identifier that carries a key inside it — `did:jwk`, `did:peer:0`, `:2`
 `:4` — has many, so it is compared by the key it carries; and an Ed25519 key's
 X25519 form is included because a DIDComm authcrypt sender authenticates with
 it. Decoding means reading those subjects, which is cheap because it touches
-only those methods, but which a node that keeps subjects only as one-way digests
-(VTI-ACL-009) cannot do; such a node keeps, when it writes each entry, digests
-of the keys the subject carries, which reveal no subject and answer the
-question by lookup. Where a subject cannot be read, the release is refused
+only those methods. VTI-ACL-009 protects stored subjects at rest and indexes
+lookups under a keyed one-way function; the index cannot be decoded, but the
+protected stored subject can be read by the node itself, and a node that prefers
+not to read it keeps, when it writes each entry, digests of the keys the
+subject carries, which reveal no subject and answer the question by lookup. Where a subject cannot be read, the release is refused
 rather than guessed at. The entry's own key narrowing still applies, because a capability
 narrows nothing it does not mention, and an entry narrowed to some keys was not
 meant to take others.

@@ -189,7 +189,7 @@ notes.
 on their board, stating a reason. A withdrawn or hidden note MUST NOT be shown to
 anyone but its author and the board's facilitators; in its place the VTC MAY show
 that a note was withdrawn or hidden, and by whom, but MUST NOT show its text.
-Nobody MAY change a note's text after it is added.
+A VTC MUST refuse every change to a note's text after it is added.
 
 **VTI-BRD-022** — A note MUST NOT be carried into any election, manifest, ballot
 or ballot box. Nothing a member writes on a board is part of how an idea is
@@ -203,10 +203,14 @@ every member of a manifest except the election's identifier, title, description
 and times, which the VTC fills in when it opens an election. The template MUST NOT
 mark the election binding (VTI-VOT-081), and MUST allow closing early, so that
 closing the board can end it (VTI-BRD-006); a VTC MUST open every election on a
-board allowing closing early, whatever an earlier template stated; its roll MUST admit exactly the board's
-audience, as the roll rule of the community's active members or a credential roll
-naming the group (VTI-VOT-021, VTI-VOT-029); and it MUST name a ballot box the community
-may register elections with (VTI-VOT-082).
+board allowing closing early, whatever an earlier template stated; its roll MUST
+admit exactly the board's audience, as the roll rule of the community's active
+members, a credential roll naming the group (VTI-VOT-021, VTI-VOT-029), or, for
+a board whose audience is an event, roll rule `listed` naming the event's
+registrants going, and its hosts, when the idea is accepted (VTI-EVT-250),
+which a board whose event's roster is `hidden` or `anonymous` cannot use, so
+that no idea on it is accepted; and it MUST name a
+ballot box the community may register elections with (VTI-VOT-082).
 
 **VTI-BRD-031** — Accepting an idea MUST open one election for it, from the
 board's template, whose manifest carries the idea's title and description, the
@@ -262,24 +266,23 @@ Control and Authority and the Approvals, Consent and Step-Up chapters
 ### Members' acts and the portal
 
 **VTI-BRD-050** — A proposal, a change to one's own proposal, its withdrawal, a
-note and a note's withdrawal MUST each be a document signed as the member, so
-that what a member says on a board stays attributable to them after the
-transport has closed. A member portal that holds a key the member authorized to
-sign for them for this chapter's tasks (`auth/oob` `signingScope`) MAY sign them
-with it, for the session that authorization arms.
+note and a note's withdrawal MUST each be a document signed as the member, and
+MAY be signed by a member portal holding a session-bound delegated signing key
+authorized for this chapter's tasks under VTI-SES-044.
 
-**VTI-BRD-051** — A VTC MUST NOT accept a key authorized under VTI-BRD-050 for any
-act of this chapter that requires `vtc.boards.manage`, for an election's ticket,
-or for a ballot. Ticket requests and casts are made only through the member's
-own agent (VTI-VOT-022, VTI-VOT-023, VTI-VOT-030).
+**VTI-BRD-051** — As VTI-SES-045 requires, a VTC MUST NOT accept a delegated
+portal signing key for any act that requires `vtc.boards.manage`, for an
+election's ticket, or for a ballot; ticket requests and casts are made only
+through the member's own agent (VTI-VOT-022, VTI-VOT-023, VTI-VOT-030).
 
 ### Departure and erasure
 
 **VTI-BRD-060** — When a member departs, a VTC MUST withdraw every idea of theirs
 that is still **proposed**, and MAY show their remaining ideas and notes as those
 of a former member without naming them. When a member's records are erased, a VTC
-MUST remove the text of their notes and of their ideas that are **proposed**,
-**declined** or **withdrawn**; an idea for which an election was opened keeps its
+MUST remove the text of their notes and of every idea of theirs for which no
+election was opened, whatever its state; an idea for which an election was
+opened keeps its
 title and description, which its manifest carries and which cannot change
 (VTI-VOT-013), but MUST NOT keep its proposer's name.
 
@@ -310,49 +313,30 @@ An audit record MUST NOT pair a party with any election's ticket or ballot
 ### Facilitators
 
 **VTI-BRD-090** — A facilitator of a board MAY appoint an active member a
-facilitator of that board. An appointment MUST be `vtc.boards.manage` qualified by
-that one board and nothing else, written as a grant on the appointee's access
-control entry that names its appointer (VTI-ACL-070, VTI-ACL-072). It MUST sit
-beside any role the entry holds and never inside it, so that a member who holds no
-administrative role MAY be appointed. A VTC MUST refuse an appointment its
-appointer does not cover when it is written (VTI-ACL-071), and one of a party who
-already facilitates the board.
+facilitator of that board as a resource-qualified appointment (`vtc.boards.manage`
+qualified by that board) under VTI-VTC-053; a VTC MUST also refuse an
+appointment of a party who already facilitates the board.
 
-**VTI-BRD-091** — An appointed facilitator MAY end their own appointment. Ending
-another party's appointment MUST require `vtc.boards.manage` unqualified; the
-facilitators of one board MUST NOT end one another's appointments. Holding
-`vtc.boards.manage` unqualified, or through a role, is not an appointment, and
-MUST NOT be ended under this rule.
+**VTI-BRD-091** — Ending a board appointment MUST follow VTI-VTC-054: an
+appointed facilitator MAY end their own appointment, ending another party's
+appointment requires `vtc.boards.manage` unqualified, and unqualified or
+role-derived `vtc.boards.manage` is not an appointment.
 
-**VTI-BRD-092** — A VTC MUST withdraw every appointment to a board when it deletes
-the board (VTI-BRD-007), and every appointment a member holds when they depart.
-When an appointment's appointer departs, or no longer facilitates the board, a VTC
-MUST NOT leave the appointment standing unexamined: it MUST put it to the
-community's administrators for review and MUST withdraw it unless, by the review's
-deadline, an administrator who facilitates the board takes it over as its
-appointer.
+**VTI-BRD-092** — Withdrawal and departed-appointer review of board appointments
+MUST follow VTI-VTC-055: appointments end on board deletion (VTI-BRD-007) or
+appointee departure, and when an appointer departs or ceases to facilitate the
+board, administrators review and either re-adopt or withdraw the appointment by
+the review deadline.
 
 **VTI-BRD-093** — A VTC MUST show a board's appointed facilitators, by directory
 entry, to every facilitator of that board, and MUST NOT name them by identifier.
 A VTC MAY show them to the board's audience.
 
-*Rationale for VTI-BRD-090.* A community running an unconference wants the person
-who convenes a track to run its board without becoming an administrator of the
-community. An appointment is a delegation of one board and nothing more, so it
-holds no authority over the community's other boards, elections or members, and
-its holder decides and selects only within the template an elections manager
-fixed (VTI-BRD-002). Letting a board's facilitators appoint co-facilitators is the
-re-delegation this rule explicitly permits (VTI-ACL-073); it is no wider than the
-appointer's own holding, which is that board.
-
-*Rationale for VTI-BRD-091.* A disagreement between a board's facilitators is
-settled by someone who holds authority over all of them. If a facilitator could
-end a peer's appointment, the first to act would win.
-
-*Rationale for VTI-BRD-092.* An appointment outlives neither its board nor its
-holder's membership. Its appointer's departure is different: the appointment was
-sound when made, and the community's administrators, not the passage of time,
-should decide whether it stands.
+*Rationale for VTI-BRD-090 to VTI-BRD-092.* Applying the shared
+resource-qualified appointment model (VTI-VTC-053 – VTI-VTC-055) lets an
+unconference track convener run one board within an elections manager's
+template (VTI-BRD-002) without acquiring community-wide administrative
+authority or enabling peer facilitators to evict one another.
 
 *Open issue.* A board's audience sees who proposed each idea. A community may
 want ideas proposed anonymously, as some unconferences take cards without names.

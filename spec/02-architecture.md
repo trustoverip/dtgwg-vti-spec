@@ -34,14 +34,48 @@ Every normative requirement in this specification binds to at least one of the
 following targets. The Conformance chapter states which profiles each target
 implements.
 
+```mermaid
+flowchart LR
+  subgraph OpA["Principal Protection Boundary"]
+    P["Principal<br/>(Person / Org)"]
+    C["Client<br/>(Wallet / CLI / AI Agent)"]
+    VTA["Verifiable Trust Agent (VTA)<br/>Trust Context Tree + Key Oracle"]
+    P --> C
+    C <-->|"ACE / Session"| VTA
+  end
+
+  subgraph Cust["Independent Recovery Boundary (Level 3)"]
+    RC["Recovery Custodian<br/>(2nd VTA / Offline Key / t-of-n)"]
+    WIT["Witness Service<br/>(Enforces Level & Continuity)"]
+  end
+
+  subgraph Comm["Community Operator Boundary"]
+    VTC["Verifiable Trust Community (VTC)<br/>Membership + Optional Network Curation (VTN)"]
+  end
+
+  subgraph Infra["Supporting Infrastructure"]
+    MED["Mediator<br/>(Store-and-Forward)"]
+    HST["Host Service<br/>(DID Log / Push / Room / Ballot Box)"]
+    REG["Trust Registry<br/>(Recognition & Lookups)"]
+  end
+
+  VTC -->|"Provisioned on &<br/>requests attestations"| VTA
+  VTA -.->|"Commits recovery"| RC
+  VTA -->|"Publishes witnessed log"| WIT
+  WIT --> HST
+  C <-->|"DIDComm / TSP / HTTPS"| MED
+  VTA <-->|"DIDComm / TSP"| MED
+  MED <--> VTC
+  VTC -->|"Publishes status & records"| REG
+```
+
 | Target | Role |
 |---|---|
 | **Verifiable Trust Agent (VTA)** | The key, credential and authority root for a principal — a person, an organisation, or a software agent. Owns the trust context tree and key derivation within it. |
-| **Verifiable Trust Community (VTC)** | A community authority: admission, membership state, recognition and publication. Provisioned on top of an existing VTA. |
-| **Verifiable Trust Network (VTN)** | A curation authority: which communities and which other networks it lists, under an identified owner and a governance framework. Aggregates communities; grants them nothing. *Provisional — see the Conformance chapter.* |
+| **Verifiable Trust Community (VTC)** | A community authority: admission, membership state, recognition and publication — and, when implementing the optional `Network` profile, a **Verifiable Trust Network (VTN)** curation authority listing communities and networks under a governance framework. Provisioned on top of an existing VTA. |
 | **Client** | Any consumer acting under authority granted by a VTA or VTC: an interactive operator client, a headless application, an AI-agent runtime, or a mobile authorizer. |
 | **Mediator** | A store-and-forward transport node. Observes routing metadata; does not observe content. |
-| **Host service** | An identifier-log host, a witness, a push gateway, or a room host — infrastructure a node depends on but does not embody. |
+| **Host service** | An identifier-log host, a witness, a push gateway, a room host, a trigger-link host, or a ballot box — infrastructure a node depends on but does not embody. |
 | **Trust registry** | Authority lookup for issuers and communities. |
 
 #### Verifiable Trust Agent
@@ -92,9 +126,10 @@ expected to nest (state, national, global) and to overlap (several networks
 curating the same subject, with different owners and criteria), and neither
 nesting nor overlap changes what an entry establishes.
 
-No implementation exists at the time of publication, and whether a VTN is a
-distinct node type or a VTC operating in a curation role is an open question
-recorded in that chapter. The target is therefore marked provisional.
+Because a VTN and a VTC share identical provisioning, key roles, access control,
+approvals, credentials, notifications and registry publication, a VTN is
+modelled as a VTC operating in the curation role (`Network` conformance
+profile) rather than as a separate runtime node target.
 
 #### Client
 
@@ -170,11 +205,16 @@ Every node type shares one model, defined in Part B:
 - **the authority model** built over contexts — access control entries, roles,
   capabilities, the separation between acting and approving, and the approval
   and step-up requirements that sit in front of sensitive operations;
-- **identity and keys** — the identifier methods each node uses and the
-  cryptography behind them;
-- **transports and delivery** — how nodes reach each other, and what a sender
-  is entitled to conclude when a send returns;
-- **sessions** — how a client's authority is established for a period of use;
+- **identity and keys** — identifier methods and classes (*Identity and DIDs*),
+  key roles and assurance levels (*Key Roles and Assurance Levels*), and
+  custody, threshold recovery and rotation (*Key Custody, Rotation and
+  Recovery*);
+- **transports, delivery and notifications** — how nodes reach each other, what
+  a sender may conclude when a send returns, and how privacy-preserving
+  notifications are delivered, relayed and collected;
+- **sessions, client lifecycle and trigger links** — how a client is enrolled,
+  rotated onto a durable key, authenticated into a session, and invoked across
+  QR codes or deep links;
 - **the operation surface** — the task catalogue that *is* the API, and the
   transport bindings of it;
 - **credentials and presentations** — what a node issues, holds and presents,

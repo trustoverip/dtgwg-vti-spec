@@ -89,9 +89,13 @@ answer the link, or show that one exists, to any party but a manager.
 
 **VTI-RES-014** — A manager MUST be able to rotate a resource's guest link: a new
 link is issued and the old one revoked in the same change. A VTC MUST revoke the
-link when the resource stops offering `guests` or is retired, and MUST answer a
-code that is not the current link's as it answers a resource the caller may not
-book (VTI-RES-051). Revoking a link MUST NOT cancel a booking made with it.
+link when the resource stops offering `guests` or is retired. A VTC MUST answer
+a request carrying a code that is not the current link's, and any request about
+a resource from a party none of its tiers admits and who manages none of it,
+alike with a request naming a resource that does not exist, as VTI-EVT-023
+answers for events, so that the answer reveals neither the resource nor that
+the code was once valid. Revoking a link MUST NOT cancel a booking made with
+it.
 
 *Rationale for VTI-RES-013.* The `guests` tier admits parties the community does
 not otherwise know, so the only proof a guest can offer is that a manager handed
@@ -106,9 +110,12 @@ hall. A booker asserting a tier would book around that promise.
 ### Bookings
 
 **VTI-RES-020** — A booking for an event MUST be made only by a host of the
-event (VTI-EVT-070), and only for an event that is not cancelled and has not
-ended. A standalone booking MUST be made only by a booker the resource's tiers
-admit. No other party MAY book a resource.
+event (VTI-EVT-070) whom a tier of the resource admits (VTI-RES-011), and only
+for an event that is not cancelled and has not ended; that tier is the booker's
+tier, and its windows, minimum notice, approval and limit MUST apply to the
+booking as to a standalone one. A standalone booking MUST be made only by a
+booker the resource's tiers admit. A VTC MUST refuse a booking of a resource by
+any other party.
 
 **VTI-RES-021** — A VTC MUST book a slot only if it is still free when the
 booking is made, under one lock with every other booking of the resource, and
@@ -204,10 +211,11 @@ answers (VTI-EVT-090) after its end, keeping only what its audit records.
 **VTI-RES-062** — A VTC MUST apply the bounds of VTI-TRN-029 to every operation of
 this chapter, as VTI-EVT-082 does to the events chapter's.
 
-**VTI-RES-063** — A member's acts under this chapter MUST each be a document signed
-as the member. A VTC MUST NOT accept a key a member portal holds for a member
-(VTI-EVT-095) for creating, changing or retiring a resource, for booking a
-resource for an event, or for deciding a booking.
+**VTI-RES-063** — A member's own acts under this chapter MUST each be a document
+signed as the member, and MAY use a session-bound delegated portal signing key
+under VTI-SES-044. Under VTI-SES-045, a VTC MUST NOT accept such a key for
+creating, changing or retiring a resource, for booking a resource for an event,
+or for deciding a booking.
 
 *Rationale for VTI-RES-063.* Booking a room for an event and deciding another
 member's booking are a host's and a manager's acts; as with an event's own

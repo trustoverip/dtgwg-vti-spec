@@ -73,9 +73,10 @@ a daily cap, and a limit of bookings per booker in a period. A VTC MUST apply
 every one of them when it offers and when it books a slot.
 
 **VTI-BKG-022** — A slot MUST be offered only where it fits wholly inside the
-availability, clear of buffers around every booking already on the host's pages
-in the community, of the host's events in the community, and of the busy time the
-host's agent supplied (VTI-BKG-040).
+availability, clear of buffers around every booking on the host's pages in the
+community whose booker is `going` or `pending` — save a pending booking that
+yields to the booker's tier (VTI-BKG-051) — of the host's events in the
+community, and of the busy time the host's agent supplied (VTI-BKG-040).
 
 ### Tiers
 
@@ -142,9 +143,17 @@ untrue, so the audience names its parties, as the events family does from
 name it, because only a booking makes such an event.
 
 **VTI-BKG-051** — A VTC MUST book a slot only if it is still offered to the
-booker's tier when the booking is made, and MUST refuse a second booking of the
-same slot with `slotTaken`, offering the next free slots. A VTC MUST NOT hold a
-slot while a booker answers questions.
+booker's tier when the booking is made, deciding so under one lock with every
+other booking of each host it would book (VTI-RES-021), and MUST refuse a second
+booking of the same slot with `slotTaken`, offering the next free slots. A VTC
+MUST NOT hold a slot while a booker answers questions. A booking that is
+`pending` MUST hold its slot until a host decides it, except that a pending
+booking in the `guests` tier MUST NOT hold a slot against a booker in the
+`members` tier: where such a booker books the slot, a VTC MUST decline the
+guest's pending booking, telling the guest only that the slot is no longer
+available (VTI-BKG-041). A VTC MUST bound, at limits it states, the pending
+bookings one booker holds on a page and the pending bookings in the `guests`
+tier a page holds.
 
 **VTI-BKG-052** — A booker MUST be able to reschedule their own booking to another
 slot offered to their tier, and to cancel it, while the tier's minimum notice
@@ -152,7 +161,8 @@ allows; a host MUST be able to cancel any booking on their page at any time. A
 reschedule MUST be answered with a new receipt and MUST raise the booking event's
 `sequence`.
 
-**VTI-BKG-053** — No party MAY book a page they host.
+**VTI-BKG-053** — A VTC MUST refuse a booking of a page by a party who hosts
+it.
 
 ### Team pages
 
@@ -187,7 +197,7 @@ again.
 
 **VTI-BKG-064** — On a `collective` page, a booking MUST name every accepted host
 as a host of its event. A booker MAY be shown a collective page's accepted hosts;
-no booker MAY be shown an invitee.
+a VTC MUST NOT show a booker an invitee.
 
 **VTI-BKG-065** — Each host's agent MUST supply only that host's busy time
 (VTI-BKG-040), and a VTC MUST apply a supply to that host alone, leaving every
@@ -202,7 +212,8 @@ host is free; and remove them from a `collective` booking's hosts, raising its
 
 **VTI-BKG-067** — A booking's hosts are the hosts it books; the owner of a team page
 hosts every booking on it. Every host of a booking MAY read and cancel it as
-VTI-BKG-052 lets a host, and nobody else among a team page's hosts MAY.
+VTI-BKG-052 lets a host; a VTC MUST NOT let any other of a team page's hosts
+read or cancel it.
 
 **VTI-BKG-068** — A VTC MUST notify each member it stores as invited to host a
 team page — when the page is created naming them, or when its owner invites

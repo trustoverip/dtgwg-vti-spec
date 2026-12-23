@@ -88,10 +88,17 @@ left. The two are separable, and this requirement says so.
 extend membership beyond the maximum the community's policy permits.
 
 **VTI-MEM-041** — Rotation of a member's identifier MUST preserve their
-membership state, and MUST require proof of control of the new identifier.
+membership state, MUST be requested by the member under their current
+membership identifier — a request signed by it, over a session established as
+it — and MUST require proof of control of the new identifier, bound to that
+request. A rotation request lacking either proof MUST be refused.
 
 **VTI-MEM-042** — Rotation MUST NOT be usable to transfer membership to a
-different subject.
+different subject. Where the current identifier can no longer sign (its key is
+lost or compromised), a VTC MUST NOT rotate on the new identifier's proof
+alone: it MUST treat the request as recovery, requiring the vetting or
+administrative approval the community's policy sets for admitting the member,
+and MUST audit it as such (VTI-MEM-043).
 
 **VTI-MEM-043** — A VTC MUST audit renewal and rotation, recording both the
 previous and the new identifier in the case of rotation.
@@ -99,5 +106,10 @@ previous and the new identifier in the case of rotation.
 *Rationale for VTI-MEM-042.* Rotation and transfer look identical on the wire —
 the same operation, a new identifier — and differ in whether the same person is
 on the other end of it. Requiring proof of control from the new identifier does
-not by itself distinguish them, so the prohibition is stated separately: a
-community that permits transfer by rotation has a membership that can be sold.
+not by itself distinguish them, so VTI-MEM-041 also requires the current
+identifier to request the rotation, and VTI-MEM-042 sends a rotation the
+current identifier cannot sign through recovery. This does not stop a member
+who holds both keys from handing their membership on — nothing on the wire can
+— but it does stop a party who holds only a new key, and makes every rotation
+attributable to the identifier it replaces: a community that permits transfer
+by rotation has a membership that can be sold.

@@ -17,6 +17,8 @@
         "03b-approvals.md",
         "03c-audit.md",
         "04-identity-keys.md",
+        "04a-key-roles.md",
+        "04b-key-custody.md",
         "05-transports.md",
         "05a-notifications.md",
         "06-sessions-auth.md",

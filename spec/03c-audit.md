@@ -21,7 +21,8 @@ operator obligations in the Operational and Assurance Requirements chapter.
 **VTI-AUD-001** — A node MUST record an audit event for: the creation,
 modification, removal and rotation of an access control entry; the writing,
 widening and lifting of a revocation record; the creation and deletion of a
-context; the creation, modification and removal of an approval
+context; the setting, replacement and suspension of a context's primary DID
+(VTI-CTX-028); the creation, modification and removal of an approval
 rule; and every approval decision.
 
 **VTI-AUD-002** — An audit event MUST identify the subject that acted, the
@@ -31,7 +32,14 @@ outcome.
 **VTI-AUD-003** — A node MUST audit refusals as well as successful actions.
 
 **VTI-AUD-004** — The audit trail MUST be tamper-evident: an observer MUST be
-able to detect the modification or removal of a previously recorded event.
+able to detect the modification or removal of a previously recorded event. A
+node whose identity is at key assurance level 2 or 3 SHOULD periodically anchor
+audit checkpoints outside the host's protection boundary — with an external
+witness, or under a key the host cannot use — so that transient host access or
+an offline write (VTI-VTC-023) cannot silently rewrite prior audit history. A
+checkpoint signed only with a key the host can use, such as its `operational`
+key (VTI-KEY-081), detects tampering by parties without host access but MUST
+NOT be relied on against an attacker who has had it.
 
 **VTI-AUD-005** — An audit record MUST NOT embed personal data in a form that
 cannot later be erased. Where a record must refer to personal data, it MUST do

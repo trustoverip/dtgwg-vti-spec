@@ -48,11 +48,11 @@ context, in the form HCP 4.2 gives it.
 
 ### Grants and authority
 
-**VTI-HCP-001** — A VTA MUST treat an HCP grant its principal approved as
-authority only for the `hcp/*` tasks a Context Client sends, only for the
-categories, actions and purposes the grant names, and only until the grant
-expires or is revoked. A grant MUST NOT confer authority over any other
-operation.
+**VTI-HCP-001** — An HCP grant approved by the principal is an **external scoped
+grant** under VTI-ACL-001: a VTA MUST treat it as authority only for the `hcp/*`
+tasks a Context Client sends, only for the categories, actions and purposes the
+grant names, and only until the grant expires or is revoked. A grant MUST NOT
+confer authority over any trust context or any other operation.
 
 **VTI-HCP-002** — A VTA MUST record the issue, revocation and expiry of each
 grant as it records the creation, removal and expiry of an access control entry
@@ -77,13 +77,12 @@ grant a restore brings back that was live when the backup was taken MUST be
 ended and recorded as revoked by the node, with no notice to its client; the
 client asks again.
 
-*Rationale for VTI-HCP-001 and the amendment to VTI-ACL-001.* A Context Client
-is another organisation's software acting under a person's decision, not a
-principal of the VTA's trust contexts. Giving it an access control entry would
-give it standing in a context, which every other rule of the common model then
-reads as authority. A grant that is authority for the HCP tasks only, recorded
-and revoked as an entry is, keeps the person's decision auditable without
-widening it.
+*Rationale for VTI-HCP-001.* A Context Client is another organisation's software
+acting under a person's consent decision, not a principal with standing in the
+VTA's trust contexts. Modelling an HCP grant through the external scoped grant
+seam of VTI-ACL-001 — audited, bounded, and immediately revocable like an
+access control entry (VTI-TRN-029) without granting context standing — keeps
+the person's decision auditable without widening it.
 
 *Rationale for VTI-HCP-006.* A restore puts back a store as it was. A grant
 revoked after the backup was taken would come back live, and its token hash is
@@ -151,7 +150,13 @@ delay again from that time.
 **VTI-HCP-024** — A VTA MUST keep, for every identifier ever on the list, each
 period it was listed, who added and who removed it, and any mark that its key
 was compromised from a stated time, and MUST NOT delete that history. A mark
-MUST only ever move earlier.
+MUST only ever move earlier. A listed identifier MAY mark its own key at once.
+A mark on another listed identifier's key MUST be accepted only from an
+identifier in the list, and MUST take effect only after the delay, and with
+the cancellation, that VTI-HCP-022 sets for removing that identifier; while it
+is pending, entries are not withheld under VTI-HCP-025 on its account. A VTA
+MUST refuse a mark that would leave no listed identifier unmarked once every
+pending mark and removal took effect.
 
 **VTI-HCP-025** — An entry whose current version was written by a listed
 identifier at or after the time its key is marked compromised from MUST be
@@ -180,12 +185,13 @@ configuration is lifted, keeps the person's devices able to cancel it.
 
 ### Admitting a client with no entry
 
-**VTI-HCP-030** — A VTA MAY admit a request from a sender with no access control
-entry only for an `hcp/*` task a Context Client sends, or for Trust Task
-discovery, and only after the entry check has refused it. The admission MUST
-confer no authority: what the request may do MUST be decided by the grant its
-token names (VTI-HCP-001), by the principal's consent for a grant request
-(VTI-HCP-040), or by the request's proof for a renewal (VTI-HCP-012).
+**VTI-HCP-030** — Under the external scoped grant seam of VTI-ACL-001, a VTA MAY
+admit a request from a sender with no access control entry only for an `hcp/*`
+task a Context Client sends, or for Trust Task discovery, and only after the
+entry check has refused it. The admission MUST confer no authority: what the
+request may do MUST be decided by the grant its token names (VTI-HCP-001), by
+the principal's consent for a grant request (VTI-HCP-040), or by the request's
+proof for a renewal (VTI-HCP-012).
 
 **VTI-HCP-031** — The tasks such an admission covers MUST be fixed in the
 implementation, not configurable, and every refusal of an admitted request MUST
@@ -351,7 +357,7 @@ Revoking a grant that is already revoked or expired MUST succeed and MUST record
 nothing further.
 
 **VTI-HCP-091** — A VTA MUST NOT refuse, delay or condition a revocation: not
-for an exhausted operation budget (see the amendment to VTI-TRN-029), not for a
+for an exhausted operation budget (VTI-TRN-029), not for a
 policy rule, and not for an audit record that could not be written, which it
 records as an alert instead.
 

@@ -91,8 +91,8 @@ that no deployment's paperwork becomes the reason a card number reaches an agent
 
 **VTI-PAY-010** — Only an instrument's owner MAY enrol it, change its limits or
 scope, resume it or delete it, and each such act MUST be made from the owner's
-own device. An agent MUST NOT be able to do any of these, except to lower a
-limit (VTI-PAY-032).
+own device. An agent (VTI-PAY-022) MUST NOT be able to do any of these, except
+to lower a limit (VTI-PAY-032).
 
 **VTI-PAY-011** — An instrument MUST be bound to one scope: the whole VTA, one
 context, or one context and every context beneath it. A context beneath MUST
@@ -116,8 +116,20 @@ and never derived from a role (Appendix C.2): `payment-instrument-read`,
 **VTI-PAY-021** — A VTA MUST complete a payment itself. It MUST NOT give an
 agent a credential.
 
-**VTI-PAY-022** — A VTA MAY give a credential to a client that is not an agent
-and holds `payment-request`, and MUST refuse that request from an agent.
+**VTI-PAY-022** — A VTA MUST treat as an **agent**, in this chapter, the
+subject of every access control entry except one recorded as a non-agent
+client entry. Only the instrument's owner MAY make that record, from the
+owner's own device (VTI-PAY-010); it MUST be part of the entry's provenance
+(VTI-ACL-002), MUST survive rotation (VTI-ACL-052 item 1), and MUST NOT be
+made on an entry written for a software agent (VTI-VTA-040) or created by an
+agent. A VTA MAY give a credential to a client that is not an agent and holds
+`payment-request`, and MUST refuse that request from an agent.
+
+*Rationale for VTI-PAY-022.* Nothing else in an entry says whether its subject
+is a person's client or a program acting alone, and a delegate can write
+entries that look like either. Treating every entry as an agent until the
+owner says otherwise fails safe: an unmarked entry can still ask the VTA to
+pay, but never receives a credential.
 
 ### Limits and the ledger
 
@@ -168,9 +180,13 @@ and a VTA MUST NOT offer it for spending under an open mandate.
 [PAYMENTS-TASKS].
 
 **VTI-PAY-051** — The caller's reference MUST be the payment's idempotency key
-end to end, the seller included. A repeat with the same reference and the same
-terms MUST return the first payment; a repeat with different terms MUST be
-refused.
+end to end, the seller included. A reference MUST be scoped to the
+authenticated caller and the instrument, and the key a VTA passes to a rail or
+seller MUST be unique to that scope. A repeat from the same caller on the same
+instrument with the same reference and the same terms MUST return the first
+payment; a repeat with different terms MUST be refused. A reference another
+caller holds MUST be treated as a new, unrelated reference, and a VTA MUST NOT
+reveal, in anything it returns, that it exists.
 
 **VTI-PAY-052** — `unknown` MUST be a state, not an error. A VTA MUST NOT pay
 again while a payment's outcome is unknown; it MUST first ask the rail and the

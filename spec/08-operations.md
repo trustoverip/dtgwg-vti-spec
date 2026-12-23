@@ -131,10 +131,26 @@ after its receipt beyond that tolerance, and one whose expiry is not after its
 time of issue.
 
 **VTI-OPS-028** — A document's expiry horizon is thirty days after its time of
-issue. A node MUST NOT refuse a document that states an expiry as stale before
-that document's acceptance end, whatever the node's maximum age. Where a document states an expiry beyond its horizon, the node
-MUST apply the horizon in its place, and MUST NOT refuse the document for
-stating it.
+issue. An operation is **asynchronous store-and-forward** where its definition
+lets a document be held on the way to its recipient, by a mediator or a
+relayer, and performed with no party waiting on the exchange that carried it;
+it is **synchronous** where the caller waits for the reply on that exchange.
+Each operation's definition MUST state which (VTI-OPS-084), and one that states
+neither is synchronous. For an asynchronous store-and-forward operation, or a
+request from a caller with standing, a node MUST NOT refuse a document that states an expiry as
+stale before that document's acceptance end, whatever the node's maximum age;
+where such a document states an expiry beyond its horizon, the node MUST apply
+the horizon in its place and MUST NOT refuse the document for stating it. For a
+synchronous request from a caller without standing, a node MAY clamp the
+acceptance end to its maximum age so that unauthenticated callers cannot force
+long-lived replay retention.
+
+**VTI-OPS-029** — A node MUST retain its record of an accepted document's
+identifier until at least that document's effective acceptance end (VTI-OPS-024,
+VTI-OPS-028), plus the clock-skew tolerance it applies, and the record MUST
+survive a restart of the node. A node MUST bound replay-record storage consumed
+by callers without standing separately from callers with standing (VTI-TRN-029),
+refusing excess unauthenticated traffic rather than evicting live replay records.
 
 *Rationale for VTI-OPS-021.* Transport-level sender authentication and
 document-level proof answer different questions. The first says who opened this
@@ -175,17 +191,18 @@ delivers nothing at all.
 **VTI-OPS-025** — Every operation document MUST carry an identifier unique to
 that document.
 
-**VTI-OPS-026** — A node MUST refuse a document whose identifier it has already
-accepted within the acceptance window of VTI-OPS-024.
+**VTI-OPS-026** — A node MUST NOT perform a second time a document whose
+identifier it has already accepted within the acceptance window of
+VTI-OPS-024. A byte-identical re-presentation of that document, such as a
+redelivery by an at-least-once mediator (VTI-TRN-043), MUST be answered with
+the original outcome: the stored result where the operation is keyed
+(VTI-OPS-065), or the reply its definition gives every delivery where it has
+one (VTI-NTF-023), and otherwise a refusal as a replay. A different document
+under the same identifier MUST be refused as a replay.
 
 **VTI-OPS-027** — The record of accepted document identifiers MUST be shared
-across every binding a node exposes. A document accepted on one binding MUST NOT
-be acceptable on another.
-
-**VTI-OPS-029** — A node MUST retain its record of an accepted document's
-identifier until at least that document's acceptance end (VTI-OPS-024), plus
-the clock-skew tolerance it applies, and the record MUST survive a restart of
-the node.
+across every binding and replica a node exposes. A document accepted on one
+binding MUST NOT be acceptable on another.
 
 *Rationale.* Signing a document makes it durable evidence of intent, and
 durable evidence is replayable unless something remembers it. The acceptance
@@ -203,6 +220,13 @@ well-formed, correctly signed, correctly addressed document, and the second
 binding has no reason to doubt it. Where the two bindings do not share a
 record, the node's replay protection is exactly as good as its least-used
 transport.
+
+VTI-OPS-026 separates the copy from the forgery. A mediator that delivers at
+least once hands the same bytes over again after a lost acknowledgement, and
+refusing that copy tells an honest sender its operation failed when it did
+not; answering it with the outcome already given performs nothing twice. A
+different document under an accepted identifier is never an honest repeat,
+since a sender continuing a delivery issues a new identifier (VTI-TRN-046).
 
 ### Responses and refusals
 
@@ -289,40 +313,52 @@ profile below. The canonical identifier and payload of each is defined by the
 catalogue specification; this table states which operations a node is required
 to have.
 
-`Core` — every node:
+`Core` — every node implementing `Core`:
 
 | Family | Operations |
 |---|---|
-| `discovery` | tasks and versions served; profiles and capabilities claimed |
+| `discovery` | tasks and versions served; profiles and capabilities claimed; acceptance window advertised |
 | `auth` | challenge; authenticate; refresh; terminate |
 | `acl` | create; get; update; delete; list *(scope filter, page)*; swap-key; lift revocation |
 | `contexts` | create; get; list *(scope filter, page)*; delete |
-| `keys` | create; get; list *(page)*; sign; rotate |
-| `credentials` | receive; get; list *(page)*; present; archival lifecycle |
 | `approvals` | list rules; set rule; delete rule; explain; request consent; approve; deny |
 | `audit` | query *(page)* |
+
+`Agent` — a VTA:
+
+| Family | Operations |
+|---|---|
+| `keys` / `dids` | create; get; list *(page)*; sign; attest; rotate; revoke; upgrade; recover |
+| `credentials` | receive; get; list *(page)*; present; archival lifecycle |
 
 `Delivery` — every node that sends:
 
 | Family | Operations |
 |---|---|
-| `delivery` | receipt; status of an outbound message |
+| `delivery` | receipt; status of an outbound message; wake set and wake request *(mediator)* |
 
-`Notifications` — every node that sends, relays or holds notifications
-(Notifications chapter):
+`Notifications` — every node that sends, relays or holds notifications:
 
 | Family | Operations |
 |---|---|
 | `notifications` | notify; relay |
-| `notifications` *(at a VTA, for the principal)* | list *(context filter, page)*; read; dismiss |
+| `notifications` *(at a VTA)* | list *(context filter, page)*; read; dismiss; hand-over; claim, release and list collection; read and update context collection setting |
+| `notifications` *(at a VTC)* | list and read received notifications; decide relay |
 
-`Community` — a VTC:
+`Registries` — a Trust Registry, VTC or VTN:
+
+| Family | Operations |
+|---|---|
+| `registry` | publish; withdraw; look up |
+| `recognition` | challenge; present |
+
+`Community` — a VTC (and optional community profiles, whose operations each
+feature chapter and Appendix J list):
 
 | Family | Operations |
 |---|---|
 | `membership` | request admission; admit; reject; get; list *(page)*; suspend; reinstate; remove *(with disposition)*; renew; rotate |
-| `registry` | publish; withdraw; look up |
-| `recognition` | challenge; present |
+| `network` *(when claiming `Network`)* | list; publish listing; withdraw listing; acknowledge; repudiate |
 
 **VTI-OPS-081** — A node MUST refuse an operation it does not serve using the
 refusal component, naming the condition. It MUST NOT fail silently and MUST NOT
@@ -335,7 +371,8 @@ required for its profile.
 definition, the authority its caller needs: the capability or role, and the
 context that authority must cover.
 
-**VTI-OPS-084** — Every operation MUST state its retry class, per VTI-OPS-060.
+**VTI-OPS-084** — Every operation MUST state its retry class, per VTI-OPS-060,
+and its delivery mode, per VTI-OPS-028.
 
 *Rationale for VTI-OPS-083.* An operation whose authority requirement lives
 only in an implementation cannot be reviewed, cannot be tested by a party
@@ -525,6 +562,18 @@ peer, and the most expensive way to learn that two versions did not match.
 
 ### The policy gate
 
+```mermaid
+flowchart LR
+    T["Inbound Binding<br/>(TSP / DIDComm / HTTPS)"] --> W["Document Proof, Window<br/>& Shared Replay Gate"]
+    W --> A["Standing Gate<br/>(Live ACE or External Grant)"]
+    A --> P["Policy Gate<br/>(Step-Up & 2nd-Party Consent)"]
+    P --> H["Operation Handler"]
+    W -. "refusals" .-> AUD["Tamper-Evident Audit"]
+    A -. "refusals" .-> AUD
+    P -. "decisions" .-> AUD
+    H --> AUD
+```
+
 **VTI-OPS-050** — A node MUST evaluate the approval and step-up rules that apply
 to an operation before the operation's handler runs, and MUST reach the same
 decision on every transport. See VTI-APV-002.
@@ -549,7 +598,12 @@ effect whose repeat is harmless; and a durable effect whose repeat leaves a
 second artefact that persists and matters.
 
 **VTI-OPS-061** — An operation in the third class MUST accept an idempotency
-key, and a node MUST perform such an operation at most once per key.
+key, and a node MUST perform such an operation at most once per key. A key MUST
+be scoped to the authenticated issuer, the operation and the intended
+recipient, unless the operation's definition scopes it otherwise (as
+VTI-NTF-021 and VTI-NTF-022 scope a notification's key to its originator); the
+same key from another issuer MUST be treated as an unrelated key, and a node
+MUST NOT reveal, in anything it returns, that it exists.
 
 **VTI-OPS-062** — An operation that is not classified MUST be treated as
 belonging to the third class.
@@ -562,7 +616,11 @@ idempotency key.
 
 **VTI-OPS-065** — A node MUST be able to return the result of a completed keyed
 operation to a caller that repeats it with the same key, rather than refusing
-the repeat.
+the repeat, and MUST return it only to the same issuer repeating the same
+request: every member the operation acts on unchanged, whatever the document's
+identifier, time of issue, expiry and proof. A node MUST refuse a repeat under
+that key whose request differs from the first, MUST NOT perform it, and MUST
+make that refusal distinguishable from a refusal of the request itself.
 
 **VTI-OPS-066** — A node MUST retain its record of a keyed operation until at
 least the latest acceptance end (VTI-OPS-024), plus the clock-skew tolerance it

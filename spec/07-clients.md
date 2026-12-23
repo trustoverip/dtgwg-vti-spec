@@ -99,15 +99,21 @@ context and capability set the client's purpose requires.
 crossed a channel outside the trust system, and the node has no evidence of
 which party controls it beyond the assertion of the person who relayed it.
 
-**VTI-CLT-014** — The entry created at enrolment SHOULD carry a short expiry.
-Where the client does not perform the rotation in Step 3, the entry MUST carry
-an expiry.
+**VTI-CLT-014** — The entry created at enrolment MUST carry a short bootstrap
+claim deadline (`claimBy`, VTI-ACL-002) distinct from its `expiresAt`, which is
+the grant's steady-state life and which rotation preserves (VTI-CLT-029). Where
+the client does not perform the rotation in Step 3 before `claimBy`, the entry
+MUST lapse (VTI-ACL-004). The one exception is an entry for a client the
+enrolling administrator decides, at enrolment, will not rotate (VTI-CLT-021):
+it carries no `claimBy`, and its `expiresAt` MUST be short.
 
-**VTI-CLT-017** — Where the long-term entry that replaces the bootstrap entry
-is written by the bootstrap identifier itself, rather than moved to it by the
-rotation in Step 3, the enrolling administrator MUST mark the bootstrap entry
-as a hand-off (VTI-ACL-054). Without the marker the node refuses the long-term
-entry (VTI-ACL-058).
+**VTI-CLT-017** — *Withdrawn.*
+
+*Note.* VTI-CLT-017 required a separate hand-off marker (the withdrawn
+VTI-ACL-054) when a short-lived bootstrap entry wrote a longer-lived successor
+entry. Setting `claimBy` alongside `expiresAt` under VTI-CLT-014 lets the atomic
+rotation of Step 3 (VTI-CLT-025, VTI-CLT-029) move the same entry to the
+long-term identifier and clear `claimBy` without a second entry.
 
 **VTI-CLT-015** — The enrolling administrator SHOULD confirm the identifier
 with the client's operator over a channel distinct from the one that delivered
@@ -135,7 +141,7 @@ starts wide is rarely narrowed at all.
 
 ### Step 3 — connect, then roll the key
 
-**VTI-CLT-020** — A VTA MUST implement the rotation operation specified in this
+**VTI-CLT-020** — A node MUST implement the rotation operation specified in this
 section — the `acl` family's key-swap operation in the required catalogue
 (VTI-OPS-080) — so that the decision whether to rotate belongs to the
 deployment rather than to the implementation.
@@ -158,12 +164,11 @@ Where rotation is performed, it MUST follow the sequence in this section.
 **VTI-CLT-022** — The replacement key pair MUST be generated under the same
 requirements as Step 1 (VTI-CLT-001, VTI-CLT-002, VTI-CLT-006).
 
-**VTI-CLT-036** — The replacement identifier of a rotation, and the successor
-a hand-off's subject names (VTI-CLT-017), MUST be one the client minted for
-that rotation or hand-off. A client MUST NOT offer an identifier taken from an
-earlier credential, a file it finds in place, or another client, and MUST NOT
-report a rotation or hand-off as complete before it has established that the
-new identifier holds the authority the operation moved to it.
+**VTI-CLT-036** — The replacement identifier of a rotation MUST be one the
+client minted for that rotation. A client MUST NOT offer an identifier taken
+from an earlier credential, a file it finds in place, or another client, and
+MUST NOT report a rotation as complete before it has established that the new
+identifier holds the authority the operation moved to it.
 
 *Rationale for VTI-CLT-036.* A client that reuses a key it finds in place has
 no way of knowing whose key it is, or whether the node revoked it. A node that
@@ -207,8 +212,10 @@ current subject of the entry being moved.
 holder proven by the accompanying proof.
 
 **VTI-CLT-029** — The node MUST preserve the entry's role, context scope,
-capability set, key-identifier narrowing, approve scope and expiry exactly. A
-rotation request that would alter any of them MUST be refused.
+capability set, key-identifier narrowing, approve scope, purposes and
+`expiresAt` exactly, and MUST clear any bootstrap `claimBy` deadline
+(VTI-CLT-014). A rotation request that would alter any axis of authority MUST be
+refused.
 
 **VTI-CLT-030** — The node MUST refuse a rotation of an entry whose current
 subject is not the authenticated caller.
@@ -326,7 +333,7 @@ order:
 | Use | VTI-CLT-040 – VTI-CLT-045 |
 | Lifecycle | VTI-CLT-050 – VTI-CLT-052 |
 
-A node target additionally implements VTI-CLT-010 – VTI-CLT-012, VTI-CLT-014, VTI-CLT-017,
+A node target additionally implements VTI-CLT-010 – VTI-CLT-012, VTI-CLT-014,
 VTI-CLT-020, VTI-CLT-027 – VTI-CLT-032, VTI-CLT-053 and VTI-CLT-054.
 
 Sequence diagrams, a worked example and test vectors — including the failure

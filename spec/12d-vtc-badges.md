@@ -71,8 +71,8 @@ automatic badges (VTI-BDG-013) run. Changing them MUST take the consent the
 community requires of a change to its own settings, bound to the change
 (VTI-OPS-050), and MUST NOT be treated as conferring authority. Turning badges
 off MUST hide every badge surface and keep every record; it MUST NOT revoke a
-credential, end a membership or erase an award, and no badge MUST be given or
-credential issued while badges are off.
+credential, end a membership or erase an award, and a VTC MUST NOT give a
+badge or issue a badge credential while badges are off.
 
 **VTI-BDG-005** — Retiring a badge MUST keep the badge's record and its awards
 for its holders' own history, delete its badge group where it has one
@@ -229,8 +229,9 @@ bound the number pinned.
 
 **VTI-BDG-033** — A badge's holders MUST be shown to an active member who may
 see the badge, each holder as the directory projects them to that viewer
-(VTI-DIR-020), never by identifier, with hidden holders left out and the count
-stated over the holders shown. The list MUST be returned by a paginated
+(VTI-DIR-020), never by identifier, leaving out every holder who hid the badge
+(VTI-BDG-030) and every holder whose setting under VTI-BDG-031 does not admit
+the viewer, with the count stated over the holders shown. The list MUST be returned by a paginated
 listing, never inline in a read of the badge (VTI-DIR-070).
 
 *Rationale for VTI-BDG-030.* The badge is the member's to show, and hiding is
@@ -273,7 +274,7 @@ of members cannot manufacture a wall between them.
 ### Pictures
 
 **VTI-BDG-050** — A badge's picture MUST be stored and served as the community's
-own re-encoding, as the directory requires of a card picture (VTI-DIR-051): no
+own re-encoding, as the directory requires of a card picture (VTI-DIR-016): no
 byte the uploader sent and no metadata survive. A VTC MUST show the picture of
 a badge that may not be shown outside only to active members.
 
@@ -344,7 +345,7 @@ serve the credential embedded in the badge's picture. A holder MAY stop
 showing an award at any time, after which the location MUST answer nothing;
 stopping is not a revocation.
 
-**VTI-BDG-071** — Nothing a VTC serves publicly for a badge MUST disclose any
+**VTI-BDG-071** — What a VTC serves publicly for a badge MUST NOT disclose any
 holder other than the one who chose to show the award it is for, nor how many
 hold the badge.
 
@@ -370,12 +371,11 @@ audited by reference, never with a picture or a note.
 
 ### Members' acts and the portal
 
-**VTI-BDG-095** — A holder's acts (accepting, declining, hiding, showing,
-arranging, giving kudos, making a kudos badge, redeeming a claim code) MUST each be a document signed
-as the member. A member portal that holds a key the member authorized to sign
-for them for this chapter's tasks (`auth/oob` `signingScope`) MAY sign them
-with it, for the session that authorization arms, as VTI-BRD-050 allows for a
-board. A VTC MUST NOT accept such a key for defining, changing, retiring or
-promoting a community badge, for offering or taking back an award, for issuing
-or withdrawing a claim code, or for changing badge settings.
+**VTI-BDG-095** — A holder's own acts (accepting, declining, hiding, showing,
+arranging, giving kudos, making a kudos badge, redeeming a claim code) MUST each
+be a document signed as the member, and MAY be signed by a session-bound
+delegated portal signing key under VTI-SES-044. Under VTI-SES-045, a VTC MUST
+NOT accept such a key for defining, changing, retiring or promoting a community
+badge, for offering or taking back an award, for issuing or withdrawing a claim
+code, or for changing badge settings.
 

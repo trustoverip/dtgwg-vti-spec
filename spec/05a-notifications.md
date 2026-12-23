@@ -354,6 +354,10 @@ such notification, and MUST NOT use the record for any other purpose. A
 relayer MAY relay a revision that arrives after it has discarded the record to
 the parties it would relay a new notification to.
 
+**VTI-NTF-045** — A relay MUST NOT be read as a statement by the relayer about
+the thing. It states only that the relayer passed the originator's notification
+to the relay's addressee.
+
 **VTI-NTF-046** — Before a relayer relays a notification of a kind whose
 definition says that a relay discloses something about the relayer, whoever
 decides the relay — the relayer's administrator, or for an individual, the
@@ -364,10 +368,6 @@ in that community's directory may otherwise keep from them (VTI-DIR-040).
 
 **VTI-NTF-047** — A relayer MUST NOT relay a notification to its originator,
 to any relayer the chain it received names, or to itself.
-
-**VTI-NTF-045** — A relay MUST NOT be read as a statement by the relayer about
-the thing. It states only that the relayer passed the originator's notification
-to the relay's addressee.
 
 *Rationale for VTI-NTF-041 and VTI-NTF-042.* Carrying the received document
 whole, rather than restating it, is what lets the final recipient check the
@@ -435,7 +435,9 @@ and listable when asked for, until it lapses. A VTA SHOULD discard a
 notification that has lapsed or been withdrawn after a period it states.
 
 **VTI-NTF-053** — A VTA MUST NOT, in consequence of receiving a notification,
-send anything to its originator, to any relayer, or to the thing's holder, and
+send anything to its originator, to any relayer, or to the thing's holder,
+except the reply VTI-NTF-023 requires and a receipt under VTI-TRN-061, each to
+the party that delivered the document, and
 MUST NOT open the thing except at the choice of the principal or of a party
 with authority in the context.
 
@@ -489,19 +491,24 @@ hand-over is part of the delivery: a client that holds a document past its
 window is a delivery that arrived late, and is answered by VTI-TRN-046 as any
 other is.
 
-### The election kind
+### Registered notification kinds
 
-The notification kind registry (Appendix G) registers the kind `election`,
-which this section defines.
+Appendix G maintains the normative notification kind registry (holder, opening
+operation, audience, period, relayability and lapse rules). The requirements
+below state the additional delivery, revision, withdrawal and agent-display
+duties for each registered kind while leaving feature-specific eligibility and
+data model rules in their respective Part C chapters.
 
-**VTI-NTF-060** — A notification of the kind `election` MUST name the community
-as the thing's holder, the election's identifier as the thing's identifier, and
-the catalogue's operation for reading one election as the operation that opens
-it. Its audience MUST be the identifier the election's roll names under a
-credential roll (VTI-VOT-026), and the community's own identifier otherwise. It
-MAY state the election's voting period as its period, and lapses when voting
-closes. It MUST carry nothing else of the election. It MAY be relayed, and a
-relay of it discloses that the relayer is a member of the community
+#### The `election` kind
+
+**VTI-NTF-060** — A notification of the kind `election` (Appendix G) MUST name
+the community as the thing's holder, the election's identifier as the thing's
+identifier, and the catalogue's operation for reading one election as the
+operation that opens it. Its audience MUST be the identifier the election's
+roll names under a credential roll (VTI-VOT-026), and the community's own
+identifier otherwise. It MAY state the election's voting period as its period,
+lapses when voting closes, and MUST carry nothing else of the election. It MAY
+be relayed; a relay discloses that the relayer is a member of the community
 (VTI-NTF-046).
 
 **VTI-NTF-061** — A VTC that holds an election under a credential roll naming a
@@ -523,172 +530,93 @@ and period — until the member opens it, and MUST open it only by reading the
 election from the community, presenting a credential only as VTI-VOT-016
 allows.
 
-*Rationale for the withdrawal in VTI-NTF-061.* An election closed early is no
-longer open to the audience, though nothing about it was cancelled, and a
-notification that still says voting is open until the original close points
-members at an election they can no longer vote in — and may lead them to
-present a credential to find that out. The withdrawal keeps the period it
-replaces (VTI-NTF-025), so a recipient sees both that the election was
-withdrawn and when it had been due to close.
+*Rationale for VTI-NTF-061 and VTI-NTF-063.* A community's election list never
+shows an election put to the members of a partner member party (VTI-VOT-015),
+and only that party holds its roster. Notifying the partner party and letting
+it decide whether to relay preserves roster privacy while giving recipients
+enough metadata to decide whether to open the election and present a
+credential. Withdrawing on early close (preserving period under VTI-NTF-025)
+prevents members presenting credentials to a closed election.
 
-*Rationale for VTI-NTF-061 and VTI-NTF-063.* A community's list never shows an
-election put to the members of a party that is itself a member of the
-community, not even its identifier (VTI-VOT-015), and the community holds no
-record of those members, so it cannot reach them. The party can: the list shows
-it the election, and it alone holds the roster. Notifying the party and leaving
-the rest to it puts each step with the one party able to take it. The
-community learns nothing about the party's members by doing so, and the party
-decides, by relaying or not, what its members learn of the community. A member
-who receives the relayed notification knows only that the community says an
-election exists that their party's members may take part in. What the election
-asks, and whether this member may vote in it, they learn only by opening it and
-presenting the credential that makes them one, which is the member's choice.
+#### The `event` kind
 
-### The event kind
-
-The notification kind registry (Appendix G) registers the kind `event`, which
-this section defines and the Community Events chapter uses for invitations
-(VTI-EVT-101 – VTI-EVT-108) and for events reaching partner communities
-(VTI-EVT-130 – VTI-EVT-135).
-
-**VTI-NTF-064** — A notification of the kind `event` MUST name the community as
-the thing's holder, the event's identifier as the thing's identifier, and the
-catalogue's operation for reading one event as the operation that opens it. Its
-audience MUST be the identifier of the member it invites — the identifier the
-member holds their membership under — or, for an event that names a partner
-community in its audience, that community's identifier. It MAY state the event's
-start and end as its period, and lapses when the event ends. It MUST carry
-nothing else of the event: not its title, its place, its hosts or who else was
-invited (VTI-NTF-003).
+**VTI-NTF-064** — A notification of the kind `event` (Appendix G) MUST name the
+community as the thing's holder, the event's identifier as the thing's
+identifier, and the catalogue's operation for reading one event as the
+operation that opens it. Its audience MUST be the identifier of the invited
+member or partner community. It MAY state the event's start and end as its
+period, lapses when the event ends, and MUST carry nothing else of the event
+(VTI-NTF-003).
 
 **VTI-NTF-065** — A VTC MUST issue a new revision of an `event` notification it
 has sent, to every party it sent it to, whenever the event's sequence changes
 (VTI-EVT-006), so that the period the notification states stays the event's.
-It MUST withdraw the notification when the event is cancelled, when the invitation
-it carries is revoked, and when the member it invites is no longer in the
-event's audience; a withdrawal goes to every party an earlier revision went to,
-as VTI-NTF-005 requires.
+It MUST withdraw the notification when the event is cancelled, when the
+invitation it carries is revoked, and when the member it invites is no longer
+in the event's audience (VTI-NTF-005).
 
 **VTI-NTF-066** — An `event` notification MAY be relayed. A relay of it
 discloses that the relayer is a member of the community, or a partner the
-community named. A party receiving a relayed `event` notification learns from
-it only that the community says an event exists in which the relayer's members
-may take part; whether a particular member may, they learn by opening it
-(VTI-EVT-133).
+community named; eligibility of any individual recipient is decided when the
+event is opened (VTI-EVT-133).
 
-**VTI-NTF-067** — A member's agent that shows a member their events MUST show an
-event it holds an `event` notification for only as notified — its community,
+**VTI-NTF-067** — A member's agent that shows a member their events MUST show
+an event it holds an `event` notification for only as notified — its community,
 identifier, audience and period — until the member opens it, and MUST open it
 only by reading the event from the community (VTI-NTF-053).
 
-*Rationale for VTI-NTF-064 and VTI-NTF-067.* An invitation travels to every
-member an audience rule admits, and further when a partner relays it. A title
-alone can say a great deal — "Support group for …", "Interviews for the
-treasurer's post" — to anyone who sees the traffic or the agent's held
-notifications. The event says what it is to the people the community lets read
-it, when they read it; the notification only says where to look and when.
-
-*Rationale for VTI-NTF-065.* A notification whose period is no longer the
-event's points a member's calendar at the wrong evening, and a member who left
-the group an event is for keeps being told they may come unless the notification
-is withdrawn.
-
 **VTI-NTF-068** — For an event a VTA holds for its principal (Events Hosted by a
-Person, VTI-PEV-011), VTI-NTF-064 – 067 apply with the event's host — the
-persona identifier the event is held under — in place of the community, the
-invitee's identifier as the audience and `vta/events/invitee/show` as the
-operation that opens it; the VTA's withdrawal and revision duties are those
-VTI-NTF-065 places on a VTC. Such a notification MUST NOT be relayed: its audience
-is one party, and a relay would disclose the invitation to parties the principal
-never invited (VTI-PEV-040). A recipient's agent MUST accept it only from a host
-with which its principal has a relationship (VTI-NTF-030).
+Person, VTI-PEV-011), VTI-NTF-064 – 067 apply with the event's host persona
+identifier in place of the community, the invitee's identifier as the audience
+and `vta/events/invitee/show` as the opening operation. Such a notification
+MUST NOT be relayed (VTI-PEV-040), and a recipient's agent MUST accept it only
+from a host with which its principal has a relationship (VTI-NTF-030).
 
-### The booking host kind
+#### Single-recipient invitation and polling kinds
 
-The notification kind registry (Appendix G) registers the kind `bookingHost`,
-which this section defines and the Community Booking Pages chapter uses to tell
-a member they were invited to host a team page (VTI-BKG-068 – VTI-BKG-069).
+**VTI-NTF-069** — A notification of the kind `bookingHost` (Appendix G;
+VTI-BKG-068 – VTI-BKG-069) MUST name the community as holder, the booking
+page's identifier as the thing's identifier, the catalogue's operation for
+reading one booking page as the opening operation, and the invited member's
+membership identifier as both audience and addressee. It MUST state no period,
+carry no other page metadata (VTI-NTF-003), and MUST NOT be relayed; it lapses
+when the member accepts or leaves the page.
 
-**VTI-NTF-069** — A notification of the kind `bookingHost` MUST name the
-community as the thing's holder, the booking page's identifier as the thing's
-identifier, and the catalogue's operation for reading one booking page as the
-operation that opens it. Its audience MUST be the identifier the invited member
-holds their membership under, which MUST also be the notification's addressee.
-It MUST state no period, and MUST carry nothing else of the page or the
-invitation: not the page's owner, its meeting types, its mode or its other hosts
-(VTI-NTF-003). It MUST NOT be relayed: its audience is one member, and a relay
-would disclose an invitation the owner made to that member alone. It lapses when
-the member accepts the invitation or leaves the page, both of which are the
-member's own requests.
+**VTI-NTF-075** — A notification of the kind `schedulingPoll` (Appendix G;
+VTI-EVT-270, VTI-CAL-063) MUST name the community as holder, the poll's
+identifier as the thing's identifier, the catalogue's operation for reading one
+poll as the opening operation, and the member's membership identifier as both
+audience and addressee. It MUST state no period, carry no other poll metadata
+(VTI-NTF-003), and MUST NOT be relayed; it lapses when the poll closes.
 
-*Rationale for VTI-NTF-069.* Who is asked to host with whom says something about
-both — a team page for a clinic, a counselling rota, a hiring panel — so the
-notification says only where to look. The member reads the page from the
-community, which shows an invitee the hosts' view (VTI-BKG-061), and decides
-there whether to accept. The notification lapses on the member's own acceptance
-or departure rather than being withdrawn, because the member's agent made that
-request and already knows the invitation is answered; a withdrawal is kept for
-what the member did not do.
+**VTI-NTF-076** — A notification of the kind `eventFeedback` (Appendix G;
+VTI-EVT-291) MUST name the community as holder, the feedback form's identifier
+as the thing's identifier, the catalogue's operation for reading one feedback
+form as the opening operation, and the identifier under which check-in was
+recorded as both audience and addressee. It MUST state no period, carry no
+other form or event metadata (VTI-NTF-003), and MUST NOT be relayed; it lapses
+when the form closes or the respondent answers.
 
-**VTI-NTF-075** — A notification of the kind `schedulingPoll` MUST name the
-community as the thing's holder, the poll's identifier as the thing's identifier,
-and the catalogue's operation for reading one poll as the operation that opens
-it. Its audience MUST be the identifier the member holds their membership under,
-which MUST also be the notification's addressee. It MUST state no period, and
-MUST carry nothing else of the poll: not its title, its candidate times, its
-creator or its audience (VTI-NTF-003). It MUST NOT be relayed: a poll's answers
-come only from the community's own members (VTI-EVT-270). It lapses when the poll
-closes.
+**VTI-NTF-077** — A notification of the kind `eventSpeaker` (Appendix G;
+VTI-EVT-305) MUST name the community as holder, the request's identifier as the
+thing's identifier, the catalogue's operation for listing speaker requests to
+an identifier as the opening operation, and the invited identifier as both
+audience and addressee. It MUST state no period, carry no other event or
+session metadata (VTI-NTF-003), and MUST NOT be relayed; it lapses when the
+party accepts or declines.
 
-*Rationale for VTI-NTF-075.* The notification exists so that a member's agent can
-find a poll it may answer for them (VTI-CAL-063) without asking the community to
-list the polls the member could see — which would tell the community when the
-agent looks, and for whom. The times are read from the poll itself, by the
-member's own read, so the notification says only where to look.
+**VTI-NTF-078** — A notification of the kind `findTime` (Appendix G;
+VTI-PEV-050) MUST name the host identifier as holder, the request's identifier
+as the thing's identifier, `vta/findtime/invitee/show` as the opening
+operation, and the invited identifier as both audience and addressee. It MUST
+state no period, carry no other request metadata (VTI-NTF-003), and MUST NOT be
+relayed; it lapses when the request closes.
 
-**VTI-NTF-076** — A notification of the kind `eventFeedback` MUST name the
-community as the thing's holder, the feedback form's identifier as the thing's
-identifier, and the catalogue's operation for reading one feedback form as the
-operation that opens it. Its audience MUST be the identifier the respondent's
-check-in was recorded under (VTI-EVT-291), which MUST also be the notification's
-addressee. It MUST state no period, and MUST carry nothing else of the form: not
-its event, its questions or its mode (VTI-NTF-003). It MUST NOT be relayed: its
-audience is one respondent. It lapses when the form closes or the respondent
-answers.
-
-*Rationale for VTI-NTF-076.* The notification tells a respondent's agent where a
-form waits for them and nothing more. Which event it follows is read from the form
-by the respondent's own read; a notification naming the event would tell every
-party that carries it which evening the respondent came to.
-
-**VTI-NTF-077** — A notification of the kind `eventSpeaker` MUST name the
-community as the thing's holder, the request's identifier as the thing's
-identifier, and the catalogue's operation for listing the requests made to an
-identifier as the operation that opens it. Its audience MUST be the identifier
-the hosts named (VTI-EVT-305), which MUST also be the notification's addressee.
-It MUST state no period, and MUST carry nothing else of the request: not the
-event, the session, its title or its hosts (VTI-NTF-003). It MUST NOT be relayed:
-its audience is one party. It lapses when the party accepts or declines, both of
-which are the party's own requests.
-
-*Rationale for VTI-NTF-077.* Being asked to speak, on what and where, says
-something about the person asked; the notification says only where to look, and
-the party reads the request from the community by their own read, signed as the
-identifier they were asked under — a persona's where the hosts were given one.
-
-**VTI-NTF-078** — A notification of the kind `findTime` MUST name the host
-(VTI-PEV-050) as the thing's holder, the request's identifier as the thing's
-identifier, and `vta/findtime/invitee/show` as the operation that opens it. Its
-audience MUST be the invitee's identifier the host invited, which MUST also be the
-notification's addressee. It MUST state no period, and MUST carry nothing else of
-the request: not its title, its candidate times or its other invitees
-(VTI-NTF-003). It MUST NOT be relayed: its audience is one party. It lapses when
-the request closes.
-
-*Rationale for VTI-NTF-078.* A request to find a time says, by its candidate
-times, when the host is considering meeting and with whom; the notification says
-only where the invitee's agent may read it, and the agent reads it as the invited
-identifier, so nothing is learnt by any party that carries it.
+*Rationale for VTI-NTF-064 – VTI-NTF-078.* Keeping titles, times, candidate
+slots, hosts and co-invitees out of the notification envelope ensures that
+intermediaries and held-notification stores see only an opaque pointer
+("something awaits at this holder under this identifier"), while full context
+is disclosed only when the recipient chooses to read from the holder.
 
 ### A community's received notifications
 
@@ -819,11 +747,10 @@ authority in the identifier's context other than the claimant MAY release a
 claim through the same operation, and a claim MUST become unrenewable when it
 is so released, when the claimant's access control entry is removed or expires,
 or when the entry ceases to give it authority in that context; such a claim
-still ends at its end. A rollover of the claimant's entry (VTI-ACL-055 –
-VTI-ACL-057) and a rotation of its key (VTI-CLT-025) carry the claim to the
-successor. A VTA MUST NOT resume collecting for an identifier before the claim
-for it has ended and, unless the claimant released it, before the end plus the
-VTA's clock-skew tolerance.
+still ends at its end. A rotation of the claimant's key (VTI-CLT-025) carries
+the claim to the rotated entry. A VTA MUST NOT resume collecting for an
+identifier before the claim for it has ended and, unless the claimant released
+it, before the end plus the VTA's clock-skew tolerance.
 
 **VTI-NTF-085** — A collector whose connection for an identifier is closed by
 another connection for the same identifier MUST NOT re-open it repeatedly at
@@ -841,30 +768,28 @@ the identifier collected for, with the reply VTI-NTF-023 requires, and that
 reply MUST be the same, from the same identifier, whichever party collected the
 document and whatever the VTA did with it.
 
-**VTI-NTF-087** — A VTA MUST NOT perform, hold or relay any other operation
-document it collects for an identifier, and MUST NOT treat one as a request to
-the VTA itself, whatever authority its sender holds at the VTA. It MUST answer
-each as an operation it does not serve (VTI-OPS-081), as the identifier
-collected for, and MUST NOT name
-its own identity in that refusal or in any other reply it makes as that
-identifier. A message of the transport's own, which carries no operation, it
-handles as that transport's specification requires of a recipient.
+**VTI-NTF-087** — A VTA collecting for an identifier under VTI-NTF-080 MUST NOT
+treat any collected operation document as a request to the VTA itself, whatever
+authority its sender holds at the VTA, and MUST NOT name its own durable
+identity in any refusal or reply it makes as that identifier. Beyond
+notifications and relays (VTI-NTF-086), the VTA MUST refuse every collected
+operation document as an operation it does not serve (VTI-OPS-081), except for
+**persona-addressed handler families** explicitly specified by an optional VTA
+profile and active on that identifier in its trust context (such as hosted-event
+and find-time invitee operations `vta/events/invitee/*` and
+`vta/findtime/invitee/*` when the identifier hosts an event or find-time request
+under the Events Hosted by a Person chapter, VTI-PEV-020 – VTI-PEV-031 and
+VTI-PEV-050 – VTI-PEV-054). Every enabled persona-addressed handler MUST:
 
-One exception: an invitee operation of the Events Hosted by a Person chapter
-(`vta/events/invitee/*`) addressed to an identifier that is the host of an
-event the VTA holds for its principal under that chapter is not refused by this
-requirement. The VTA MUST serve it, as the host, exactly as VTI-PEV-020 –
-VTI-PEV-031 require — answering every sender and every event no invitation in
-force covers as if the event did not exist (VTI-PEV-020, VTI-PEV-040) — and the
-rest of this requirement applies to it unchanged: the VTA MUST NOT treat it as
-a request to the VTA itself, and MUST NOT name its own identity in any reply.
-The same holds for a find-time operation of that chapter
-(`vta/findtime/invitee/*`) addressed to an identifier that holds a request to
-find a time the VTA holds for its principal (VTI-PEV-050): the VTA MUST serve it,
-as the host, exactly as VTI-PEV-052 – VTI-PEV-054 require, answering every sender
-and every request no invitation covers as if the request did not exist.
-Every other operation collected for that identifier, and every operation
-collected for an identifier that hosts no such event or request, remains refused.
+1. execute strictly as the collected identifier and confer no authority over the
+   VTA or its trust contexts;
+2. charge the node's sender-without-standing work budget (VTI-NTF-088,
+   VTI-TRN-029); and
+3. answer uninvited callers and unknown resource identifiers identically to
+   resources that do not exist.
+
+A message of the transport's own, carrying no operation, is handled as that
+transport's specification requires of a recipient.
 
 **VTI-NTF-088** — The work a VTA spends on the messages it collects MUST be
 bounded by the same bounds that apply to the messages delivered to it directly
@@ -1018,19 +943,15 @@ discarded is one the sender holds collection evidence for (VTI-TRN-040), so it
 records a delivery that performed nothing, whereas a refusal is a protocol
 reply it acts on.
 
-*Rationale for the exception to VTI-NTF-087.* An invitee's registration is
-addressed to the host because the host is who invited them, and the host is a
-persona identifier whose messages the VTA collects; refusing it would make the
-chapter impossible to serve. It does not reopen what VTI-NTF-087 closes. The
-VTA is not acting as the persona on authority nobody gave it: a party with
-authority in the host's context created the event under that persona and
-invited the sender (VTI-PEV-003, VTI-PEV-013). The operations are named and
-narrow, they confer nothing at the VTA (the chapter's opening), they are charged
-to the budget for senders without standing (VTI-PEV-021), and a sender no
-invitation names learns nothing it could not learn from an event that does not
-exist. Answering as the host and never as the VTA keeps the persona unlinked
-from the principal's agent, which is the reason for VTI-NTF-087's last
-sentence.
+*Rationale for persona-addressed handlers in VTI-NTF-087.* An invitee's
+registration or availability reply is addressed to the host persona that
+invited them, whose messages the VTA collects. Defining a general seam for
+profile-registered persona-addressed handlers — created under authority in the
+host's context, conferring zero VTA authority, charged to the
+sender-without-standing budget, and indistinguishable to uninvited callers from
+non-existent resources — allows optional VTA profiles to serve narrow
+peer-to-persona flows without hard-coding task-specific carve-outs into the
+collection layer or linking the persona to the VTA's durable identity.
 
 *Rationale for VTI-NTF-088 and VTI-NTF-089.* Every identifier a VTA collects
 for is another inbox a stranger can write to. Bounds stated per identifier
@@ -1097,17 +1018,14 @@ other way may still hand it over, because refusing it would lose a
 notification for a reason that has nothing to do with whether it should be
 held.
 
-*Open issue.* A VTA refuses every operation other than a notification or a relay
-that it collects for an identifier (VTI-NTF-087), save the invitee operations of
-an event the identifier hosts, so a member whose only client
-is a browser does not receive the other operations a community addresses to
-its persona, such as a step of a credential exchange. A general inbox — the VTA
-holding such operations, unperformed, for the principal's client to fetch and
-perform — is not yet specified: what it may hold, for how long, under which
-acceptance policy, and how a client performs an operation addressed to an
-identifier whose keys only the VTA holds. Until it is, VTI-NTF-087 applies. A
-sender can also tell, from a refusal where a client would have performed the
-operation, that the persona has no claiming client.
+*Open issue.* Beyond notifications, relays and explicitly registered
+persona-addressed handlers (VTI-NTF-087), a VTA refuses other operations
+collected for an identifier, so a member whose only client is a browser does
+not receive arbitrary community-to-persona exchanges such as interactive
+credential-issuance steps. A general inbox — holding unperformed operations for
+the principal's client to fetch and execute — is not yet specified. Until it
+is, VTI-NTF-087 applies. A sender can also tell, from a refusal where a client
+would have performed the operation, that the persona has no claiming client.
 
 *Open issue.* A claim is ended by removing its claimant's standing, but a
 client that was given an identifier's `messaging` keys keeps them, and a
