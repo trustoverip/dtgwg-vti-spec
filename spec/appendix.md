@@ -242,7 +242,9 @@ the annex can be settled without changing them.
 | `holder` *(additive)* | acting for the holder over their own identity across every context |
 | `context-create` *(additive)* | creating child contexts beneath a context the entry acts in (VTI-CTX-020, VTI-CTX-026, VTI-CTX-027), and setting the primary DID of a context it so created (VTI-CTX-028, VTI-CTX-029) |
 | `context-secrets-release` *(additive)* | releasing, through `vta/contexts/secrets` 2.0 only, the private keys of the DID recorded on the one context the entry's act scope names, derived under that context's own base and never a descendant's (VTI-CTX-030 – VTI-CTX-037) |
-| `context-messaging-release` *(additive)* | releasing, through `vta/contexts/secrets` 2.0 only, the private `messaging` keys alone of the DIDs recorded on the contexts the entry itself created beneath the one context its act scope names, and giving such a context a new durable DID (VTI-CTX-039 – VTI-CTX-044) |
+| `service-owner` *(additive)* | owning one context, the service root, and every context beneath it: creating contexts there, writing its sub-services' entries as delegations that reach only downward, and passing down the additive capabilities it holds; never `key-export` or the `administrator` role (VTI-CTX-039 – VTI-CTX-042) |
+| `context-did-create` *(additive)* | giving a context within a service that has no primary DID a new `did:webvh` or `did:scid` identity that the node creates and remains key owner of (VTI-CTX-043) |
+| `context-messaging-release` *(additive)* | releasing, through `vta/contexts/secrets` 2.0 only, the private `messaging` keys alone of the DID recorded on a context in the entry's reach (VTI-CTX-044, VTI-CTX-045) |
 | `payment-instrument-read` *(additive)* | reading the payment instruments in scope: label, brand, last four digits, scope and state (VTI-PAY-020) |
 | `payment-instrument-manage` *(additive)* | enrolling, suspending, resuming and deleting a payment instrument, from the owner's device only (VTI-PAY-010) |
 | `payment-policy-manage` *(additive)* | a payment instrument's limits, scope and mandates; an agent holding it may only lower a limit (VTI-PAY-032) |
@@ -300,24 +302,25 @@ Every release and refusal is audited as an export (VTI-CTX-036). An entry that
 also holds `key-export` for the context is answered under `key-export` alone
 (VTI-CTX-030); an administrator holding it does not need this capability.
 
-`context-messaging-release` is additive for the same reasons, and is
-separate from `context-secrets-release` so that neither implies the other. It
-releases `messaging` keys only, as the node's key-role record attributes them,
-never a key that signs or the DID's update authority (VTI-CTX-039). It is held
-on an entry whose act scope names one context, its anchor, and reaches only the
-strict descendants of the anchor whose creator record names that entry: never
-the anchor, and never a context another entry or an administrator created
-(VTI-CTX-040). An entry holding it with `context-create` may give a context it
-created a new `did:webvh` or `did:scid` identity that the node creates and
-remains key owner of, which `context-create` alone does not allow (VTI-CTX-041).
-Every other bound of `context-secrets-release` applies: the grant's authority
-and consent, the per-key checks, one refusal for every condition the capability
-adds, the sealed 2.0 delivery on an end-to-end binding, the holder of record and
-the audit (VTI-CTX-042 – VTI-CTX-044). The grant states that its reach grows
-with every context the entry creates, and each context is audited as it enters
-that reach (VTI-CTX-043). An entry that holds `key-export` or
-`context-secrets-release` for a context is answered under that authority
-instead (VTI-CTX-039).
+`service-owner`, `context-did-create` and `context-messaging-release` serve a
+service: one operator's software that works in a subtree of its own. An
+administrator grants `service-owner` once, on an entry whose act scope names
+one context, the service root; the entry may not be an `administrator` or hold
+`key-export` (VTI-CTX-039). Within the service, authority grows downward only:
+each entry reaches the context its act scope names and everything beneath it,
+never a sibling or an ancestor, and that holds for its additive capabilities
+too, as an exception to the one-context rule of `context-secrets-release`
+(VTI-CTX-040). The service owner creates contexts beneath its root and writes
+its sub-services' entries as delegations, each scoped to a strict descendant of
+its writer's context, never wider than its writer and falling with it; a
+delegation may carry down an additive capability its writer holds without
+unrestricted act authority (VTI-CTX-041, VTI-CTX-042). `context-did-create`
+lets an entry within a service give a context a new durable identity only where
+its grant or delegation carries it (VTI-CTX-043). `context-messaging-release`
+releases key-agreement keys only, never a key that signs, and answers a DID
+with none with an empty array (VTI-CTX-044). Each release records a holder of
+record per DID, and the grant to a service owner states that its reach covers
+contexts not yet created (VTI-CTX-045).
 
 `sign-attestation` is implied by the `administrator` role, for the identities
 within the entry's act scope: an administrator whose act scope reaches the

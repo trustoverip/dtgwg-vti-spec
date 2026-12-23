@@ -242,8 +242,8 @@ entry created it (VTI-CTX-029). A node MUST refuse the request when it cannot
 establish both that the caller's entry is the recorded creator of the context
 and that the context has no primary DID, including when no creator is recorded
 for the context and when reading either record fails.
-An entry that also holds `context-messaging-release` MAY instead set a durable
-identity as the primary DID of such a context, as VTI-CTX-041 provides.
+An entry within a service that holds `context-did-create` MAY instead set a
+durable identity as the primary DID, as VTI-CTX-043 provides.
 
 **VTI-CTX-029** — The creator record VTI-CTX-028 requires MUST identify the
 creating entry, not only its subject identifier, and MUST be bound to the one
@@ -343,7 +343,7 @@ DID recorded on one context through `vta/contexts/secrets` version 2.0
 ([TRUST-TASKS]), the version that seals the released keys inside the response,
 whatever the entry's role and without `key-export`. A release under it MUST
 meet every requirement in this section, VTI-CTX-031 through VTI-CTX-038; any other release of a context's secrets, except one under
-`context-messaging-release` (VTI-CTX-039), remains an export under
+`context-messaging-release` (VTI-CTX-044), remains an export under
 VTI-VTA-003. The capability:
 
 1. MUST NOT be implied by any role, by `context-create`, by having created the
@@ -367,7 +367,8 @@ to the entry's subject identifier, and to exactly one context:
    entry's other authority to the context's descendants; this capability it
    does not extend, and it reaches no ancestor or sibling either. A node MUST
    refuse, when it is written, a grant of it to an entry whose act scope is
-   `all`, `none` or more than one context.
+   `all`, `none` or more than one context. On an entry within a service, it
+   reaches the entry's reach instead (VTI-CTX-040).
 2. A change to an entry that holds the capability MUST either remove the
    capability in the same write or be made under the authority, and with the
    consent, that VTI-CTX-032 requires of a grant, where the change alters the
@@ -383,7 +384,8 @@ to the entry's subject identifier, and to exactly one context:
    written for the same subject MUST NOT hold it except by a grant of its own.
 
 **VTI-CTX-032** — Granting `context-secrets-release`, or adding it to an
-existing entry, MUST require unrestricted act authority (VTI-ACL-033), and
+existing entry, MUST require unrestricted act authority (VTI-ACL-033), except
+by a delegation within a service (VTI-CTX-042), and
 MUST name the capability: a grant that does not name it confers it under no
 other form. Such a grant SHOULD require consent from a party other than the
 requester; VTI-APV-022 governs a node that does not require it. The grant, and
@@ -720,191 +722,212 @@ keys, and it is removed with the entry or the capability, because a change that 
 removed entry, or on an entry that no longer holds the capability, would wait
 forever for an adoption that cannot come.
 
-### Releasing the key-agreement keys of contexts an entry creates
+### Services: authority that grows down a subtree
 
-A gateway that opens one connection point per relationship creates a context
-for each connection point (VTI-CTX-026), gives it a DID, and decrypts the
-traffic addressed to it, while it signs as that DID through the VTA
-(VTI-VTA-002). Under `context-secrets-release` every connection point would
-need a grant of its own (VTI-CTX-031), and so an administrator's act each time
-the gateway opens one. This section defines a second, narrower capability: it
-releases key-agreement keys only, never a key that signs, and it reaches only
-the contexts the entry holding it created.
+A service that opens one connection point per relationship — an agent gateway,
+for instance — creates a context for each (VTI-CTX-026), gives each a DID, and
+decrypts the traffic addressed to it, while it signs as that DID through the
+VTA (VTI-VTA-002). Some of its parts, its **sub-services**, run apart from it
+and need only their own part of its tree. Under `context-secrets-release` each
+connection point would need a grant of its own (VTI-CTX-031), and so an
+administrator's act each time the service opens one. This section lets an
+administrator grant a service, once, the ownership of one context and
+everything beneath it. Within that subtree, authority grows downward only:
+from the service to its sub-services and from each sub-service to those
+beneath it, never across to a sibling and never up to an ancestor. Ownership
+confers no `key-export`: a service owner takes keys only as a release
+capability it was granted names.
 
-**VTI-CTX-039** — A node MAY let an entry that holds the additive capability
-`context-messaging-release` (Appendix C) release, through
-`vta/contexts/secrets` version 2.0 ([TRUST-TASKS]), the private `messaging`
-keys of the DID recorded on a context the capability reaches (VTI-CTX-040),
-whatever the entry's role and without `key-export` or
-`context-secrets-release`. VTI-CTX-030 items 1 to 3 and VTI-CTX-032 through
-VTI-CTX-038 apply to a release under it, and to its grant, exactly as they
-apply under `context-secrets-release`, with this capability's name in that
-one's place, except where this section provides otherwise. The capability:
+**VTI-CTX-039** — A node MAY let an administrator grant the additive capability
+`service-owner` (Appendix C). The entry that holds it is a **service owner**,
+and the one context its act scope names is its **service root**. The grant:
 
-1. MUST NOT be implied by any role, by `context-create`, by
-   `context-secrets-release`, by having created a context, or by any other
-   capability, and implies none of them;
-2. MUST release only a key that the node's key-role record for the DID gives
-   the `messaging` role (VTI-KEY-072) and whose only verification relationship
-   is `keyAgreement`; it MUST NOT release an `operational`, `attestation`,
-   `update` or `authenticator` key, a key listed in any other verification
-   relationship, or the DID's update authority, and a key the node's records do
-   not attribute to the `messaging` role is not released under it, whatever
-   the DID's document lists; and
-3. MUST NOT be combined with any other authority in answering one request.
-   Where the entry's effective capability set holds `key-export` for the
-   context, the node MUST answer under `key-export` (VTI-CTX-030 item 3);
-   otherwise, where the entry holds `context-secrets-release` for the context,
-   it MUST answer under that capability; otherwise it MUST answer under this
-   section alone. The authority relied on is recorded (VTI-CTX-036).
+1. MUST be made under unrestricted act authority, MUST name the capability, and
+   SHOULD require consent from a party other than the requester, VTI-APV-022
+   governing a node that does not require it; the grant and its removal MUST be
+   audited, naming the entry, the service root and the granter;
+2. MUST be refused, when it is written, where the entry's act scope is `all`,
+   `none` or more than one context, where its role is `administrator`, or where
+   its effective capability set holds `key-export`; and a later write that would
+   give a service owner either MUST be refused unless the same write removes
+   `service-owner`;
+3. is bound to the entry as VTI-CTX-031 items 2 to 5 bind
+   `context-secrets-release`: a rotation moves it, a separately written entry
+   does not hold it except by a grant of its own, it does not revive once the
+   entry is removed, and a change to the entry's act scope, expiry, `stepUp`
+   member or key narrowing either removes it in the same write or is made under
+   the grant's authority.
 
-**VTI-CTX-040** — The capability MUST be bound to the entry that holds it, as
-VTI-CTX-031 items 2 to 5 bind `context-secrets-release`, and MUST reach only
-the contexts that entry created:
+**VTI-CTX-040** — The **reach** of an entry within a service is the context its
+act scope names and every descendant of that context: for a service owner, its
+service root and every descendant; for an entry a service owner or a
+sub-service delegated (VTI-CTX-042), the one context its act scope names and
+every descendant of it. Within a service:
 
-1. It MUST be held only on an entry whose act scope is a list of exactly one
-   context, the capability's **anchor**. A node MUST refuse, when it is
-   written, a grant of it to an entry whose act scope is `all`, `none` or more
-   than one context.
-2. It reaches a context only where that context is a strict descendant of the
-   anchor and the node's creator record for it (VTI-CTX-028, VTI-CTX-029)
-   names this entry. It MUST NOT reach the anchor itself, any ancestor or
-   sibling of the anchor, or any descendant that another entry or an
-   administrator created, including one beneath a context this entry
-   created. A rotation moves the entry (VTI-CLT-025), so the creator records
-   and the capability follow it together.
-3. A node MUST decide reach from its creator records when the request is
-   answered, and MUST refuse, with the same `permissionDenied` as VTI-CTX-034
-   item 2, where it cannot establish that the context named in the request is
-   reached, including where no creator record exists for it or reading one
-   fails.
-4. Removing `context-create` from the entry stops it creating further
-   contexts but does not change which contexts the capability already
-   reaches; removing the capability, or the entry, ends its reach over all of
-   them (VTI-CTX-032).
+1. every capability the entry holds, the additive ones included, MUST reach
+   every context in its reach and MUST reach no other: no ancestor of the
+   context its act scope names and no sibling of it, nor any context outside
+   the service root's subtree. This is an exception to VTI-CTX-031 item 1 for an
+   entry within a service, and to nothing else;
+2. a context in the reach of a service owner is in it whoever created it,
+   including one an administrator created beneath the service root; and
+3. a node MUST decide reach from the entry and the context tree when each
+   request is answered, and MUST refuse, as it refuses a request outside an
+   entry's act scope, where it cannot establish that the context named is in
+   reach, including where reading the context tree fails.
 
-**VTI-CTX-041** — The DID recorded on a reached context MUST meet VTI-CTX-033
-item 1, read with the reached context named in the request in place of the
-context the entry's act scope names. An entry that holds both `context-create` and this capability MAY, in
-addition to what VTI-CTX-028 allows it, set the primary DID of a context the
-capability reaches to a `did:webvh` or `did:scid` identity, only while the
-context has none, and only where:
+**VTI-CTX-041** — Being a service owner confers, over every context in its
+reach and over nothing else:
 
-1. the node creates the identity for that context in the same operation, as
-   its [[ref: key owner]] (VTI-KEY-226), with every key derived strictly under
-   that context's own derivation base (VTI-CTX-037); an existing identity MUST
-   NOT be named, and no key of the entry's own or of another context may back
-   any of its verification methods;
-2. its `messaging` keys are distinct from every key that signs, so that its
-   keys in `keyAgreement` are never the X25519 form of a signing key; and
-3. the operation is audited as setting a primary DID, naming the entry, the
+1. creating contexts beneath any context in its reach, as `context-create`
+   would (VTI-CTX-026, VTI-CTX-027), without `context-create`;
+2. creating, modifying and removing the entries of its sub-services, as
+   VTI-CTX-042 provides, and modifying or removing any other entry whose reach
+   lies wholly within its own, where VTI-ACL-050 and VTI-ACL-053 would permit
+   an administrator whose act scope was the service root and whose authority
+   was the service owner's own; and
+3. nothing else. It MUST NOT confer `key-export`, the `administrator` role, or
+   any capability the entry was not granted by name; it MUST NOT confer
+   authority over the service root's own entry or over any entry whose reach
+   is not wholly within its own; and it MUST NOT let any entry take a key
+   except under a release capability (VTI-CTX-030, VTI-CTX-044) that entry
+   itself holds.
+
+**VTI-CTX-042** — A service owner, and a sub-service whose entry permits
+re-delegation (VTI-ACL-073), MAY write a delegation (VTI-ACL-070) for a
+**sub-service**: an entry whose act scope is a list of exactly one context, a
+strict descendant of the context the writer's own act scope names. Such a
+delegation:
+
+1. MUST meet VTI-ACL-053 and VTI-ACL-071 to VTI-ACL-073: it holds no
+   authority its writer does not hold, it lapses when its writer's entry is no
+   longer live or loses that authority, and it is narrower than its writer in
+   every axis;
+2. MAY carry `service-owner`, `context-did-create` (VTI-CTX-043),
+   `context-messaging-release` (VTI-CTX-044) or `context-secrets-release`
+   where the writer holds it, without the unrestricted act authority that
+   VTI-ACL-033 and VTI-CTX-032 require of a grant of an additive capability;
+   this is an exception to those requirements for a delegation within a
+   service, and to nothing else;
+3. MUST be audited, naming the writer's entry, the delegated entry, the context
+   and each additive capability it carries; and
+4. reaches its own context and every descendant, by VTI-CTX-040, and never the
+   writer's context, a sibling, or any ancestor.
+
+**VTI-CTX-043** — A node MAY let an entry that holds the additive capability
+`context-did-create` (Appendix C) set, on a context in its reach that has no
+primary DID, a `did:webvh` or `did:scid` identity as the primary DID, in
+addition to what VTI-CTX-028 allows, only where:
+
+1. the entry is a service owner or a sub-service, and holds the capability by
+   a grant that named it or a delegation that carried it (VTI-CTX-042), so that
+   no entry sets a durable DID unless the authority it acts under allows it;
+2. the node creates the identity for that context in the same operation, as its
+   [[ref: key owner]] (VTI-KEY-226), with every key derived strictly under that
+   context's own derivation base (VTI-CTX-037); an existing identity MUST NOT be
+   named, and no key of another context may back any of its verification
+   methods;
+3. its `messaging` keys are distinct from every key that signs, so that no key
+   in its `keyAgreement` is the X25519 form of a signing key; and
+4. the operation is audited as setting a primary DID, naming the entry, the
    context and the identity.
 
 Changing or clearing that primary DID once set, and deactivating the identity,
 remain acts of administrative authority, as VTI-CTX-028 provides for any
-primary DID. A primary DID set under VTI-CTX-028 as a `did:key` stays
-unreleasable under this capability.
+primary DID.
 
-**VTI-CTX-042** — VTI-CTX-033 items 2 to 7 MUST hold for each key released
-under the capability, with "this context" read as the reached context named in
-the request: in particular, item 3 attributes the key's path to that context
-and to no other, so a key record that names a path attributed to the anchor,
-to a context another entry created, or to any other context is never released.
-VTI-CTX-034 applies as written, with these additions:
+**VTI-CTX-044** — A node MAY let an entry that holds the additive capability
+`context-messaging-release` (Appendix C) release, through
+`vta/contexts/secrets` version 2.0 ([TRUST-TASKS]), the private `messaging`
+keys of the DID recorded on a context in its reach — the one context its act
+scope names, or, within a service, any context in its reach (VTI-CTX-040).
+VTI-CTX-030 items 1 to 3 and VTI-CTX-031 through VTI-CTX-038 apply to it, with
+this capability's name in that one's place, "the context named in the request"
+in place of the context the entry's act scope names, and these differences:
 
-1. a key the capability does not release (VTI-CTX-039 item 2) is left out of
-   the answer without refusing, as an `attestation` key is under
-   `context-secrets-release`, and the answer carries no key that signs;
-2. a request naming a context the capability does not reach is refused at
-   VTI-CTX-034 item 2, before the context is looked up, so that no task
-   refusal about it is said; and
-3. a reached context whose DID has no key the capability releases is answered
-   with `vta/contexts/secrets:failedPrecondition`, as a context with no DID
-   is.
+1. It MUST release only a key that the node's key-role record for the DID gives
+   the `messaging` role (VTI-KEY-072) and whose only verification relationship
+   is `keyAgreement`; never an `operational`, `attestation`, `update` or
+   `authenticator` key, a key in any other verification relationship, or the
+   DID's update authority, whatever the DID's document lists.
+2. A key it does not release is left out of the answer without refusing, as an
+   `attestation` key is under `context-secrets-release`. A context whose DID has
+   no key it releases is answered with an empty `secrets` array, as
+   `vta/contexts/secrets` 2.0 answers a context with no releasable key material;
+   it MUST NOT be answered with `vta/contexts/secrets:failedPrecondition`, which
+   tells a holder to stop operating as the DID and destroy its keys.
+3. A request naming a context outside the entry's reach is refused at
+   VTI-CTX-034 item 2, before the context is looked up.
+4. Where the entry's effective capability set holds `key-export` for the
+   context, the node MUST answer under `key-export`; otherwise, where it holds
+   `context-secrets-release`, under that; otherwise under this capability.
+   The authority relied on is recorded (VTI-CTX-036).
 
-**VTI-CTX-043** — A grant of the capability MUST meet VTI-CTX-032, and in
-addition:
+`context-secrets-release`, held on an entry within a service, reaches the
+entry's reach by VTI-CTX-040 and is otherwise unchanged.
 
-1. before the grant is made, the node SHOULD show the granter that the
-   capability reaches every context the entry creates beneath the anchor from
-   then on, as well as those it has already created, and that a holder of a
-   `messaging` key can read everything encrypted to it and, under any
-   envelope that authenticates the sender by key agreement, such as DIDComm
-   authcrypt, send messages that authenticate as the DID;
-2. the audit record of the grant MUST name the anchor and each context the
-   capability reaches when it is granted, and the audit record of each
-   context the entry creates while it holds the capability MUST state that
-   the capability now reaches it;
-3. a node MAY let the granter bound the number of contexts the capability
-   reaches; a context created beyond the bound is not reached; and
-4. when the capability, or the entry holding it, is removed after a release
-   under it, the alert VTI-CTX-032 recommends SHOULD name every DID whose keys
-   were released under it, and recommend rotating their `messaging` keys.
+**VTI-CTX-045** — For every release under a capability held within a service:
 
-**VTI-CTX-044** — A release under the capability MUST record the entry as a
-[[ref: holder of record]] of each DID whose keys it releases, as VTI-CTX-035
-provides, separately for each DID. Deleting a reached context MUST remove the
-holder-of-record record made for its DID under this capability, as removing
-the capability does (VTI-CTX-032). A node SHOULD NOT grant the capability
-where the DIDs it would reach authenticate a sender by key agreement alone,
-and SHOULD prefer that those DIDs' peers require a signature from a key that
-stays at the node (VTI-VTA-002), so that a released key exposes what is
-encrypted to the DID and nothing that is said as it.
+1. the node MUST record the releasing entry as a [[ref: holder of record]] of
+   each DID whose keys it releases, separately for each DID (VTI-CTX-035), and
+   MUST remove that record when the context is deleted, as when the capability
+   or the entry is removed (VTI-CTX-032);
+2. removing `service-owner` from an entry, or the entry, ends every delegation
+   written under it (VTI-ACL-071); the node SHOULD then alert its
+   administrators, naming every DID whose keys any entry of the service took,
+   and recommend rotating those keys; and
+3. before a grant of `context-messaging-release` or `context-secrets-release`
+   to a service owner, the node SHOULD show the granter that the capability
+   reaches every context beneath the service root, those not yet created
+   included, and that a holder of a `messaging` key can read everything
+   encrypted to it and, under an envelope that authenticates its sender by key
+   agreement (VTI-KEY-152), send messages that authenticate as the DID.
 
-*Rationale for VTI-CTX-039 and VTI-CTX-040.* The service that terminates a
-connection point needs its key-agreement keys at every start, because
-sending every message it receives through the VTA to be decrypted is not
-practical at the rate traffic arrives; signing can, and VTI-VTA-002 keeps it there. Releasing only
-`messaging` keys removes what makes `context-secrets-release` dangerous to
-widen: a holder of the released keys cannot sign as the DID, cannot sign an
-entry of its log, and so cannot fork its head, the residual risk VTI-CTX-038
-records for a released key that is also an update key. What remains exposed is
-confidentiality, and authentication only where an envelope authenticates its
-sender by key agreement, which VTI-CTX-044 discourages. The role is taken from
-the node's key-role record rather than from the document, because the record
-is what the node controls and a document can list a key under a relationship
-its role does not permit.
+*Rationale for VTI-CTX-039 to VTI-CTX-042.* A service is one operator's
+software, and the subtree it works in is the service's own: it creates the
+contexts, runs the parts that use them, and answers for them. Making the
+service root the one decision a person takes, and letting authority flow down
+from it, puts the decision where the knowledge is — the administrator decides
+which service owns which subtree, and the service decides how to divide it
+among its parts. Flowing only downward is what keeps that safe: an entry's
+reach is its own context and what lies beneath, so no sub-service reaches a
+sibling's keys or its owner's, and no service reaches another's. Expressing a
+sub-service as a delegation reuses what the access control model already
+guarantees of delegations: it can never be wider than the entry that wrote it,
+and it falls with that entry.
 
-Reaching the contexts the entry created, rather than the anchor's whole
-subtree, keeps the reach to what the grant's holder brought into being under a
-grant a person made: an administrator's contexts beneath the anchor, and any a
-different provisioner created, stay out of it, and so does the anchor's own
-DID. The creator record already exists, is bound to the entry and not its
-subject, and follows a rotation (VTI-CTX-029), so it is the bound with the
-properties the capability needs.
+The service owner is not an administrator, and holds no `key-export`, because
+it is the process that runs unattended and faces the network; the reasons
+VTI-CTX-030's rationale gives for keeping `key-export` from such a process
+apply to it in full. What it may take is what its grant names: a service that
+needs only key-agreement keys is granted `context-messaging-release`, and its
+signing keys never leave the node.
 
-This is a deliberate exception to the argument VTI-CTX-030's rationale gives
-for binding `context-secrets-release` to one context: that a power over what
-one creates grows with each creation, the accumulation VTI-CTX-026 and
-VTI-CTX-027 exist to prevent. It is accepted here, and offered to the working
-group as an open question, because what grows is limited to key-agreement keys
-of identities the node created for those contexts and still controls, because
-the grant names that growth and a person accepts it once (VTI-CTX-043), and
-because the alternative, one administrator's act for every connection point a
-gateway opens, is the step this kind of service cannot wait for. The
-alternative of one entry per subject per context remains available under
-`context-secrets-release`.
+VTI-CTX-030's rationale binds `context-secrets-release` to one context so that
+one grant does not become the keys of a whole subtree as a provisioner creates
+more contexts beneath it. Within a service that is the intent rather than the
+risk: the grant names a service root, says that its reach covers what is
+created beneath it (VTI-CTX-045), and is made under unrestricted act authority
+with second-party consent recommended. A provisioner that is not a service
+owner is bound to one context as before.
 
-*Rationale for VTI-CTX-041.* `context-secrets-release` serves only a context an
-administrator has given a durable DID, because giving a context an identity
-others rely on is an administrator's decision and because a `did:key`'s keys
-cannot be rotated. A connection point's DID is relied on by the peers of one
-relationship, not by everyone the node serves, and a capability that reached
-the gateway's contexts but needed an administrator to name each of them would
-not remove the step it exists to remove. So the entry may give a context it
-created a durable DID, but only a new one, created by the node for that context
-and derived under its base, so that the node remains the key owner and can
-rotate any key it releases. Keeping change, clearing and deactivation with an
-administrator leaves the entry able to create identities and never to take one
-over.
+*Rationale for VTI-CTX-043.* A connection point's DID is relied on by the peers
+of one relationship, not by everyone the node serves, and a service that had to
+ask an administrator to name each connection point would not be able to open
+one unattended. So an entry may give a context in its reach a durable DID where
+the grant or delegation it acts under says so, but only a new identity the node
+creates and remains the key owner of, so that every key a release hands out can
+be rotated. A `did:key` primary DID set under VTI-CTX-028 stays unreleasable,
+because its key cannot be rotated.
 
-*Rationale for VTI-CTX-043 and VTI-CTX-044.* The grant is the one moment a
-person decides, so it is where the node says what the decision covers,
-including the contexts not yet created. Naming each context as it enters the
-capability's reach keeps the audit trail a complete list of what the grant has
-come to cover, so that a removal can name every DID whose keys should be
-rotated. VTI-KEY-152 recommends authenticated encryption under a `messaging`
-key where material need not be relied on by others; a deployment that grants
-this capability gives up that recommendation for the DIDs it reaches, because
-authenticated encryption makes every holder of the key a party who can speak
-as the DID, and a signature from a key that stays at the node does not.
+*Rationale for VTI-CTX-044 and VTI-CTX-045.* Decrypting each message through the
+VTA is not practical at the rate a service receives traffic; signing through it
+can be, and VTI-VTA-002 keeps signing there. Releasing only `messaging` keys
+removes the gravest consequence of a released key: its holder cannot sign as
+the DID, and cannot sign an entry of its log, so the head-fork risk VTI-CTX-038
+records cannot arise. What remains exposed is confidentiality, and sender
+authentication wherever an envelope authenticates its sender by key agreement.
+An empty answer for a DID with no `messaging` key follows
+`vta/contexts/secrets` 2.0, which distinguishes that case from
+`failedPrecondition`; using the latter would tell a working holder to destroy
+its keys.

@@ -173,7 +173,9 @@ granted.
 
 **VTI-ACL-033** — An **additive capability** is one that no role implies.
 Granting an additive capability MUST require unrestricted act authority, and an
-entry MUST NOT acquire one by virtue of its role.
+entry MUST NOT acquire one by virtue of its role. A delegation within a service
+may carry an additive capability its writer holds without it, as VTI-CTX-042
+provides.
 
 **VTI-ACL-034** — Where an entry carries a narrowed set of key identifiers,
 that set MUST intersect the authority conferred by the entry's context scope,
