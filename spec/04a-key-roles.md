@@ -343,9 +343,14 @@ show. A verifier MAY accept level 1.
 signer's identity in the versions in which the artefact's signing key is bound to
 `attestation`, or, at level 1, listed in `assertionMethod`, and not at the level of
 the current version. Because a raise in level replaces every key whose custody the
-new level tightens (VTI-KEY-147), an `attestation` key is bound at one level only,
-so the level of an artefact is fixed by the key that signed it, whatever dates the
-artefact carries.
+new level tightens (VTI-KEY-147), an `attestation` key is declared at one level
+only. VTI-KEY-199 can nonetheless establish a lower level than declared for some
+of those versions (items 3 to 5) without replacing the key, so a verifier MUST
+take the lowest level VTI-KEY-199 establishes among the versions that bind the
+key, except that where it establishes the artefact's issuance time under
+VTI-KEY-131 it MUST take the level of the version in effect at that time. The
+level of an artefact is thus fixed by the key that signed it and the history of
+the versions binding it, whatever dates the artefact carries.
 
 *Rationale for VTI-KEY-194 and VTI-KEY-200.* Earlier drafts made a single-key node
 identity non-conformant and required every verifier to refuse its credentials. That
