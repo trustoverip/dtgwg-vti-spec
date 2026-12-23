@@ -377,9 +377,11 @@ requester; VTI-APV-022 governs a node that does not require it. The grant, and
 its removal, MUST be audited, naming the entry, the context and the granter.
 When the capability is removed from an entry, or the entry holding it is
 removed, the node MUST remove the holder-of-record record that VTI-CTX-035 made
-for that entry, so that a change under
-VTI-KEY-228 never waits on a holder that no longer exists; holders recorded by
-any other delivery are untouched. When the capability, or the entry holding it,
+for that entry, so that a change under VTI-KEY-228 never waits on a holder that
+no longer exists. It MUST remove only that record: a holder-of-record record
+made by any other delivery stays, including one for the same entry or subject
+made by an export under `key-export`, since the keys that delivery handed over
+are still held. When the capability, or the entry holding it,
 is removed after a release under it, the node SHOULD alert its administrators
 and recommend rotating the keys of the DID whose keys were released.
 
