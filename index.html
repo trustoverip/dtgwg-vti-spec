@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-23T18:33:21.629Z"
+      "lastUpdated": "2026-12-24T18:51:48.247Z"
     }
   ]
 };</script>
@@ -1572,7 +1572,13 @@ identity’s roles (conventions §8) is not <code>retired</code> or <code>revoke
 is <code>retiring</code>, its <code>holdUntil</code> has not passed. A <code>staged</code> or <code>retiring</code> key
 is released only where the entry itself is recorded as a
 <a class="term-reference" href="#term:holder-of-record">holder of record</a> of the DID (VTI-KEY-227, VTI-CTX-035); to any
-other requester the node answers with the <code>active</code> keys alone.</p>
+other requester the node answers with the <code>active</code> keys alone. A <code>messaging</code>
+key that a history entry has already removed from the DID’s document is
+<code>retiring</code>, not <code>retired</code>, until that entry’s cache horizon (conventions §8).
+During that decryption hold it is released to the holder of record alone, for
+decryption only, with the <code>holdUntil</code> the node recorded when it published the
+entry (VTI-KEY-236). It is never released to any other requester, and a key
+revoked for compromise is never released at all.</p>
 </li>
 <li>
 <p>The key is not one that no caller may export: not an <code>attestation</code> or
@@ -5161,6 +5167,50 @@ holder of record holds, unless the request carries an explicit acknowledgement
 that the holder will lose the key; it MUST audit every use of that
 acknowledgement with the evidence of the holder it overrode, and MUST NOT accept it
 where VTI-KEY-230 or VTI-KEY-231 applies.</p>
+<p><strong>VTI-KEY-236</strong> — A key retired by planned rotation, or revoked for compromise,
+MUST be refused for every use — signing, encryption and decryption alike — by
+every party and at every interface, from the moment it is retired or revoked,
+with one exception. That exception is the <strong>decryption hold</strong> of a <code>messaging</code> key
+a <a class="term-reference" href="#term:holder-of-record">holder of record</a> holds. After the history entry that removes such a key
+from the identity’s document, the key stays <code>retiring</code> ([TRUST-TASKS]
+<code>vta/dids/_shared</code> conventions §8) until that entry’s cache horizon (VTI-KEY-134).
+The key is <code>retired</code> only when that hold ends. During the hold:</p>
+<ol>
+<li>the key owner MUST record the hold’s end, <code>holdUntil</code>, when it publishes the
+entry, from the entry’s publication time and the cache horizon it computes for
+it, and MUST keep that record until the instant has passed. Before the entry is
+published, the key’s <code>holdUntil</code> is its planned hold, the end of the overlap
+plus the cache horizon. The hold does not end before the removal is published,
+and a later removal moves <code>holdUntil</code> to the value the removing entry gives.
+The key owner tells the holder the recorded value ([TRUST-TASKS]
+<code>vta/contexts/secrets/changed</code>, <code>retire</code>), and the holder keeps the key until
+the latest value it was given;</li>
+<li>the key owner MUST release the key’s private half to the holder of record of
+its role and to no other party, whatever that party’s authority, only through
+<code>vta/contexts/secrets</code> (VTI-CTX-033 item 4), and only as a <code>retiring</code> key with
+its <code>holdUntil</code>;</li>
+<li>the holder MUST use the key for decryption only, and MUST NOT sign,
+authenticate, encrypt or name a sender key with it; and</li>
+<li>every other interface — a key export, a decryption performed by the key
+owner, a signing operation — MUST treat the key as retired.</li>
+</ol>
+<p>A key revoked for compromise has no hold. It MUST NOT be released to any party,
+the holder of record included. A key only the key owner decrypts with, and every
+signing key, is retired when the entry removing it is published.</p>
+<p><em>Rationale for VTI-KEY-236.</em> A retired or revoked key that is still used
+anywhere keeps open what its withdrawal was meant to close. Decryption is
+included because a key kept to decrypt keeps readable whatever an adversary
+holding the same key can read. The decryption hold is the one place where
+refusing a removed key costs more than it protects. Senders holding a document
+cached before the removal still encrypt to the key until the removing entry’s
+cache horizon, and VTI-KEY-229 removes a held key only after its holder has the
+successor so that those senders are still served. A holder that restarts during
+the hold, and cannot get the key back, loses those messages for no security
+gain: the holder held the key already, and releasing it again to the holder
+alone, for decryption alone, gives no other party anything. The exception is
+held to a recorded instant, so that it is bounded and a restart cannot extend
+it. It does not extend to a revoked key, because the reason for revoking is that
+an adversary may hold the key.</p>
 <p><em>Rationale.</em> Delivering private keys first (VTI-KEY-228) ensures a sender
 resolving the new document reaches a holder that can already decrypt; removing
 retiring keys last (VTI-KEY-229) ensures senders holding cached documents are
@@ -19388,15 +19438,15 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 </div>
             </div>
             <hr id="external-ref-changes-divider" style="display: none;">
-            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 23 December 2026</p>
+            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 24 December 2026</p>
             <!-- Build Information Section -->
             <div class="ps-3 pe-3">
                 <p class="mb-2 fw-bold">Build Information:</p>
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-23T18:33:21.154Z">
-                            Generated: 2026-12-23T18:33:21.154Z
+                        <time class="timestamp" datetime="2026-12-24T18:51:47.855Z">
+                            Generated: 2026-12-24T18:51:47.855Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
