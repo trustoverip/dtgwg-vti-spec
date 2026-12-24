@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-24T19:54:06.515Z"
+      "lastUpdated": "2026-12-24T20:02:29.324Z"
     }
   ]
 };</script>
@@ -1707,7 +1707,8 @@ distinct from <code>key-export</code>) and either the key identifiers released a
 bundle’s digest or the condition and key that caused the refusal; the record
 MUST NOT contain key material. This specification requires no approval for
 each release. A node MAY require consent or re-authentication for it by an
-approval rule (VTI-APV-001) and MUST apply the entry’s <code>stepUp</code> member to it.</p>
+approval rule (VTI-APV-001) and MUST apply the entry’s <code>stepUp</code> member to it
+(VTI-APV-026).</p>
 <p><strong>VTI-CTX-038</strong> — A node SHOULD have the verifiable history of every DID whose
 keys it has released under the capability witnessed, or watched by a party
 outside the node and the key holder, so that a replacement for the head entry
@@ -2992,6 +2993,18 @@ implementation computes the same digest. Digests MUST be compared as octets.</p>
 <p><strong>VTI-APV-005</strong> — A node MUST NOT implement a consent requirement by elevating
 the requester’s session on the strength of another party’s approval. Approval
 of one action MUST NOT admit any other action.</p>
+<p><strong>VTI-APV-026</strong> — Where an entry carries a step-up requirement (its <code>stepUp</code>
+member, VTI-ACL-002), a node MUST apply it as an approval requirement to every
+operation the subject performs under that entry, on every transport
+(VTI-APV-002), in addition to any approval rule that applies. A weaker or absent
+rule MUST NOT satisfy it, and a token’s claim of assurance MUST NOT stand in for
+the re-authentication the node records. A requirement that the subject alone
+meets (<code>self</code>) is a re-authentication requirement (VTI-APV-003). One that names
+another party is a consent requirement, met only as VTI-APV-004 – VTI-APV-008
+provide. A node that cannot satisfy the requirement an entry carries MUST refuse
+each operation under the entry, and MUST NOT ignore the member. The requirement
+does not apply to the operations that answer it, or to the subject ending its
+own session.</p>
 <p><strong>VTI-APV-006</strong> — A party satisfying a consent requirement MUST hold approve
 authority covering every context the operation reaches. Where the operation
 reaches every context of the node or none, or creates or widens unrestricted
@@ -17626,7 +17639,7 @@ Control and Authority chapter.</p>
   <span class="token property">"capabilities"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"vault-read"</span><span class="token punctuation">,</span> <span class="token string">"sign-trust-task"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
   <span class="token property">"keys"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"key-3f2a"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
   <span class="token property">"approve"</span><span class="token operator">:</span> <span class="token string">"none"</span><span class="token punctuation">,</span>
-  <span class="token property">"stepUp"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"require"</span><span class="token operator">:</span> <span class="token string">"consent"</span><span class="token punctuation">,</span> <span class="token property">"approver"</span><span class="token operator">:</span> <span class="token string">"acme-approvers"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token property">"stepUp"</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token property">"require"</span><span class="token operator">:</span> <span class="token string">"self"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
   <span class="token property">"purposes"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"https://registry.trustoverip.org/dtg/purpose/task-execution/1"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
   <span class="token property">"claimBy"</span><span class="token operator">:</span> <span class="token string">"2026-09-11T09:14:00Z"</span><span class="token punctuation">,</span>
   <span class="token property">"expiresAt"</span><span class="token operator">:</span> <span class="token string">"2026-10-10T00:00:00Z"</span><span class="token punctuation">,</span>
@@ -17677,8 +17690,8 @@ Control and Authority chapter.</p>
 </tr>
 <tr>
 <td><code>stepUp</code></td>
-<td>an additional-human requirement carried on the entry</td>
-<td>Approvals section</td>
+<td>a re-authentication or consent requirement carried on the entry</td>
+<td>applied to every operation under the entry (VTI-APV-026)</td>
 </tr>
 <tr>
 <td><code>purposes</code></td>
@@ -18653,6 +18666,12 @@ different thing from a requirement that is met.</p>
 <td>Give each administrator who approves an explicit approve scope, warn when an approver qualifies only by administrative standing, then refuse that case once deployments have migrated</td>
 </tr>
 <tr>
+<td>VTI-APV-026 <em>(observed, 2026-12-23)</em></td>
+<td>An entry’s step-up requirement is applied to every operation under the entry; a requirement naming another party is met by that party’s consent</td>
+<td>The agent applies a <code>self</code> requirement on every path, but refuses every operation under an entry whose requirement names another party (<code>delegated</code>, <code>delegated-any</code>), because meeting it by raising the subject’s session would breach VTI-APV-005; it refuses such a requirement on write</td>
+<td>Implement the delegated modes as consent bound to each operation’s digest (VTI-APV-004), or retire them from the entry’s schema</td>
+</tr>
+<tr>
 <td>VTI-ACL-083 – VTI-ACL-089 <em>(observed, 2026-12-12)</em></td>
 <td>A revocation writes a durable record; a write that would give the revoked subject an entry reaching the revoked scope is refused; the record is removed only by a separate, audited lift</td>
 <td>Revoking an entry deletes it and keeps no record, at both the agent and the community implementations. A revoked identifier can be enrolled again by a grant, a rotation, or as the successor of a hand-off, and at the agent this has happened: a client reused a revoked key as a hand-off’s successor</td>
@@ -19544,8 +19563,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-24T19:54:06.146Z">
-                            Generated: 2026-12-24T19:54:06.146Z
+                        <time class="timestamp" datetime="2026-12-24T20:02:29.013Z">
+                            Generated: 2026-12-24T20:02:29.013Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
