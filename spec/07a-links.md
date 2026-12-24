@@ -482,6 +482,20 @@ MUST connect to the address it checked, not resolve the name again, and MUST
 refuse any redirect to a host or address that fails VTI-LNK-060 or this
 requirement.
 
+**VTI-LNK-160** — A reader that cannot learn the address a name resolves to,
+such as a web page or a browser extension using the browser's network
+interfaces, cannot meet VTI-LNK-061 and MUST instead: refuse a host that is an
+IP address literal VTI-LNK-061 would refuse, after the conversion it requires;
+refuse `localhost`, and every name ending in `.localhost`, `.local`,
+`.internal`, `.home.arpa` or `.lan`; and MUST NOT disable or ask the person to
+lift the browser's own restrictions on requests to private or local networks.
+A node that is not such a reader MUST meet VTI-LNK-061.
+
+*Note.* A reader under VTI-LNK-160 can still be sent to a public name that
+resolves to a private address. That is a known limitation: the browser's own
+blocking of requests from public sites to private networks is the remaining
+defence, and it differs between browsers.
+
 #### Security of the handle
 
 **VTI-LNK-070** — A trigger link MUST NOT confer authority. Acting on it is the
@@ -1304,9 +1318,10 @@ candidate, and, with no other candidate, MUST stop with `no-common-transport`;
 it MUST NOT guess a mediator for a URL, or a URL for a mediator DID. Every endpoint host the reader would
 contact, including the hosts of a mediator DID and of its resolved document,
 MUST meet the host rules (VTI-LNK-060), and every connection MUST meet
-VTI-LNK-061. A reader MUST contact no endpoint before the person continues,
-and MUST show the person, before they approve, the host of the relay it will
-send through. An inviter SHOULD list a service for every binding it can
+VTI-LNK-061. A reader MUST contact no endpoint before the person continues.
+It MUST make the host of the relay it will send through available to the person
+before they approve, and MUST show it without being asked where the reader has
+not sent through that relay before. An inviter SHOULD list a service for every binding it can
 receive on; a reader need implement only one. A TSP relay carries TSP Release
 1.0 [TSP] messages, and a party MUST send and accept TSP 1.0 on this flow. A
 relay of another protocol, such as a Nostr relay, is not a TSP relay even where
@@ -1346,7 +1361,10 @@ handle. It MUST
 check that the proposal's issuer, proof signer and transport sender are one VID
 (VTI-LNK-155). The handle is single use: an inviter MUST accept at most one
 proposal per handle, atomically, MUST refuse every later one, and MUST answer
-every proposal it cannot accept with the same refusal. A link meant to be sent
+every proposal it cannot accept with the same refusal, except that it MAY answer
+a proposal that is valid in every respect but that the handle has already been
+spent with a decline saying so. Giving no answer counts as the same refusal. A
+link meant to be sent
 therefore connects one person; an inviter that wants to connect several sends
 each a link of its own.
 
@@ -1358,9 +1376,9 @@ bytes are the same.
 
 **VTI-LNK-158** — A producer of a `shared-connect` link MAY add the
 flow-declared display hint `_label`, a name the inviting person gives for
-themselves, to a code shown in person, and only when the person has chosen to.
-It MUST NOT add `_label` to a link meant to be sent, and MUST NOT emit a
-`_label` longer than 96 characters as written, percent-encoded, in the
+themselves, to a code shown in person or to a link meant to be sent, and only
+when the person has chosen to for that code or link; a producer MUST NOT add it
+by default to a link meant to be sent. It MUST NOT emit a `_label` longer than 96 characters as written, percent-encoded, in the
 fragment. The flow admits no other display hint.
 
 **VTI-LNK-159** — A reader MUST read `_label` only from the fragment of a link
@@ -1385,9 +1403,11 @@ shows the person something the sender did not write. The cap here is counted
 in characters as written, percent-encoded, not in code points, because that is
 what the label costs in the code: 96 characters are about 96 Latin letters, or
 about 10 characters of a script that needs three bytes each. A producer of
-those flows may add `_label` to any link; here only to a code shown in person,
+those flows may add `_label` to any link; here only when the person chooses to,
 because a link meant to be sent travels and can be forwarded for up to 7 days,
-and a name in it is a privacy cost.
+and a name in it is a privacy cost. It is allowed in a sent link because there
+the reader does not see the inviter, and may have no other name to confirm
+before sending identifiers of its own.
 
 *Editorial note.* The cap on `_label` and the behaviour of VTI-LNK-158 and
 VTI-LNK-159 are pending the working group's decision; the fallback, if the
@@ -1430,7 +1450,7 @@ self-certification proves only that the document and the identifier belong
 together, not that the relay belongs to the person in front of the reader. The
 only safeguard against a code that names a relay of an attacker's choosing is
 the person's confirmation, which is why the reader shows the relay host before
-approval (VTI-LNK-153), contacts nothing before the person continues, and
+approval when it is new to the reader, and offers it otherwise (VTI-LNK-153), contacts nothing before the person continues, and
 holds every endpoint to the host rules and to connection-time address checks
 (VTI-LNK-060, VTI-LNK-061), as VTI-LNK-134 does for `hcp-fetch`. An onlooker who
 photographs a code can propose first; the single-use handle then refuses the
@@ -1711,7 +1731,8 @@ https://link.trustoverip.org/t#_from=did:peer:2.Vz6Mkf8TtQJcu4yRGkPeMGACtwMBPN2d
 
 | Input, as it differs from the link above | Result |
 |---|---|
-| The link above, for a reader that resolves numalgo 2, read before `_exp` | accepted; the reader shows `Ana` as unverified text written by the sender, a contact with no domain, and the relay host `mediator.example.org`; nothing is sent until the person approves, then `vrc/relationships/propose/0.2` to the relay, with `ceremony.enactment` `Pq7Lm2Xc9Vn4Tz8Rb1Wd5g` |
+| The link above, for a reader that resolves numalgo 2, read before `_exp` | accepted; the reader shows `Ana` as unverified text written by the sender, a contact with no domain, and, as it has not sent through it before, the relay host `mediator.example.org`; nothing is sent until the person approves, then `vrc/relationships/propose/0.2` to the relay, with `ceremony.enactment` `Pq7Lm2Xc9Vn4Tz8Rb1Wd5g` |
+| The link above, read by a reader that has sent through `mediator.example.org` before | accepted; the relay host is offered, not shown unprompted |
 | The link above, read at `now = 1800000660` (11 minutes after it was made) | `expired` (`expired`) |
 | `_exp=1800000600`, read at `now = 1799395739` (604,861 seconds before `_exp`) | `bad-exp` (`invalid`) |
 | `_exp=1800000600`, read at `now = 1799395740` (604,860 seconds before `_exp`) | accepted |
@@ -1732,6 +1753,6 @@ https://link.trustoverip.org/t#_from=did:peer:2.Vz6Mkf8TtQJcu4yRGkPeMGACtwMBPN2d
 | A link of 1,200 characters | accepted; the 990-character limit binds the producer (VTI-LNK-157) |
 | A link of more than 1,536 code points | `too-long` (`invalid`) |
 | The person declines | nothing is sent |
-| A second proposal for the same handle reaches the inviter | refused, with the same refusal as any proposal it cannot accept |
+| A second proposal for the same handle reaches the inviter | refused, with the same refusal as any proposal it cannot accept; or, where the proposal is valid in every other respect, a decline saying the code was already used |
 | A proposal reaches the inviter after the handle's lifetime by its own clock | refused |
 | A relationship-forming first contact from an unseen VID whose proposal names no live handle | refused |
