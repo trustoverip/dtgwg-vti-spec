@@ -1295,13 +1295,13 @@ no domain, and MUST show the `_label` only as VTI-LNK-159 allows.
 **VTI-LNK-153** — For `shared-connect`, a reader takes the transport from the
 contact's document under VTI-LNK-053, which that document satisfies (it is
 not the link), with these additions for this flow only. A reader MUST accept a
-TSP relay under either spelling: a service of type `TSPTransport` whose
-endpoint is a mediator DID, or a service of type `tsp` whose endpoint is an
-object whose `uri` member is the relay's URL. A relay URL MAY be a `wss://`
-URL as well as an `https` URL. A reader that understands only one of these
-forms MUST treat a service in another as no candidate, and, with no other
-candidate, MUST stop with `no-common-transport`; it MUST NOT guess a mediator
-for a URL, or a URL for a mediator DID. Every endpoint host the reader would
+TSP relay named by a service of type `TSPTransport` or of type `tsp`, and
+either type MAY name it in either of two ways: by a mediator DID, or by the
+relay's URL, given as a string or as an object whose `uri` member is the URL.
+A relay URL MAY be a `wss://` URL as well as an `https` URL. A reader that
+understands only one of the two ways MUST treat a service using the other as no
+candidate, and, with no other candidate, MUST stop with `no-common-transport`;
+it MUST NOT guess a mediator for a URL, or a URL for a mediator DID. Every endpoint host the reader would
 contact, including the hosts of a mediator DID and of its resolved document,
 MUST meet the host rules (VTI-LNK-060), and every connection MUST meet
 VTI-LNK-061. A reader MUST contact no endpoint before the person continues,
@@ -1711,7 +1711,7 @@ https://link.trustoverip.org/t#_from=did:peer:2.Vz6Mkf8TtQJcu4yRGkPeMGACtwMBPN2d
 
 | Input, as it differs from the link above | Result |
 |---|---|
-| The link above, for a reader that resolves numalgo 2, read before `_exp` | accepted; the reader shows `Ana` as unverified text written by the sender, a contact with no domain, and the relay host `mediator.example.org`; nothing is sent until the person approves, then `vrc/relationships/propose/0.1` to the relay, with `ceremony.enactment` `Pq7Lm2Xc9Vn4Tz8Rb1Wd5g` |
+| The link above, for a reader that resolves numalgo 2, read before `_exp` | accepted; the reader shows `Ana` as unverified text written by the sender, a contact with no domain, and the relay host `mediator.example.org`; nothing is sent until the person approves, then `vrc/relationships/propose/0.2` to the relay, with `ceremony.enactment` `Pq7Lm2Xc9Vn4Tz8Rb1Wd5g` |
 | The link above, read at `now = 1800000660` (11 minutes after it was made) | `expired` (`expired`) |
 | `_exp=1800000600`, read at `now = 1799395739` (604,861 seconds before `_exp`) | `bad-exp` (`invalid`) |
 | `_exp=1800000600`, read at `now = 1799395740` (604,860 seconds before `_exp`) | accepted |
@@ -1727,6 +1727,7 @@ https://link.trustoverip.org/t#_from=did:peer:2.Vz6Mkf8TtQJcu4yRGkPeMGACtwMBPN2d
 | `_from=did:peer:4…` in its short form | `from-not-allowed` (`invalid`) |
 | `_from=did:key:z6Mk…` or `_from=did:web:example.org` | `from-not-allowed` (`invalid`) |
 | `_from=did:peer:2…` whose one TSP service is `tsp` with `{"uri":"wss://relay.example.org"}`, for a reader that reads only a mediator DID | `no-common-transport` (`unreachable`); nothing is sent |
+| `_from=did:peer:2…` whose one TSP service is `TSPTransport` with `"wss://relay.example.org"`, for a reader that reads relay URLs | accepted; the relay host shown is `relay.example.org` |
 | `_from=did:peer:2…` whose relay is `wss://localhost`, or whose relay host resolves to `10.0.0.5` | the relay is refused (VTI-LNK-060, VTI-LNK-061); nothing is sent to it |
 | A link of 1,200 characters | accepted; the 990-character limit binds the producer (VTI-LNK-157) |
 | A link of more than 1,536 code points | `too-long` (`invalid`) |
