@@ -563,7 +563,8 @@ distinct from `key-export`) and either the key identifiers released and the
 bundle's digest or the condition and key that caused the refusal; the record
 MUST NOT contain key material. This specification requires no approval for
 each release. A node MAY require consent or re-authentication for it by an
-approval rule (VTI-APV-001) and MUST apply the entry's `stepUp` member to it.
+approval rule (VTI-APV-001) and MUST apply the entry's `stepUp` member to it
+(VTI-APV-026).
 
 **VTI-CTX-038** — A node SHOULD have the verifiable history of every DID whose
 keys it has released under the capability witnessed, or watched by a party
