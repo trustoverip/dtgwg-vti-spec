@@ -876,7 +876,7 @@ event a VTC MUST assign it a scope identity used for that event alone and
 advertise it with the event, as VTI-EVT-213 does for an `anonymous` event, so
 that a registrant's agent finds it there. VTI-EVT-217's floor governs
 `anonymous` events alone and does not bar publishing such an event. Every
-registration on it signed by the identifier a member is a member by MUST carry
+registration on an event so advertised that is signed by the identifier a member is a member by MUST carry
 such an attestation too; that
 attestation identifies its holder, and VTI-CRD-052's rules on ephemeral signing
 and unlinked sending do not govern it. A VTC MUST keep one registration per tag

@@ -145,16 +145,23 @@ description.
 cast made against any other manifest does not verify in the election. A VTC MUST
 show a member the manifest whose digest it registered. An election registered
 before this digest rule keeps the digest it was registered under, the SHA-256
-multihash of the whole manifest's JCS canonical form. Until no such election
-remains open, a voter's agent MUST take the digest an election runs under from
-the digest the community publishes for it, MUST use the earlier rule for that
-election only where that digest is the whole manifest's digest and not the one
-this chapter defines, and MUST NOT request a ticket where it is neither.
+multihash of the whole manifest's JCS canonical form. A voter's agent MUST take
+the digest an election runs under from the digest the community publishes for
+it, and MUST NOT request a ticket where that digest is neither the one this
+chapter defines nor, for a manifest that carries its texts, the whole
+manifest's. It MAY use the earlier rule only for an election whose published
+digest is the whole manifest's.
+
+*Rationale for the earlier rule in VTI-VOT-011.* Either digest binds a cast to
+every member of the manifest the voter was shown, so accepting the earlier one
+weakens nothing, and the rule needs no end date: it falls out of use as the
+elections registered under it close.
 
 **VTI-VOT-012** — An election MUST be registered with its ballot box by a
 document signed by the community, carrying the manifest's digest, the
-community's voting verification key, the election's ticket class, and the
-manifest itself or its projection without text (VTI-VOT-014). The projection
+community's voting verification key, the election's ticket class, the crowd
+floor the election is held to (VTI-VOT-066), and the manifest itself or its
+projection without text (VTI-VOT-014). The projection
 MUST carry every member of the manifest VTI-VOT-010 lists, with only its texts —
 its title and description, each question's text and each option's label —
 replaced by their SHA-256 multihashes, so that it states at least: the
@@ -610,18 +617,20 @@ decrypted.
 result, or any ballot, before voting closes unless the manifest allows a result
 before close. Where it does not, each board entry for a cast MUST carry, until
 voting closes, the cast's tag and a commitment to the cast in place of the cast
-itself: the SHA-256 multihash of the domain label `vti/vote/commit/v1`, then,
-each prefixed with its length, a random value of at least 128 bits the box
+itself: the SHA-256 multihash of the domain label `vti/vote/commit/v1` followed
+by a zero byte, then, each prefixed with its length, a random value of at least 128 bits the box
 generates for that cast alone and keeps, and the JCS canonical form [RFC 8785]
 of the cast as admitted, as the voting conventions of [TRUST-TASKS] (§10.2)
 define. Once voting closes, and where VTI-VOT-066 applies once it allows, the
 box MUST append each committed cast with its random value, so that anyone who
 can read the board can check every entry against its commitment; a VTC MUST NOT
 certify a result while any committed cast is unrevealed, or while any reveal
-does not match its commitment (VTI-VOT-071). A voter's agent SHOULD check that
-the cast its receipt names is revealed, as the cast it sent, with a value that
-recomputes the commitment the receipt's entry carries, and MUST tell the voter
-if it is not.
+does not match its commitment (VTI-VOT-071). Once the box reveals an election's
+casts, a voter's agent SHOULD check that the cast its receipt names is revealed,
+as the cast it sent, with a value that recomputes the commitment the receipt's
+entry carries, and MUST tell the voter if it is not. An election that is
+cancelled, or that VTI-VOT-066 keeps closed, reveals no cast, and its agent MUST
+NOT report that as a fault of the ballot box.
 
 **VTI-VOT-062** — The election key of a sealed or tallied-encrypted election
 MUST be generated jointly by its trustees so that no fewer than the stated
@@ -651,11 +660,13 @@ roll, whose size the community cannot know (VTI-VOT-028), a manifest MUST NOT
 allow a result before close; after voting closes the VTC MUST send the ballot
 box a signed statement of the number of tickets it issued, which the box MUST
 record on the board; and until the board holds a statement of at least the
-floor, the box MUST NOT reveal a committed cast (VTI-VOT-061) and trustees MUST
+floor registered with the election (VTI-VOT-012), which MUST NOT be below 10,
+the box MUST NOT reveal a committed cast (VTI-VOT-061) and trustees MUST
 NOT decrypt (VTI-VOT-063). A trustee MUST make this check itself, whatever the
 ballot box has checked: it MUST verify the statement as the community's for
-that election and manifest digest, and compare it with the larger of 10 and the
-crowd floor its own deployment states. Where the statement is below the floor,
+that election and manifest digest, and MUST NOT decrypt where it is below the
+larger of 10 and the crowd floor its own deployment states, even where it
+reaches the registered floor. Where the statement is below the registered floor,
 the ballot box, the trustees and the VTC MUST NOT ever disclose any ballot,
 decryption or result of the election. An election that cannot reach the floor
 cannot be held under this chapter.
