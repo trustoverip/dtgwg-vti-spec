@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-24T19:53:17.983Z"
+      "lastUpdated": "2026-12-24T19:54:06.515Z"
     }
   ]
 };</script>
@@ -18647,6 +18647,12 @@ different thing from a requirement that is met.</p>
 <td>Include the direction in the cursor binding and refuse a mismatched resume</td>
 </tr>
 <tr>
+<td>VTI-APV-006 <em>(observed, 2026-12-23)</em></td>
+<td>A party satisfying a consent requirement holds approve authority covering every context the operation reaches, and approve scope <code>all</code> where the operation reaches every context or none, or creates or widens unrestricted act scope</td>
+<td>At the agent, an approver is checked against the operation’s whole reach when the request is raised, at each decision and when the grant is consumed, and approve scope <code>all</code> is required for node-wide operations and widenings; but for a specific context, administrative standing over that context is accepted in place of approve scope, so a context administrator with no approve scope can satisfy a consent rule there. Enforcing approve scope alone would refuse every deployment that names administrators as approvers</td>
+<td>Give each administrator who approves an explicit approve scope, warn when an approver qualifies only by administrative standing, then refuse that case once deployments have migrated</td>
+</tr>
+<tr>
 <td>VTI-ACL-083 – VTI-ACL-089 <em>(observed, 2026-12-12)</em></td>
 <td>A revocation writes a durable record; a write that would give the revoked subject an entry reaching the revoked scope is refused; the record is removed only by a separate, audited lift</td>
 <td>Revoking an entry deletes it and keeps no record, at both the agent and the community implementations. A revoked identifier can be enrolled again by a grant, a rotation, or as the successor of a hand-off, and at the agent this has happened: a client reused a revoked key as a hand-off’s successor</td>
@@ -19538,8 +19544,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-24T19:53:17.493Z">
-                            Generated: 2026-12-24T19:53:17.493Z
+                        <time class="timestamp" datetime="2026-12-24T19:54:06.146Z">
+                            Generated: 2026-12-24T19:54:06.146Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
