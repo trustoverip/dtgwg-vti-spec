@@ -242,6 +242,9 @@ the annex can be settled without changing them.
 | `holder` *(additive)* | acting for the holder over their own identity across every context |
 | `context-create` *(additive)* | creating child contexts beneath a context the entry acts in (VTI-CTX-020, VTI-CTX-026, VTI-CTX-027), and setting the primary DID of a context it so created (VTI-CTX-028, VTI-CTX-029) |
 | `context-secrets-release` *(additive)* | releasing, through `vta/contexts/secrets` 2.0 only, the private keys of the DID recorded on the one context the entry's act scope names, derived under that context's own base and never a descendant's (VTI-CTX-030 – VTI-CTX-037) |
+| `service-owner` *(additive)* | owning one context, the service root, and every context beneath it: creating contexts there, writing its sub-services' entries as delegations that reach only downward, and passing down the additive capabilities it holds; never `key-export` or the `administrator` role (VTI-CTX-039 – VTI-CTX-042) |
+| `context-did-create` *(additive)* | giving a context within a service that has no primary DID a new `did:webvh` or `did:scid` identity that the node creates and remains key owner of (VTI-CTX-043) |
+| `context-messaging-release` *(additive)* | releasing, through `vta/contexts/secrets` 2.0 only, the private `messaging` keys alone of the DID recorded on a context in the entry's reach (VTI-CTX-044, VTI-CTX-045) |
 | `payment-instrument-read` *(additive)* | reading the payment instruments in scope: label, brand, last four digits, scope and state (VTI-PAY-020) |
 | `payment-instrument-manage` *(additive)* | enrolling, suspending, resuming and deleting a payment instrument, from the owner's device only (VTI-PAY-010) |
 | `payment-policy-manage` *(additive)* | a payment instrument's limits, scope and mandates; an agent holding it may only lower a limit (VTI-PAY-032) |
@@ -298,6 +301,26 @@ presents as itself is ever released under it.
 Every release and refusal is audited as an export (VTI-CTX-036). An entry that
 also holds `key-export` for the context is answered under `key-export` alone
 (VTI-CTX-030); an administrator holding it does not need this capability.
+
+`service-owner`, `context-did-create` and `context-messaging-release` serve a
+service: one operator's software that works in a subtree of its own. An
+administrator grants `service-owner` once, on an entry whose act scope names
+one context, the service root; the entry may not be an `administrator` or hold
+`key-export` (VTI-CTX-039). Within the service, authority grows downward only:
+each entry reaches the context its act scope names and everything beneath it,
+never a sibling or an ancestor, and that holds for its additive capabilities
+too, as an exception to the one-context rule of `context-secrets-release`
+(VTI-CTX-040). The service owner creates contexts beneath its root and writes
+its sub-services' entries as delegations, each scoped to a strict descendant of
+its writer's context, never wider than its writer and falling with it; a
+delegation may carry down an additive capability its writer holds without
+unrestricted act authority (VTI-CTX-041, VTI-CTX-042). `context-did-create`
+lets an entry within a service give a context a new durable identity only where
+its grant or delegation carries it (VTI-CTX-043). `context-messaging-release`
+releases key-agreement keys only, never a key that signs, and answers a DID
+with none with an empty array (VTI-CTX-044). Each release records a holder of
+record per DID, and the grant to a service owner states that its reach covers
+contexts not yet created (VTI-CTX-045).
 
 `sign-attestation` is implied by the `administrator` role, for the identities
 within the entry's act scope: an administrator whose act scope reaches the
@@ -724,6 +747,7 @@ different thing from a requirement that is met.
 | VTI-ACL-061 | A context-filtered listing without a direction is refused | An absent direction is treated as `acting-in` | Require the direction; a transition may warn before refusing, but MUST NOT ship as the long-term behaviour |
 | VTI-ACL-060 | Every context-filtered listing can express both directions | At least one canonical listing operation defines no direction member, and its payload is closed, so the subtree question cannot be asked through it at all | A change to the operation definition; until then a subtree sweep cannot be performed through that operation and MUST NOT be reported as complete |
 | VTI-ACL-066 | A pagination cursor binds the direction it was minted under | At least one paginated listing does not bind direction, so a resumed listing can change question mid-sweep | Include the direction in the cursor binding and refuse a mismatched resume |
+| VTI-APV-006 *(observed, 2026-12-23)* | A party satisfying a consent requirement holds approve authority covering every context the operation reaches, and approve scope `all` where the operation reaches every context or none, or creates or widens unrestricted act scope | At the agent, an approver is checked against the operation's whole reach when the request is raised, at each decision and when the grant is consumed, and approve scope `all` is required for node-wide operations and widenings; but for a specific context, administrative standing over that context is accepted in place of approve scope, so a context administrator with no approve scope can satisfy a consent rule there. Enforcing approve scope alone would refuse every deployment that names administrators as approvers | Give each administrator who approves an explicit approve scope, warn when an approver qualifies only by administrative standing, then refuse that case once deployments have migrated |
 | VTI-APV-026 *(observed, 2026-12-23)* | An entry's step-up requirement is applied to every operation under the entry; a requirement naming another party is met by that party's consent | The agent applies a `self` requirement on every path, but refuses every operation under an entry whose requirement names another party (`delegated`, `delegated-any`), because meeting it by raising the subject's session would breach VTI-APV-005; it refuses such a requirement on write | Implement the delegated modes as consent bound to each operation's digest (VTI-APV-004), or retire them from the entry's schema |
 | VTI-ACL-083 – VTI-ACL-089 *(observed, 2026-12-12)* | A revocation writes a durable record; a write that would give the revoked subject an entry reaching the revoked scope is refused; the record is removed only by a separate, audited lift | Revoking an entry deletes it and keeps no record, at both the agent and the community implementations. A revoked identifier can be enrolled again by a grant, a rotation, or as the successor of a hand-off, and at the agent this has happened: a client reused a revoked key as a hand-off's successor | Implement the record and the refusal at the agent first, where the failure was observed, then at the community. Until then an operator re-checks the subject of every hand-off and rotation against the revocations it has made |
 

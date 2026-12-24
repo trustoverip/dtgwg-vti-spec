@@ -197,11 +197,14 @@ one another's appointments.
 
 **VTI-VTC-055** — A VTC MUST withdraw every appointment to a resource instance
 when that resource is deleted, and every appointment a member holds when that
-member departs. When an appointment's appointer departs or loses covering
-authority over the resource, a VTC MUST NOT leave the appointment standing
-unexamined: it MUST put the appointment to eligible administrators for review
-and MUST withdraw it unless an eligible administrator or covering authority
-holder re-adopts it as appointer by the review deadline.
+member departs. When an appointment's appointer departs, the appointment is a
+dependant of the appointer's entry and is transferred or suspended under
+VTI-ACL-075. When its appointer loses covering authority over the resource, a
+VTC MUST NOT leave the appointment standing unexamined: it MUST put the
+appointment to eligible administrators for review, the appointment MUST confer
+nothing while under review (VTI-ACL-071), and the VTC MUST withdraw it unless
+an eligible administrator or covering authority holder re-adopts it as
+appointer by the review deadline.
 
 *Rationale for VTI-VTC-050 to VTI-VTC-055.* Defining delegated sub-identities
 and resource-qualified appointments once ensures groups, badges, boards and
