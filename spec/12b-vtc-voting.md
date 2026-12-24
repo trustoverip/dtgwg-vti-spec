@@ -135,11 +135,11 @@ stated bounds, or text of bounded length) and whether it may be left unanswered;
 its secrecy level (VTI-VOT-060); its roll rule (VTI-VOT-021); the times
 registration opens, voting opens and voting closes; whether a later ballot under
 one ticket replaces an earlier one or is refused; whether voting may be closed
-early (VTI-VOT-013); whether a result may be disclosed before voting closes
-(VTI-VOT-061); the board's visibility and the auditors (VTI-VOT-052); the
-ballot box; and, where the secrecy level needs them, the trustees and the
-threshold of them that decryption requires. It MAY also carry a title and a
-description.
+early (VTI-VOT-013); that no result is disclosed before voting closes
+(VTI-VOT-061); the threshold for disclosing text answers (VTI-VOT-065); the
+board's visibility and the auditors (VTI-VOT-052); the ballot box; and, where
+the secrecy level needs them, the trustees and the threshold of them that
+decryption requires. It MAY also carry a title and a description.
 
 **VTI-VOT-011** — Every cast MUST be bound to the manifest's digest, so that a
 cast made against any other manifest does not verify in the election. A VTC MUST
@@ -161,17 +161,17 @@ elections registered under it close.
 document signed by the community, carrying the manifest's digest, the
 community's voting verification key, the election's ticket class, the crowd
 floor the election is held to (VTI-VOT-066), and the manifest itself or its
-projection without text (VTI-VOT-014). The projection
-MUST carry every member of the manifest VTI-VOT-010 lists, with only its texts —
-its title and description, each question's text and each option's label —
-replaced by their SHA-256 multihashes, so that it states at least: the
-election's identifier; each question's type, bounds and whether it may be left
-unanswered; the secrecy level, and the trustees and threshold where it has
-them; the roll rule; the times voting opens and closes; the replacement rule;
-whether voting may be closed early and whether a result may be disclosed before
-close; and the board's visibility and auditors. A ballot box MUST refuse a
-registration not signed by the community it names, and one whose manifest or
-projection does not yield the digest it carries.
+projection without text (VTI-VOT-014). The projection MUST carry every member of
+the manifest VTI-VOT-010 lists, with only its texts — its title and description,
+each question's text and each option's label — replaced by their SHA-256
+multihashes, so that it states at least: the election's identifier; each
+question's type, bounds and whether it may be left unanswered; the secrecy
+level, and the trustees and threshold where it has them; the roll rule; the
+times voting opens and closes; the replacement rule; whether voting may be
+closed early, that no result is disclosed before close and the threshold for
+disclosing text answers; and the board's visibility and auditors. A ballot box
+MUST refuse a registration not signed by the community it names, and one whose
+manifest or projection does not yield the digest it carries.
 
 **VTI-VOT-013** — Once registered, an election's manifest MUST NOT change. The
 community MAY close voting early where the manifest allows it, or cancel the
@@ -607,30 +607,29 @@ of a cast and no finer, whatever the voter's agent does under VTI-VOT-033.
 ### Secrecy levels and trustees
 
 **VTI-VOT-060** — An election MUST have one of three secrecy levels: **open**,
-whose ballots are published on the board in the clear, as cast or, where
-VTI-VOT-061 requires, at close; **sealed**, whose ballots are
+whose ballots are published on the board in the clear once VTI-VOT-061 allows; **sealed**, whose ballots are
 encrypted to an election key and decrypted after voting closes; or **tallied
 encrypted**, whose ballots are encrypted and of which only the totals are ever
 decrypted.
 
-**VTI-VOT-061** — The ballot box of an open election MUST NOT disclose any
-result, or any ballot, before voting closes unless the manifest allows a result
-before close. Where it does not, each board entry for a cast MUST carry, until
-voting closes, the cast's tag and a commitment to the cast in place of the cast
-itself: the SHA-256 multihash of the domain label `vti/vote/commit/v1` followed
-by a zero byte, then, each prefixed with its length, a random value of at least 128 bits the box
-generates for that cast alone and keeps, and the JCS canonical form [RFC 8785]
-of the cast as admitted, as the voting conventions of [TRUST-TASKS] (§10.2)
-define. Once voting closes, and where VTI-VOT-066 applies once it allows, the
-box MUST append each committed cast with its random value, so that anyone who
-can read the board can check every entry against its commitment; a VTC MUST NOT
-certify a result while any committed cast is unrevealed, or while any reveal
-does not match its commitment (VTI-VOT-071). Once the box reveals an election's
-casts, a voter's agent SHOULD check that the cast its receipt names is revealed,
-as the cast it sent, with a value that recomputes the commitment the receipt's
-entry carries, and MUST tell the voter if it is not. An election that is
-cancelled, or that VTI-VOT-066 keeps closed, reveals no cast, and its agent MUST
-NOT report that as a fault of the ballot box.
+**VTI-VOT-061** — A ballot box MUST NOT disclose any result, or any ballot,
+before voting closes, and a manifest MUST NOT allow it to. In an open election
+each board entry for a cast MUST carry, in place of the cast itself, the cast's
+tag and a commitment to the cast: the SHA-256 multihash of the domain label
+`vti/vote/commit/v1` followed by a zero byte, then, each prefixed with its
+length, a random value of at least 128 bits the box generates for that cast
+alone and keeps, and the JCS canonical form [RFC 8785] of the cast as admitted,
+as the voting conventions of [TRUST-TASKS] (§10.2) define. Once voting closes
+and VTI-VOT-065 and VTI-VOT-066 allow, the box MUST append each committed cast
+with its random value, so that anyone who can read the board can check every
+entry against its commitment; a VTC MUST NOT certify a result while any
+committed cast is unrevealed, or while any reveal does not match its commitment
+(VTI-VOT-071). Once the box reveals an election's casts, a voter's agent SHOULD
+check that the cast its receipt names is revealed, as the cast it sent, with a
+value that recomputes the commitment the receipt's entry carries, and MUST tell
+the voter if it is not. An election that is cancelled, or that VTI-VOT-065 or
+VTI-VOT-066 keeps closed, reveals no cast, and its agent MUST NOT report that as
+a fault of the ballot box.
 
 **VTI-VOT-062** — The election key of a sealed or tallied-encrypted election
 MUST be generated jointly by its trustees so that no fewer than the stated
@@ -646,35 +645,54 @@ proofs that it encrypts a ballot the manifest admits, and an individual ballot
 MUST NOT be decrypted. A manifest whose questions cannot be totalled — rankings and
 text — MUST NOT be given this level.
 
-**VTI-VOT-065** — Answers to text questions MUST NOT be disclosed until the
-number of counted ballots reaches the threshold the manifest states, which MUST
-be at least 1 and SHOULD be at least 10. Where the threshold is below 10, the
-statement a member is shown before they request a ticket (VTI-VOT-090) MUST say
-so, and MUST say that a written answer may identify its author.
+**VTI-VOT-065** — Answers to text questions MUST NOT be disclosed until ballots
+under at least as many distinct tags as the threshold the manifest states have
+been admitted; the threshold MUST be at least 1 and SHOULD be at least 10.
+Because a revealed or decrypted ballot shows its text answers to everyone who
+can read the board, where a manifest asks a text question and the ballots
+admitted by close fall short of the threshold, the ballot box MUST NOT reveal a
+committed cast (VTI-VOT-061), trustees MUST NOT decrypt (VTI-VOT-063), and the
+ballot box, the trustees and the VTC MUST NOT ever disclose any ballot,
+decryption or result of the election, its other questions included. Where the
+threshold is below 10, the statement a member is shown before they request a
+ticket (VTI-VOT-090) MUST say so, and MUST say that a written answer may
+identify its author.
 
-**VTI-VOT-066** — An election's eligible class for VTI-CRD-053 is its ticket
-class, and every secrecy level of this chapter is anonymous. Under the first
-three roll rules (VTI-VOT-021), a VTC MUST NOT open voting where fewer parties
-than the deployment's crowd floor are eligible at that time. Under a credential
-roll, whose size the community cannot know (VTI-VOT-028), a manifest MUST NOT
-allow a result before close; after voting closes the VTC MUST send the ballot
-box a signed statement of the number of tickets it issued, which the box MUST
-record on the board; and until the board holds a statement of at least the
-floor registered with the election (VTI-VOT-012), which MUST NOT be below 10,
-the box MUST NOT reveal a committed cast (VTI-VOT-061) and trustees MUST
-NOT decrypt (VTI-VOT-063). A trustee MUST make this check itself, whatever the
-ballot box has checked: it MUST verify the statement as the community's for
-that election and manifest digest, and MUST NOT decrypt where it is below the
-larger of 10 and the crowd floor its own deployment states, even where it
-reaches the registered floor. Where the statement is below the registered floor,
-the ballot box, the trustees and the VTC MUST NOT ever disclose any ballot,
-decryption or result of the election. An election that cannot reach the floor
-cannot be held under this chapter.
+**VTI-VOT-066** — An election's eligible class for VTI-CRD-053 is the holders of
+its tickets, and every secrecy level of this chapter is anonymous. Under the
+first three roll rules (VTI-VOT-021), a VTC MUST NOT open voting where fewer
+parties than the deployment's crowd floor are eligible at that time; under a
+credential roll the community cannot know that number (VTI-VOT-028). Under every
+roll rule, after voting closes the VTC MUST send the ballot box a signed
+statement of the number of tickets it issued, which the box MUST record on the
+board; and until the board holds a statement of at least the floor registered
+with the election (VTI-VOT-012), which MUST NOT be below 10, the box MUST NOT
+reveal a committed cast (VTI-VOT-061) or compute a result, and trustees MUST NOT
+decrypt (VTI-VOT-063). A trustee MUST make this check itself, whatever the
+ballot box has checked: it MUST verify the statement as the community's for that
+election and manifest digest, and MUST NOT decrypt where it is below the larger
+of 10 and the crowd floor its own deployment states, even where it reaches the
+registered floor. Where the statement is below the registered floor, the ballot
+box, the trustees and the VTC MUST NOT ever disclose any ballot, decryption or
+result of the election. An election that cannot reach the floor cannot be held
+under this chapter. An election registered before this rule runs under the rules
+it was registered under.
+
+*Rationale for VTI-VOT-066.* A ballot is hidden among the parties who took a
+ticket, not among all who could have, and the VTC knows by name who took one
+(VTI-VOT-022). Where one member of a hundred takes a ticket, a floor counted over
+the hundred is met and the VTC still knows whose ballot is on the board. The
+tickets can be counted only once no more are issued, so nothing is disclosed
+before voting closes. The cost is that a vote few take part in has no result.
 
 *Rationale for VTI-VOT-065.* A written answer can identify its author by what it
 says or how it is phrased, and the fewer the ballots released together, the
 easier that is. Small communities and surveys still need written answers, so a
-low threshold is disclosed to the member rather than forbidden.
+low threshold is disclosed to the member rather than forbidden. The threshold
+covers the whole election because a ballot is attested, revealed and counted
+whole: withholding the answers from the result alone would leave them on the
+board. A community that needs a result however few take part asks its written
+questions in a separate election.
 
 *Rationale for VTI-VOT-060.* The ticket keeps a ballot anonymous whatever the
 level, so an open or sealed ballot can be published whole, and any question
@@ -728,20 +746,21 @@ it SHOULD require consent from an administrator other than the requester.
 they request a ticket for an election, a statement of: who operates the ballot
 box; whether the same party operates the VTC; the trustees and their threshold;
 the auditors and the board's visibility; whether a later ballot replaces an
-earlier one; where the threshold for disclosing text answers is below 10, that
-it is and that a written answer may identify its author (VTI-VOT-065); under a
-credential roll, the identifier the roll names, whether it is the community, one
-of its groups, or another party that is a member of the community, and that
-claiming a ticket shows the community the member's membership of it
-(VTI-VOT-025), and the crowd floor registered with the election and that no
-ballot, decryption or result is disclosed if fewer tickets than it are issued
-(VTI-VOT-066); where the community puts elections to the members of a party
-that is itself its member, that such an election is shown only to a member who
-presents their membership credential for that party in reading it, so that
-reading it already shows the community that membership, before the member has
-seen the election (VTI-VOT-015); and that a member can prove how they voted,
-so that the community cannot protect a member against being made to vote a
-certain way.
+earlier one; the crowd floor registered with the election, and that no ballot,
+decryption or result is disclosed if fewer tickets than it are issued
+(VTI-VOT-066); where the manifest asks a text question, the threshold for
+disclosing text answers, that nothing of the election is disclosed if fewer
+ballots than it are cast and, where it is below 10, that it is and that a
+written answer may identify its author (VTI-VOT-065); under a credential roll,
+the identifier the roll names, whether it is the community, one of its groups,
+or another party that is a member of the community, and that claiming a ticket
+shows the community the member's membership of it (VTI-VOT-025); where the
+community puts elections to the members of a party that is itself its member,
+that such an election is shown only to a member who presents their membership
+credential for that party in reading it, so that reading it already shows the
+community that membership, before the member has seen the election
+(VTI-VOT-015); and that a member can prove how they voted, so that the community
+cannot protect a member against being made to vote a certain way.
 
 ### Audit
 

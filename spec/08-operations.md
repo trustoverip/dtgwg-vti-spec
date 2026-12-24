@@ -193,21 +193,21 @@ delivers nothing at all.
 that document.
 
 **VTI-OPS-026** — A node MUST NOT perform a second time a document whose
-identifier it has already accepted within the acceptance window of
-VTI-OPS-024. A re-presentation of that same document — one whose JCS canonical
-form [RFC 8785], its proof included, is identical — such as a redelivery by an
-at-least-once mediator (VTI-TRN-043), MUST be answered with
-the original outcome where the document carries an `idempotencyKey` the node
-honours — the outcome recorded for the key (VTI-OPS-065) — or where the
-operation's definition gives every delivery the same reply (VTI-NTF-023).
-Otherwise the node SHOULD return the result it first determined where the
-definition defines a response, and MAY answer with the empty acknowledgement or
-with nothing where it defines none [TRUST-TASKS]. Where the definition states
-that the response is not kept to answer a repeat, the node MUST NOT keep it for
-that purpose, and once it no longer holds the response MAY answer with the
-empty acknowledgement or with nothing. In no case may a node report the
-re-presentation as a failure of the operation. A different document under the
-same identifier MUST be refused as a replay (`idConflict`).
+identifier it has already accepted within the acceptance window of VTI-OPS-024.
+A re-presentation of that same document — one whose JCS canonical form [RFC
+8785], its proof included, is identical — such as a redelivery by an
+at-least-once mediator (VTI-TRN-043), MUST be answered with the original outcome
+where the document carries an `idempotencyKey` the node honours — the outcome
+recorded for the key (VTI-OPS-065) — or where the operation's definition gives
+every delivery the same reply (VTI-NTF-023). Otherwise the node SHOULD return
+the result it first determined where the definition defines a response, and MAY
+answer with the empty acknowledgement or with nothing where it defines none
+[TRUST-TASKS]. Where the definition states that the response is not kept to
+answer a repeat, the node MUST NOT keep it for that purpose, and once it no
+longer holds the response MAY answer with the empty acknowledgement or with
+nothing. In no case may a node report the re-presentation as a failure of the
+operation. A different document under the same identifier MUST be refused as a
+replay (`idConflict`).
 
 *Rationale for VTI-OPS-026.* Some responses are themselves what must not be
 retained: the response to `vta/pcs/vote` carries the voter's ballot, and a copy
