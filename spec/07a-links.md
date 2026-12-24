@@ -79,9 +79,9 @@ Terms used in this chapter:
 | Term | Meaning |
 |---|---|
 | **Trigger link** | The text defined by this chapter. |
-| **Inviter** | The party that produces a trigger link and receives the first request. For `sign-in`, the service offering sign-in, such as a VTC; for `vta-claim`, the VTA Farm; for `step-up`, the service that refused the operation; for `hcp-fetch`, the site, whose first request comes from the reader's own VTA (VTI-LNK-134); for `vta-ask`, the site, which receives the VTA's signed answer (VTI-LNK-141); for `hcp-connect`, the site's grant client, which sent the request the reader decides on (VTI-LNK-146). |
+| **Inviter** | The party that produces a trigger link and receives the first request. For `sign-in`, the service offering sign-in, such as a VTC; for `vta-claim`, the VTA Farm; for `step-up`, the service that holds the operation; for `hcp-fetch`, the site, whose first request comes from the reader's own VTA (VTI-LNK-134); for `vta-ask`, the site, which receives the VTA's signed answer (VTI-LNK-141); for `hcp-connect`, the site's grant client, which sent the request the reader decides on (VTI-LNK-146). |
 | **Reader** | A client that reads a trigger link and acts on it: a wallet. |
-| **Producer** | Anything that emits a trigger link on the inviter's behalf: the inviter, or a page or service it operates. For `step-up`, the party the inviter refused, from the hand-off the inviter gave it (VTI-LNK-127). |
+| **Producer** | Anything that emits a trigger link on the inviter's behalf: the inviter, or a page or service it operates. For `step-up`, the party whose operation the inviter holds, from the hand-off the inviter gave it (VTI-LNK-127). |
 | **Link host** | The host named in the link's authority, which serves the platform association files and a page for people with no wallet. |
 | **Flow** | A named kind of exchange a trigger link can start, identified by a URI. |
 
@@ -632,7 +632,7 @@ side and on each reader that implements it.
 |---|---|---|---|
 | Sign in to a service's portal | `https://link.trustoverip.org/vti/flow/sign-in/0.1` | the service's VID (a VTC, or another service offering sign-in, such as a DID hosting service) | required |
 | Claim a VTA from a VTA Farm | `https://link.trustoverip.org/vti/flow/vta-claim/0.1` | the Farm's VID | required |
-| Approve one operation a delegated key was refused | `https://link.trustoverip.org/vti/flow/step-up/0.1` | the VID of the service that refused it | required |
+| Approve one operation a service holds for a delegated key | `https://link.trustoverip.org/vti/flow/step-up/0.1` | the VID of the service that holds it | required |
 | Let a site ask for a grant of the person's context with one scan | `https://link.trustoverip.org/vti/flow/hcp-fetch/0.1` | the site's peer DID | required |
 | Tell a site which VTA serves the person (the connect scan, first step; stopgap) | `https://link.trustoverip.org/vti/flow/vta-ask/0.1` | the site's peer DID | required |
 | Decide on a grant request a site's client has already sent (the connect scan, second step; stopgap) | `https://link.trustoverip.org/vti/flow/hcp-connect/0.1` | the site's grant client, a `did:key` | none |
@@ -835,35 +835,44 @@ without a logo.
 #### The `step-up` flow
 
 The `step-up` flow lets a person approve, on their own device, one operation
-that a service refused until they step up, when the party that sent the
+that a service holds until they step up, when the party that sent the
 operation cannot gather their factor. That party acts for the person with a key
 they delegated to it, such as an AI assistant's or an automation's, and it can
 redeem a step-up but never make one (VTI-APV-015). The service gives it a
 single-use handle beside the step-up request. It shows the person the handle as
-a link, and the person's wallet fetches the step-up from the service, shows the
-operation, and answers as the person. The contact is the service's VID: the
-service that refused the operation.
+a link, and the person's wallet fetches the step-up from the service, as the
+person, shows the operation, and answers as the person. The contact is the
+service's VID: the service that holds the operation.
 
-The Trust Tasks of the exchange are `auth/step-up/requests/show/0.1`
-(trustoverip/dtgwg-trust-tasks-tf#1056), which carries the handle and returns
-the service's signed step-up request with the operation it is bound to, and
-`auth/step-up/approve-response`, which carries the person's answer.
+The Trust Tasks of the exchange are `auth/step-up/requests/show/0.2`
+([TRUST-TASKS]), which carries the handle, signed by the step-up's subject, and
+returns the service's signed step-up request with the operation it is bound to,
+and `auth/step-up/approve-response`, which carries the person's answer. The
+service holds the operation with a `trust-task-next-step` whose first `expects`
+entry carries the step-up request inline, as `auth/step-up/approve-request/0.7`
+defines, and offers the hand-off as a second `expects` entry, naming
+`auth/step-up/requests/show/0.2`, in the same next step.
+`auth/step-up/requests/show/0.1`, which carries the hand-off in an error's
+`details` and lets any issuer read the handle, is superseded; a service that
+still answers it during a transition answers it under VTI-LNK-126 as it answers
+0.2.
 
 **VTI-LNK-125** — For `step-up`, `_exp` is required, and MUST be no later than
 the `expiresAt` of the hand-off it carries, and no later than 300 seconds after
 the link is made.
 
-**VTI-LNK-126** — A service MUST issue a `step-up` handle only as the
-`details.stepUpHandoff` of a refusal that carries the step-up request inline,
-sent to the party that sent the refused operation, for an operation bound under
-VTI-APV-015. It MUST answer each handle at most once, MUST answer every handle
-it cannot answer with the same refusal, and MUST NOT treat the reading of a
-handle as any part of an approval. It MUST answer a handle only to a reading
-signed by the step-up's subject (VTI-LNK-129), and MUST answer any other reading
-with that same refusal, without spending the handle. A service SHOULD use a 16-byte handle (22
+**VTI-LNK-126** — A service MUST issue a `step-up` handle only as the hand-off
+entry of a next step that carries the step-up request inline, sent to the party
+that sent the held operation, for an operation bound under VTI-APV-015, and
+MUST NOT issue one in an error response. It MUST answer each handle at most
+once, MUST answer every handle it cannot answer with the same refusal
+(`notFound`), and MUST NOT treat the reading of a handle as any part of an
+approval. It MUST answer a handle only to a reading signed by the step-up's
+subject (VTI-LNK-129), and MUST answer any other reading with that same
+refusal, without spending the handle. A service SHOULD use a 16-byte handle (22
 characters).
 
-**VTI-LNK-127** — The party that sent the refused operation is the link's
+**VTI-LNK-127** — The party that sent the held operation is the link's
 producer:
 `_from` is the VID of the service it sent the operation to, `_id` is the
 handle, and `_exp` is as VTI-LNK-125 requires. It MUST show the link only to
@@ -879,11 +888,13 @@ is never a first contact. The contact rule (VTI-LNK-118) does not apply; the
 service qualified when the person added it.
 
 **VTI-LNK-129** — For `step-up`, the first request (VTI-LNK-054) is
-`auth/step-up/requests/show/0.1`, carrying the handle as `handle` as well as
-`parentThreadId`. As an exception to VTI-LNK-054 item 1, its issuer MUST be the
-identity the reader's records hold for that service, signed by that identity's
-key; where they hold more than one, the person MUST choose which, and the reader
-MUST NOT try another after a refusal. A reader that receives the refusal for an
+`auth/step-up/requests/show/0.2`, carrying the handle as `handle` as well as
+`parentThreadId`; a reader MAY send `auth/step-up/requests/show/0.1` instead
+to a service that does not yet answer 0.2, under the same rules. As an
+exception to VTI-LNK-054 item 1, its issuer MUST be the identity the reader's
+records hold for that service, signed by that identity's key; where they hold
+more than one, the person MUST choose which, and the reader MUST NOT try
+another after a refusal. A reader that receives the refusal for an
 unanswerable handle MUST stop with `step-up-gone` (outcome `expired`).
 
 **VTI-LNK-130** — On the response, a reader MUST verify the returned step-up
@@ -1400,7 +1411,7 @@ https://link.trustoverip.org/t#_from=did:webvh:QmPEQVM1JPTyrvEgBcDXwjK4TeyLGSX1P
 
 | Input, as it differs from the link above | Result |
 |---|---|
-| The link above, for a community in the reader's records | accepted; the reader sends `auth/step-up/requests/show/0.1` once the person continues |
+| The link above, for a community in the reader's records | accepted; the reader sends `auth/step-up/requests/show/0.2` once the person continues |
 | The link above, for a community not in the reader's records | `not-in-records` (`invalid`); nothing is sent |
 | `_exp` absent | `missing-exp` (`invalid`) |
 | `_from=did:key:z6Mk…` | `not-in-records` (`invalid`): no service in a reader's records is a `did:key` |

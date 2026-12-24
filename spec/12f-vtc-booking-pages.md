@@ -153,7 +153,8 @@ booking in the `guests` tier MUST NOT hold a slot against a booker in the
 guest's pending booking, telling the guest only that the slot is no longer
 available (VTI-BKG-041). A VTC MUST bound, at limits it states, the pending
 bookings one booker holds on a page and the pending bookings in the `guests`
-tier a page holds.
+tier a page holds, and MUST refuse a booking that would exceed either with
+`pendingLimitReached`.
 
 **VTI-BKG-052** — A booker MUST be able to reschedule their own booking to another
 slot offered to their tier, and to cancel it, while the tier's minimum notice
