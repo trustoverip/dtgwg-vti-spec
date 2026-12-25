@@ -1004,6 +1004,7 @@ can be tracked and updated in one table prior to ratification (see
 | `vta/events/invitee/{show,mine/list,withdraw}` | `0.2` | Accepted from a registrant whose registration the host still holds after its invitation left force | VTI-PEV-020, VTI-PEV-023, VTI-PEV-040 |
 | `messaging/receipt` | `0.2` | Receipts only to senders with standing or a counted relationship; envelope `deliveryId` of TSP binding `0.3` | VTI-TRN-061 |
 | `vta/calendar/connectors/*` | `0.3` (`providers/list` `0.2`; `list` `0.4`) | Multi-context external calendar connectors and sealed `icsBusy` feeds; a `contextId` filter answers every connector that serves the context | VTI-CAL-100 – 132 |
+| `vrc/relationships/propose`, `vrc/relationships/issue` | `0.2`, `0.1` | Proposal naming the pairwise DID, declined by `accept: false`; the order the `shared-connect` ceremony `0.1` gives | VTI-LNK-150 – 159 |
 
 Copyright © 2026 Trust Over IP (ToIP) Contributors  
 This work is licensed under a Creative Commons Attribution 4.0 International License.
