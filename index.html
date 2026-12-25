@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-25T05:18:41.914Z"
+      "lastUpdated": "2026-12-25T14:04:06.923Z"
     }
   ]
 };</script>
@@ -1946,9 +1946,10 @@ strict descendant of the context the writer’s own act scope names. Such a
 delegation:</p>
 <ol>
 <li>MUST meet VTI-ACL-053 and VTI-ACL-071 to VTI-ACL-073: it holds no
-authority its writer does not hold, it lapses when its writer’s entry is no
-longer live or loses that authority, and it is narrower than its writer in
-every axis;</li>
+authority its writer does not hold, and it is narrower than its writer in
+every axis; where its writer departs, or loses the authority it was written
+under, it is transferred or suspended (VTI-ACL-075, VTI-CTX-045 item 2) and
+confers nothing on the departed writer’s authority;</li>
 <li>MAY carry <code>service-owner</code>, <code>context-did-create</code> (VTI-CTX-043),
 <code>context-messaging-release</code> (VTI-CTX-044) or <code>context-secrets-release</code>
 where the writer holds it, without the unrestricted act authority that
@@ -2016,10 +2017,14 @@ entry’s reach by VTI-CTX-040 and is otherwise unchanged.</p>
 each DID whose keys it releases, separately for each DID (VTI-CTX-035), and
 MUST remove that record when the context is deleted, as when the capability
 or the entry is removed (VTI-CTX-032);</li>
-<li>removing <code>service-owner</code> from an entry, or the entry, ends every delegation
-written under it (VTI-ACL-071); the node SHOULD then alert its
-administrators, naming every DID whose keys any entry of the service took,
-and recommend rotating those keys; and</li>
+<li>removing <code>service-owner</code> from an entry, or removing the entry, is a
+departure (VTI-ACL-074) for every entry written under it: each is
+transferred to an adopting entry or suspended, as VTI-ACL-075 to
+VTI-ACL-078 provide, and never left standing on the removed authority; an
+adopting entry may be another service owner of the same service whose
+reach covers the dependant (VTI-ACL-075 item 1). The node SHOULD then alert
+its administrators, naming every DID whose keys any entry of the service
+took, and recommend rotating those keys; and</li>
 <li>before a grant of <code>service-owner</code>, or of <code>context-messaging-release</code> or
 <code>context-secrets-release</code> to a service owner, the node MUST show the
 granter that the capability
@@ -2039,7 +2044,12 @@ reach is its own context and what lies beneath, so no sub-service reaches a
 sibling’s keys or its owner’s, and no service reaches another’s. Expressing a
 sub-service as a delegation reuses what the access control model already
 guarantees of delegations: it can never be wider than the entry that wrote it,
-and it falls with that entry.</p>
+and it never stands on that entry’s authority once the entry has gone. When the
+service owner’s entry is replaced, its sub-services follow the departure rules
+every other dependant follows (VTI-ACL-074 to VTI-ACL-078): another service
+owner of the same service can adopt them in the same operation, so replacing a
+service’s entry does not take every connection point down, and those not
+adopted are suspended rather than left on the departed entry’s word.</p>
 <p>The service owner is not an administrator, and holds no <code>key-export</code>, because
 it is the process that runs unattended and faces the network; the reasons
 VTI-CTX-030’s rationale gives for keeping <code>key-export</code> from such a process
@@ -2615,7 +2625,9 @@ still entitled to have written it, or to stop working until one does.</p>
 revoke operation, including every removal made by a sweep (VTI-ACL-081), its
 lapse at its expiry or <code>claimBy</code> deadline, or its withdrawal under
 VTI-ACL-078. A rotation (VTI-CLT-025) is not a departure: it moves the entry
-to a new subject, and everything that depends on the entry moves with it. The
+to a new subject, and everything that depends on the entry moves with it.
+Removing <code>service-owner</code> from an entry is a departure for the dependants it
+wrote under that capability (VTI-CTX-045 item 2). The
 <strong>dependants</strong> of a departing entry are every entry it wrote or names as
 delegator (VTI-ACL-071), every appointment or group binding naming it as
 appointer or delegator (VTI-VTC-053, VTI-DIR-102), and every record by which
@@ -2631,7 +2643,9 @@ departure, the node MUST either:</p>
 <ol>
 <li><strong>transfer</strong> the dependant to an <strong>adopting entry</strong>: a live entry, other
 than the departing one and other than the dependant itself, that holds an
-administrative role and could itself write the dependant at that moment
+administrative role — or, for a dependant whose reach lies wholly within a
+service, is a service owner of that service whose reach covers it
+(VTI-CTX-040, VTI-CTX-041) — and could itself write the dependant at that moment
 under VTI-ACL-052 and VTI-ACL-053 (and, for a delegation, VTI-ACL-071). The adopting entry becomes the dependant’s
 writer, delegator, appointer, creator or owner in place of the departing
 entry. A transfer MUST NOT otherwise change the dependant; or</li>
@@ -19908,8 +19922,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-25T05:18:41.547Z">
-                            Generated: 2026-12-25T05:18:41.547Z
+                        <time class="timestamp" datetime="2026-12-25T14:04:06.448Z">
+                            Generated: 2026-12-25T14:04:06.448Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
