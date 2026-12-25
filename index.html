@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-25T04:25:23.107Z"
+      "lastUpdated": "2026-12-25T05:18:41.914Z"
     }
   ]
 };</script>
@@ -9797,7 +9797,9 @@ after a randomised delay so issuance and use cannot be paired by timing.</p>
 <p><strong>VTI-CRD-053</strong> — A node MUST NOT open or disclose an anonymous interaction
 whose eligible class holds fewer than the deployment’s minimum anonymity crowd
 floor, which MUST NOT be below 10 except where a chapter explicitly permits a
-disclosed lower threshold for written survey answers (VTI-VOT-065).</p>
+disclosed lower threshold for written survey answers (VTI-VOT-065) or a small
+group vote, whose voters are told it is not secret and confirm it
+(VTI-VOT-067).</p>
 <p><strong>VTI-CRD-054</strong> — Every operation authenticated solely by an anonymous class
 attestation (or sent by a guest without standing) MUST be charged to the node’s
 resource budget for senders without standing (VTI-TRN-029), never to a member’s
@@ -12779,6 +12781,10 @@ can check it is on the board. Nobody has to take the box’s word for the result
 before the count, or ever. Then the papers are sealed so that only several
 trustees acting together can open them — and for the strictest votes, only the
 totals are ever opened.</p>
+<p>Hiding a paper needs a crowd to hide it in. A family of two or a committee of
+six can still vote, but the count itself may show who chose what. The club must
+say so when it calls such a vote, and each voter must say they understand before
+they take a paper.</p>
 <h3 id="what-this-chapter-defines-19" tabindex="-1"><a class="toc-anchor d-print-none" href="#what-this-chapter-defines-19">§</a> What this chapter defines</h3>
 <p>This chapter specifies how a community runs polls, surveys and elections among
 its members: who may vote, how a member proves it without saying who they are,
@@ -12908,7 +12914,8 @@ early (VTI-VOT-013); that no result is disclosed before voting closes
 (VTI-VOT-061); the threshold for disclosing text answers (VTI-VOT-065); the
 board’s visibility and the auditors (VTI-VOT-052); the ballot box; and, where
 the secrecy level needs them, the trustees and the threshold of them that
-decryption requires. It MAY also carry a title and a description.</p>
+decryption requires. The manifest of a small group vote MUST state that it is
+one (VTI-VOT-067); a manifest that does not is not one. It MAY also carry a title and a description.</p>
 <p><strong>VTI-VOT-011</strong> — Every cast MUST be bound to the manifest’s digest, so that a
 cast made against any other manifest does not verify in the election. A VTC MUST
 show a member the manifest whose digest it registered. An election registered
@@ -12935,7 +12942,8 @@ question’s type, bounds and whether it may be left unanswered; the secrecy
 level, and the trustees and threshold where it has them; the roll rule; the
 times voting opens and closes; the replacement rule; whether voting may be
 closed early, that no result is disclosed before close and the threshold for
-disclosing text answers; and the board’s visibility and auditors. A ballot box
+disclosing text answers; the board’s visibility and auditors; and, for a small
+group vote, that it is one. A ballot box
 MUST refuse a registration not signed by the community it names, and one whose
 manifest or projection does not yield the digest it carries.</p>
 <p><strong>VTI-VOT-013</strong> — Once registered, an election’s manifest MUST NOT change. The
@@ -13351,7 +13359,8 @@ MUST NOT be decrypted. A manifest whose questions cannot be totalled — ranking
 text — MUST NOT be given this level.</p>
 <p><strong>VTI-VOT-065</strong> — Answers to text questions MUST NOT be disclosed until ballots
 under at least as many distinct tags as the threshold the manifest states have
-been admitted; the threshold MUST be at least 1 and SHOULD be at least 10.
+been admitted; the threshold MUST be at least 1 and SHOULD be at least 10, and
+in a small group vote (VTI-VOT-067) MUST be at least 2 and MAY be below 10.
 Because a revealed or decrypted ballot shows its text answers to everyone who
 can read the board, where a manifest asks a text question and the ballots
 admitted by close fall short of the threshold, the ballot box MUST NOT reveal a
@@ -13369,7 +13378,8 @@ credential roll the community cannot know that number (VTI-VOT-028). Under every
 roll rule, after voting closes the VTC MUST send the ballot box a signed
 statement of the number of tickets it issued, which the box MUST record on the
 board; and until the board holds a statement of at least the floor registered
-with the election (VTI-VOT-012), which MUST NOT be below 10, the box MUST NOT
+with the election (VTI-VOT-012), which MUST NOT be below 10 except in a small
+group vote (VTI-VOT-067), the box MUST NOT
 reveal a committed cast (VTI-VOT-061) or compute a result, and trustees MUST NOT
 decrypt (VTI-VOT-063). A trustee MUST make this check itself, whatever the
 ballot box has checked: it MUST verify the statement as the community’s for that
@@ -13377,9 +13387,60 @@ election and manifest digest, and MUST NOT decrypt where it is below the larger
 of 10 and the crowd floor its own deployment states, even where it reaches the
 registered floor. Where the statement is below the registered floor, the ballot
 box, the trustees and the VTC MUST NOT ever disclose any ballot, decryption or
-result of the election. An election that cannot reach the floor cannot be held
-under this chapter. An election registered before this rule runs under the rules
+result of the election. An election that cannot reach a floor of 10 can be held
+under this chapter only as a small group vote. An election registered before this rule runs under the rules
 it was registered under.</p>
+<p><strong>VTI-VOT-067</strong> — A <strong>small group vote</strong> is an election whose manifest states
+that it is one, for a group too small to hide a ballot in. It is held under
+every requirement of this chapter, with these differences:</p>
+<ol>
+<li>Its crowd floor is 2, in place of the deployment’s: wherever VTI-VOT-066
+applies a floor to the election — for opening voting, for registration, for
+the ballot box and for each trustee — that floor is 2, and a ballot box MUST
+refuse to register it under any other. A trustee MUST take that the election
+is a small group vote from the manifest or projection whose digest it
+recorded when it enrolled, and MUST NOT take it from any later statement. A
+trustee MAY decline to enrol in one.</li>
+<li>A VTC MUST refuse to create one where as many parties as the deployment’s
+crowd floor, or more, are eligible at that time, or fewer than 2 are. Under a
+credential roll that names one of the community’s groups, it MUST decide this
+by its own records of that group’s members; under a credential roll naming any
+other party it cannot, and MUST tell the requester so.</li>
+<li>The requester MUST choose it expressly. A VTC MUST NOT make it a default,
+MUST NOT choose it because an election would otherwise be refused or
+cancelled, and MUST show any party asked to consent to the creation that the
+election is one.</li>
+<li>Before a member requests a ticket, the VTC and the voter’s agent MUST each
+tell them, prominently and apart from the rest of the statement VTI-VOT-090
+requires, that the vote is not secret and that others may work out how they
+voted; that where only 2 parties vote, each learns from the result how the
+other voted; and, where the manifest asks a text question, that a written
+answer may identify its author. Neither MAY describe the vote as secret,
+private or anonymous, whatever its secrecy level. The voter’s agent MUST NOT
+request a ticket until the member has confirmed, for that election, that they
+have been told.</li>
+<li>A VTC MUST identify the election as a small group vote wherever it shows the
+election or its result, and in the certification of the result.</li>
+</ol>
+<p>Whether an election is a small group vote cannot change once it is registered
+(VTI-VOT-013). An election that is not one, and whose roll falls below the
+floor, is not opened (VTI-VOT-066); the community MAY cancel it and create
+another, under another identifier, as a small group vote. Where a credential
+roll names one of the community’s groups and its records show fewer members than
+the deployment’s crowd floor, a VTC asked to create an election that is not a
+small group vote MUST tell the requester that nothing of it will be disclosed
+unless enough tickets are issued.</p>
+<p><em>Rationale for VTI-VOT-067.</em> A family or a committee may never have ten members,
+and a floor that leaves it no vote at all protects nobody. But no protocol can
+hide a ballot where the result gives it away: of two voters, each knows the
+other’s choice by subtracting their own, and in any small group a unanimous
+result shows everyone’s. Encrypting the ballots does not change this, since it is
+the result that tells. So the chapter keeps such a vote honest rather than
+secret: it is chosen before anyone votes, it is part of what every cast is bound
+to, and each voter confirms that they know. It is never something an election
+becomes, because a member who voted under the promise of a crowd would lose it
+after the fact; and it is refused to a larger group, so that it is not a way to
+lower the protection of a vote that could have had it.</p>
 <p><em>Rationale for VTI-VOT-066.</em> A ballot is hidden among the parties who took a
 ticket, not among all who could have, and the VTC knows by name who took one
 (VTI-VOT-022). Where one member of a hundred takes a ticket, a floor counted over
@@ -13436,7 +13497,9 @@ box; whether the same party operates the VTC; the trustees and their threshold;
 the auditors and the board’s visibility; whether a later ballot replaces an
 earlier one; the crowd floor registered with the election, and that no ballot,
 decryption or result is disclosed if fewer tickets than it are issued
-(VTI-VOT-066); where the manifest asks a text question, the threshold for
+(VTI-VOT-066); that the election is a small group vote, where it is one, with
+what VTI-VOT-067 requires the member be told; where the manifest asks a text
+question, the threshold for
 disclosing text answers, that nothing of the election is disclosed if fewer
 ballots than it are cast and, where it is below 10, that it is and that a
 written answer may identify its author (VTI-VOT-065); under a credential roll,
@@ -13663,7 +13726,10 @@ board’s voting times, and an identifier that names the board and the idea. The
 VTC MUST record the election’s identifier on the idea, and MUST NOT record the
 idea as <strong>open</strong> until the ballot box has registered the election (VTI-VOT-012);
 an election the ballot box refuses leaves the idea <strong>proposed</strong>, and the VTC MUST
-tell the facilitator why. An idea MUST NOT have more than one election.</p>
+tell the facilitator why. An idea MUST NOT have more than one election. Where
+the board’s audience is too small for the community’s crowd floor, the
+facilitator who accepts the idea MAY choose to hold its election as a small group
+vote, under VTI-VOT-067; the board’s template MUST NOT make that choice for them.</p>
 <p><strong>VTI-BRD-032</strong> — An election opened for an idea is an election like any other:
 every requirement of the Community Voting chapter applies to it, and a holder of
 <code>vtc.elections.manage</code> MAY close it early or cancel it as that chapter allows.
@@ -14959,7 +15025,9 @@ registrar, with every check the registrar makes; its roll MUST be roll rule
 <code>listed</code>, naming the members present at opening as the roll call then stands; its
 voting MUST open at once and close no later than the meeting’s end; and it MUST be
 non-binding — a binding decision is an election created on its own, under
-VTI-VOT-081. A VTC MUST record the motion naming the election before creating the
+VTI-VOT-081. Where too few members are present for the community’s crowd floor,
+whoever opens the motion MAY choose to hold it as a small group vote, under
+VTI-VOT-067. A VTC MUST record the motion naming the election before creating the
 election, and MUST NOT copy the election’s state onto the motion. A VTC MUST
 refuse to open a motion at a meeting whose roster is <code>hidden</code> or <code>anonymous</code>,
 because its roll would show those present to every party it lists
@@ -19541,14 +19609,14 @@ can be tracked and updated in one table prior to ratification (see
 <tr>
 <td><code>voting/_shared</code></td>
 <td><code>0.5</code></td>
-<td><code>ManifestProjection</code> and the manifest digest over the projection (conventions §10.1); <code>committedCast</code>, <code>revealedCast</code> and <code>ticketCount</code> board entries; <code>crowdFloor</code></td>
-<td>VTI-VOT-011, VTI-VOT-012, VTI-VOT-014, VTI-VOT-061, VTI-VOT-066</td>
+<td><code>ManifestProjection</code> and the manifest digest over the projection (conventions §10.1); <code>committedCast</code>, <code>revealedCast</code> and <code>ticketCount</code> board entries; <code>crowdFloor</code>; <code>smallGroup</code></td>
+<td>VTI-VOT-011, VTI-VOT-012, VTI-VOT-014, VTI-VOT-061, VTI-VOT-066, VTI-VOT-067</td>
 </tr>
 <tr>
 <td><code>voting/election/register</code></td>
 <td><code>0.5</code></td>
-<td>Registers the manifest or its projection under the projection digest, with <code>crowdFloor</code>; refuses a manifest that allows a result before close</td>
-<td>VTI-VOT-012, VTI-VOT-014, VTI-VOT-066, VTI-CRD-053</td>
+<td>Registers the manifest or its projection under the projection digest, with <code>crowdFloor</code>; refuses a manifest that allows a result before close; a floor of 2 for a small group vote, and only for one</td>
+<td>VTI-VOT-012, VTI-VOT-014, VTI-VOT-066, VTI-CRD-053, VTI-VOT-067</td>
 </tr>
 <tr>
 <td><code>voting/election/ticket-count</code></td>
@@ -19583,14 +19651,14 @@ can be tracked and updated in one table prior to ratification (see
 <tr>
 <td><code>vtc/elections/{create,show,certify}</code></td>
 <td><code>0.6</code>, <code>0.8</code>, <code>0.2</code></td>
-<td>Projection digest; crowd floor at creation (<code>belowCrowdFloor</code>) and disclosed (<code>crowdFloor</code>); no certification while a committed cast is unrevealed or mismatched</td>
-<td>VTI-VOT-011, VTI-VOT-061, VTI-VOT-066, VTI-VOT-071, VTI-VOT-090</td>
+<td>Projection digest; crowd floor at creation (<code>belowCrowdFloor</code>) and disclosed (<code>crowdFloor</code>); no certification while a committed cast is unrevealed or mismatched; a small group vote refused to a group the floor could cover (<code>smallGroupNotAllowed</code>) and identified wherever it is shown</td>
+<td>VTI-VOT-011, VTI-VOT-061, VTI-VOT-066, VTI-VOT-071, VTI-VOT-090, VTI-VOT-067</td>
 </tr>
 <tr>
 <td><code>vta/pcs/{voter/register,vote,vote-encrypted}</code></td>
 <td><code>0.6</code>, <code>0.5</code>, <code>0.6</code></td>
-<td>Projection digest, or the earlier whole-manifest digest learnt from the community-published <code>manifestDigest</code> (<code>manifestMismatch</code>); records a committed cast; a vote is harmless to repeat, and neither its ballot nor its response is kept to answer a repeat</td>
-<td>VTI-VOT-011, VTI-VOT-012, VTI-VOT-041, VTI-VOT-061, VTI-OPS-026, VTI-OPS-060</td>
+<td>Projection digest, or the earlier whole-manifest digest learnt from the community-published <code>manifestDigest</code> (<code>manifestMismatch</code>); records a committed cast; a vote is harmless to repeat, and neither its ballot nor its response is kept to answer a repeat; no ticket request for a small group vote until the member has confirmed its warning (<code>smallGroupNotConfirmed</code>)</td>
+<td>VTI-VOT-011, VTI-VOT-012, VTI-VOT-041, VTI-VOT-061, VTI-OPS-026, VTI-OPS-060, VTI-VOT-067</td>
 </tr>
 <tr>
 <td><code>vta/pcs/voter/receipt</code></td>
@@ -19625,8 +19693,8 @@ can be tracked and updated in one table prior to ratification (see
 <tr>
 <td><code>vta/pcs/trustee/decrypt</code></td>
 <td><code>0.3</code></td>
-<td>Trustee verifies the ticket count itself against the larger of 10 and its deployment’s floor (<code>belowCrowdFloor</code>), and the casts authorized against the text threshold (<code>belowTextThreshold</code>)</td>
-<td>VTI-VOT-065, VTI-VOT-066, VTI-CRD-053</td>
+<td>Trustee verifies the ticket count itself against the larger of 10 and its deployment’s floor (<code>belowCrowdFloor</code>), and the casts authorized against the text threshold (<code>belowTextThreshold</code>); a floor of 2 only where the manifest recorded at enrolment is a small group vote’s</td>
+<td>VTI-VOT-065, VTI-VOT-066, VTI-CRD-053, VTI-VOT-067</td>
 </tr>
 <tr>
 <td><code>vtc/boards/{create,update,show,list}</code></td>
@@ -19840,8 +19908,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-25T04:25:22.743Z">
-                            Generated: 2026-12-25T04:25:22.743Z
+                        <time class="timestamp" datetime="2026-12-25T05:18:41.547Z">
+                            Generated: 2026-12-25T05:18:41.547Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
