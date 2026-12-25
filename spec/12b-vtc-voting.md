@@ -26,6 +26,11 @@ before the count, or ever. Then the papers are sealed so that only several
 trustees acting together can open them — and for the strictest votes, only the
 totals are ever opened.
 
+Hiding a paper needs a crowd to hide it in. A family of two or a committee of
+six can still vote, but the count itself may show who chose what. The club must
+say so when it calls such a vote, and each voter must say they understand before
+they take a paper.
+
 ### What this chapter defines
 
 This chapter specifies how a community runs polls, surveys and elections among
@@ -139,7 +144,8 @@ early (VTI-VOT-013); that no result is disclosed before voting closes
 (VTI-VOT-061); the threshold for disclosing text answers (VTI-VOT-065); the
 board's visibility and the auditors (VTI-VOT-052); the ballot box; and, where
 the secrecy level needs them, the trustees and the threshold of them that
-decryption requires. It MAY also carry a title and a description.
+decryption requires. The manifest of a small group vote MUST state that it is
+one (VTI-VOT-067); a manifest that does not is not one. It MAY also carry a title and a description.
 
 **VTI-VOT-011** — Every cast MUST be bound to the manifest's digest, so that a
 cast made against any other manifest does not verify in the election. A VTC MUST
@@ -169,7 +175,8 @@ question's type, bounds and whether it may be left unanswered; the secrecy
 level, and the trustees and threshold where it has them; the roll rule; the
 times voting opens and closes; the replacement rule; whether voting may be
 closed early, that no result is disclosed before close and the threshold for
-disclosing text answers; and the board's visibility and auditors. A ballot box
+disclosing text answers; the board's visibility and auditors; and, for a small
+group vote, that it is one. A ballot box
 MUST refuse a registration not signed by the community it names, and one whose
 manifest or projection does not yield the digest it carries.
 
@@ -647,7 +654,8 @@ text — MUST NOT be given this level.
 
 **VTI-VOT-065** — Answers to text questions MUST NOT be disclosed until ballots
 under at least as many distinct tags as the threshold the manifest states have
-been admitted; the threshold MUST be at least 1 and SHOULD be at least 10.
+been admitted; the threshold MUST be at least 1 and SHOULD be at least 10, and
+in a small group vote (VTI-VOT-067) MUST be at least 2 and MAY be below 10.
 Because a revealed or decrypted ballot shows its text answers to everyone who
 can read the board, where a manifest asks a text question and the ballots
 admitted by close fall short of the threshold, the ballot box MUST NOT reveal a
@@ -666,7 +674,8 @@ credential roll the community cannot know that number (VTI-VOT-028). Under every
 roll rule, after voting closes the VTC MUST send the ballot box a signed
 statement of the number of tickets it issued, which the box MUST record on the
 board; and until the board holds a statement of at least the floor registered
-with the election (VTI-VOT-012), which MUST NOT be below 10, the box MUST NOT
+with the election (VTI-VOT-012), which MUST NOT be below 10 except in a small
+group vote (VTI-VOT-067), the box MUST NOT
 reveal a committed cast (VTI-VOT-061) or compute a result, and trustees MUST NOT
 decrypt (VTI-VOT-063). A trustee MUST make this check itself, whatever the
 ballot box has checked: it MUST verify the statement as the community's for that
@@ -674,9 +683,62 @@ election and manifest digest, and MUST NOT decrypt where it is below the larger
 of 10 and the crowd floor its own deployment states, even where it reaches the
 registered floor. Where the statement is below the registered floor, the ballot
 box, the trustees and the VTC MUST NOT ever disclose any ballot, decryption or
-result of the election. An election that cannot reach the floor cannot be held
-under this chapter. An election registered before this rule runs under the rules
+result of the election. An election that cannot reach a floor of 10 can be held
+under this chapter only as a small group vote. An election registered before this rule runs under the rules
 it was registered under.
+
+**VTI-VOT-067** — A **small group vote** is an election whose manifest states
+that it is one, for a group too small to hide a ballot in. It is held under
+every requirement of this chapter, with these differences:
+
+1. Its crowd floor is 2, in place of the deployment's: wherever VTI-VOT-066
+   applies a floor to the election — for opening voting, for registration, for
+   the ballot box and for each trustee — that floor is 2, and a ballot box MUST
+   refuse to register it under any other. A trustee MUST take that the election
+   is a small group vote from the manifest or projection whose digest it
+   recorded when it enrolled, and MUST NOT take it from any later statement. A
+   trustee MAY decline to enrol in one.
+2. A VTC MUST refuse to create one where as many parties as the deployment's
+   crowd floor, or more, are eligible at that time, or fewer than 2 are. Under a
+   credential roll that names one of the community's groups, it MUST decide this
+   by its own records of that group's members; under a credential roll naming any
+   other party it cannot, and MUST tell the requester so.
+3. The requester MUST choose it expressly. A VTC MUST NOT make it a default,
+   MUST NOT choose it because an election would otherwise be refused or
+   cancelled, and MUST show any party asked to consent to the creation that the
+   election is one.
+4. Before a member requests a ticket, the VTC and the voter's agent MUST each
+   tell them, prominently and apart from the rest of the statement VTI-VOT-090
+   requires, that the vote is not secret and that others may work out how they
+   voted; that where only 2 parties vote, each learns from the result how the
+   other voted; and, where the manifest asks a text question, that a written
+   answer may identify its author. Neither MAY describe the vote as secret,
+   private or anonymous, whatever its secrecy level. The voter's agent MUST NOT
+   request a ticket until the member has confirmed, for that election, that they
+   have been told.
+5. A VTC MUST identify the election as a small group vote wherever it shows the
+   election or its result, and in the certification of the result.
+
+Whether an election is a small group vote cannot change once it is registered
+(VTI-VOT-013). An election that is not one, and whose roll falls below the
+floor, is not opened (VTI-VOT-066); the community MAY cancel it and create
+another, under another identifier, as a small group vote. Where a credential
+roll names one of the community's groups and its records show fewer members than
+the deployment's crowd floor, a VTC asked to create an election that is not a
+small group vote MUST tell the requester that nothing of it will be disclosed
+unless enough tickets are issued.
+
+*Rationale for VTI-VOT-067.* A family or a committee may never have ten members,
+and a floor that leaves it no vote at all protects nobody. But no protocol can
+hide a ballot where the result gives it away: of two voters, each knows the
+other's choice by subtracting their own, and in any small group a unanimous
+result shows everyone's. Encrypting the ballots does not change this, since it is
+the result that tells. So the chapter keeps such a vote honest rather than
+secret: it is chosen before anyone votes, it is part of what every cast is bound
+to, and each voter confirms that they know. It is never something an election
+becomes, because a member who voted under the promise of a crowd would lose it
+after the fact; and it is refused to a larger group, so that it is not a way to
+lower the protection of a vote that could have had it.
 
 *Rationale for VTI-VOT-066.* A ballot is hidden among the parties who took a
 ticket, not among all who could have, and the VTC knows by name who took one
@@ -748,7 +810,9 @@ box; whether the same party operates the VTC; the trustees and their threshold;
 the auditors and the board's visibility; whether a later ballot replaces an
 earlier one; the crowd floor registered with the election, and that no ballot,
 decryption or result is disclosed if fewer tickets than it are issued
-(VTI-VOT-066); where the manifest asks a text question, the threshold for
+(VTI-VOT-066); that the election is a small group vote, where it is one, with
+what VTI-VOT-067 requires the member be told; where the manifest asks a text
+question, the threshold for
 disclosing text answers, that nothing of the election is disclosed if fewer
 ballots than it are cast and, where it is below 10, that it is and that a
 written answer may identify its author (VTI-VOT-065); under a credential roll,

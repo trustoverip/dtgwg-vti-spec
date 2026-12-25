@@ -1096,7 +1096,9 @@ registrar, with every check the registrar makes; its roll MUST be roll rule
 `listed`, naming the members present at opening as the roll call then stands; its
 voting MUST open at once and close no later than the meeting's end; and it MUST be
 non-binding — a binding decision is an election created on its own, under
-VTI-VOT-081. A VTC MUST record the motion naming the election before creating the
+VTI-VOT-081. Where too few members are present for the community's crowd floor,
+whoever opens the motion MAY choose to hold it as a small group vote, under
+VTI-VOT-067. A VTC MUST record the motion naming the election before creating the
 election, and MUST NOT copy the election's state onto the motion. A VTC MUST
 refuse to open a motion at a meeting whose roster is `hidden` or `anonymous`,
 because its roll would show those present to every party it lists

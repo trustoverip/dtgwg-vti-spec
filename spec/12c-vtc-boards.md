@@ -218,7 +218,10 @@ board's voting times, and an identifier that names the board and the idea. The
 VTC MUST record the election's identifier on the idea, and MUST NOT record the
 idea as **open** until the ballot box has registered the election (VTI-VOT-012);
 an election the ballot box refuses leaves the idea **proposed**, and the VTC MUST
-tell the facilitator why. An idea MUST NOT have more than one election.
+tell the facilitator why. An idea MUST NOT have more than one election. Where
+the board's audience is too small for the community's crowd floor, the
+facilitator who accepts the idea MAY choose to hold its election as a small group
+vote, under VTI-VOT-067; the board's template MUST NOT make that choice for them.
 
 **VTI-BRD-032** — An election opened for an idea is an election like any other:
 every requirement of the Community Voting chapter applies to it, and a holder of
