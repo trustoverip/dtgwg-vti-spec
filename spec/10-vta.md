@@ -43,7 +43,9 @@ level 2, and never at level 3.
 *Note.* `key-export` is a capability of the kind this requirement names.
 `context-secrets-release` is another, narrower one: it releases the keys of one
 context's DID only, under the bounds of VTI-CTX-030 through VTI-CTX-036, and is
-audited as an export.
+audited as an export. `context-messaging-release` is narrower still: it
+releases only the `messaging` keys of a DID in its holder's reach, under the
+bounds of VTI-CTX-044 and VTI-CTX-045, and is audited as an export.
 
 *Rationale.* The distinction in VTI-VTA-002 is what makes revocation
 meaningful. A caller that holds a key retains it after its authority is

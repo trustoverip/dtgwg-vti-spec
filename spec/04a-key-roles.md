@@ -873,6 +873,35 @@ on by any other party, a node SHOULD authenticate it by authenticated encryption
 under its `messaging` key rather than by a signature, so that the recipient does
 not hold transferable proof that the node sent it.
 
+This recommendation applies only where the envelope's key agreement can
+authenticate a sender. A key-encapsulation mechanism that is post-quantum, or a
+hybrid of one, cannot: neither ML-KEM nor the hybrid KEMs built on it define an
+authenticated encapsulation ([HPKE-PQ] §7.2, [RFC9180] §5), so an envelope that
+uses one authenticates no sender by key agreement. A hybrid envelope that
+authenticates its sender by its classical part alone, such as DIDComm
+authcrypt's ECDH-1PU combined with ML-KEM for confidentiality, authenticates that
+sender against a classical adversary only. Where a sender's authentication has
+to resist a quantum adversary, a node MUST NOT rely on such an envelope for it,
+and SHOULD authenticate the material by a signature from a post-quantum key
+(VTI-KEY-223) made over the plaintext before it is encrypted, as DIDComm
+requires of a message both signed and encrypted ([DIDCOMM]: a signed message
+nested inside an anonymous encryption). Such a signature is transferable proof
+that the node sent the material, which is the cost this requirement otherwise
+avoids; it is accepted where no post-quantum authenticated encryption exists.
+
+*Rationale.* DIDComm makes authcrypt its default because its authentication is
+repudiable: only the recipient can verify it, and it proves nothing to anyone
+else ([DIDCOMM], message formats). That property comes from the Diffie-Hellman
+step ECDH-1PU performs with the sender's static key, which the post-quantum
+KEMs do not have: HPKE's authenticated mode needs a KEM that offers
+`AuthEncap` and `AuthDecap` ([RFC9180] §5.1.3), and every ML-KEM and hybrid KEM
+registration states that it does not, naming a pre-shared key or a digital
+signature as the alternatives ([HPKE-PQ] §7.2). The JOSE and COSE HPKE work
+likewise uses only the base and pre-shared-key modes. Until a post-quantum
+authenticated KEM is specified, sender authentication that survives a quantum
+adversary is a signature, and the node chooses it knowing that it gives up
+repudiability.
+
 **VTI-KEY-153** — A node SHOULD rotate its `attestation` keys on a schedule that is
 independent of any member's admission, renewal or departure, and SHOULD NOT
 rotate them more often than its security policy requires.

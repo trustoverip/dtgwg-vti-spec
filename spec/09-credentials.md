@@ -182,7 +182,9 @@ after a randomised delay so issuance and use cannot be paired by timing.
 **VTI-CRD-053** — A node MUST NOT open or disclose an anonymous interaction
 whose eligible class holds fewer than the deployment's minimum anonymity crowd
 floor, which MUST NOT be below 10 except where a chapter explicitly permits a
-disclosed lower threshold for written survey answers (VTI-VOT-065).
+disclosed lower threshold for written survey answers (VTI-VOT-065) or a small
+group vote, whose voters are told it is not secret and confirm it
+(VTI-VOT-067).
 
 **VTI-CRD-054** — Every operation authenticated solely by an anonymous class
 attestation (or sent by a guest without standing) MUST be charged to the node's

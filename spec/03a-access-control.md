@@ -173,7 +173,9 @@ granted.
 
 **VTI-ACL-033** — An **additive capability** is one that no role implies.
 Granting an additive capability MUST require unrestricted act authority, and an
-entry MUST NOT acquire one by virtue of its role.
+entry MUST NOT acquire one by virtue of its role. A delegation within a service
+may carry an additive capability its writer holds without it, as VTI-CTX-042
+provides.
 
 **VTI-ACL-034** — Where an entry carries a narrowed set of key identifiers,
 that set MUST intersect the authority conferred by the entry's context scope,
@@ -281,8 +283,9 @@ VTI-ACL-112 is what stops a holder from widening its own seal: it cannot write
 its own entry (VTI-ACL-052), and no writer can confer the capability for an
 identity it does not hold it for. The lapse check is VTI-ACL-071 applied to this
 grant: a grant outlives no change in its writer's authority, so removing or
-narrowing the writer, or revoking it, ends the grants it wrote unless a party
-that still holds the capability states them anew. Removal is final for the grant
+narrowing the writer, or revoking it, ends the grants it wrote unless an
+adopting entry that still holds the capability takes them over (VTI-ACL-075)
+or a party that holds it states them anew. Removal is final for the grant
 because the test follows the entry: a revoked administrator enrolled again is a
 new entry, and reviving its old grants would hand back authority the revocation
 took away. For the node's own identity
@@ -572,7 +575,8 @@ retain authority the delegating entry has since lost; a node MUST check both at
 each use, not only when the delegation is written. A delegated entry whose
 delegating entry is no longer live MUST confer no authority. This requirement
 binds delegations only; an ordinary entry is bounded by VTI-ACL-053 when it is
-written and does not lapse with its writer.
+written, and when its writer departs it is transferred or suspended under
+VTI-ACL-075.
 
 **VTI-ACL-072** — A node MUST be able to determine, for any action taken by a
 delegate, the entry that authorized it and the subject that created that entry.
@@ -590,12 +594,109 @@ requirement is the local form of the composition requirement on delegation
 lineage.
 
 *Rationale for VTI-ACL-071.* A delegation acts for its delegator, so it can be
-worth no more than the delegator's authority is now. An administrator's
-ordinary writes are different: they are the node's decisions, made by someone
-entitled to make them at the time, and a rule that unwound every entry an
-administrator ever wrote when that administrator was revoked would turn one
-revocation into an outage. A writer that means an entry to act for it — an
-entry for its own software agent or device — writes it as a delegation.
+worth no more than the delegator's authority is now, at every use. An
+administrator's ordinary writes are different: they are the node's decisions,
+made by someone entitled to make them at the time, and narrowing the
+administrator does not unwind them. They are answered for by someone else only
+when the administrator departs (VTI-ACL-074 – VTI-ACL-079). A writer that means
+an entry to act for it — an entry for its own software agent or device —
+writes it as a delegation.
+
+#### When a writer departs
+
+Authority a node holds on someone's word needs someone whose word it still is.
+An administrator who leaves takes their own authority with them, but the
+entries, delegations, appointments and records they wrote stay behind; this
+section requires each of those to be taken over by an administrator who is
+still entitled to have written it, or to stop working until one does.
+
+**VTI-ACL-074** — A **departure** is the removal of an entry by the node's
+revoke operation, including every removal made by a sweep (VTI-ACL-081), its
+lapse at its expiry or `claimBy` deadline, or its withdrawal under
+VTI-ACL-078. A rotation (VTI-CLT-025) is not a departure: it moves the entry
+to a new subject, and everything that depends on the entry moves with it.
+Removing `service-owner` from an entry is a departure for the dependants it
+wrote under that capability (VTI-CTX-045 item 2). The
+**dependants** of a departing entry are every entry it wrote or names as
+delegator (VTI-ACL-071), every appointment or group binding naming it as
+appointer or delegator (VTI-VTC-053, VTI-DIR-102), and every record by which
+this specification makes it the creator or owner of an object, including the
+creator record of a context (VTI-CTX-029). A node MUST record, with each
+entry, appointment, binding and creator record it writes, the entry that wrote
+it, so that the dependants of any entry can be determined. An amendment by
+another writer MUST NOT change that record; only a transfer (VTI-ACL-075,
+VTI-ACL-077) does.
+
+**VTI-ACL-075** — A node MUST NOT leave a dependant of a departed entry
+standing on that entry's authority. In the same atomic operation as the
+departure, the node MUST either:
+
+1. **transfer** the dependant to an **adopting entry**: a live entry, other
+   than the departing one and other than the dependant itself, that holds an
+   administrative role — or, for a dependant whose reach lies wholly within a
+   service, is a service owner of that service whose reach covers it
+   (VTI-CTX-040, VTI-CTX-041) — and could itself write the dependant at that moment
+   under VTI-ACL-052 and VTI-ACL-053 (and, for a delegation, VTI-ACL-071). The adopting entry becomes the dependant's
+   writer, delegator, appointer, creator or owner in place of the departing
+   entry. A transfer MUST NOT otherwise change the dependant; or
+2. **suspend** the dependant: until it is re-established (VTI-ACL-077) or
+   withdrawn (VTI-ACL-078), a suspended entry, appointment or binding MUST
+   confer no authority, and an object whose creator or owner record is
+   suspended MUST accept no action that rests on that record.
+
+A node that cannot record the transfer or suspension of every dependant MUST
+NOT remove the entry. A departure by lapse or by withdrawal, which no caller
+directs, MUST suspend every dependant.
+
+**VTI-ACL-076** — A node MUST refuse the revoke operation on an entry that has
+dependants unless the request states their disposition: an adopting entry, or
+suspension. The node MUST transfer to a stated adopting entry every dependant
+it meets VTI-ACL-075 item 1 for, MUST suspend the rest, and MUST report which
+it did for each. A node MUST NOT choose an adopting entry the caller did not
+state. Where the request states that the departing entry is compromised, the
+node MUST suspend every dependant and MUST NOT transfer any in that operation,
+whatever adopting entry the request states.
+
+**VTI-ACL-077** — **Re-establishing** a suspended dependant is its transfer,
+after the departure, to an adopting entry that meets VTI-ACL-075 item 1 at
+that moment, on the request of the adopting entry's holder. A node MUST refuse
+it otherwise. A node MUST NOT re-establish a dependant that has been
+withdrawn, that has passed its expiry, or whose subject holds a revocation
+record overlapping its reach (VTI-ACL-086), and re-establishing MUST NOT widen
+the dependant in any axis. A dependant that was not re-established is restored
+only by being written anew.
+
+**VTI-ACL-078** — A node MUST disclose each suspended dependant, with the
+departed entry and its deadline, to every administrator whose act scope covers
+it (VTI-ACL-009), and MUST withdraw it if it is not re-established within a
+review period the node states. A node SHOULD NOT state a review period longer
+than thirty days. Withdrawing a suspended dependant removes it, or its
+creator or owner record, and is not a revocation (VTI-ACL-083). A withdrawn
+entry is itself departing (VTI-ACL-074), so its own dependants are suspended in
+turn.
+
+**VTI-ACL-079** — A node MUST record an audit event (VTI-AUD-001) for every
+transfer, suspension, re-establishment and withdrawal under VTI-ACL-075 –
+VTI-ACL-078, identifying the departed entry, the dependant and, for a
+transfer or re-establishment, the adopting entry.
+
+*Rationale for VTI-ACL-074 – VTI-ACL-079.* An administrator's writes are made on
+their authority; once they have gone, a node that keeps those writes in force
+is acting on the word of someone it no longer trusts, and a node that unwinds
+them all turns one removal into an outage. The rule takes neither course:
+everything the departing entry stands behind is either taken over, in the
+same operation, by an administrator who could have written it now — so that
+the node can always name someone answerable for it — or stops working until
+one does. An ordinary departure is therefore seamless when the remover names
+an adopter, and a removal can never quietly leave authority behind it. A
+compromise is the exception that transfers nothing: an attacker's writes and
+the administrator's own are indistinguishable at the moment of revocation, so
+each must be examined before anyone stands behind it. Requiring the
+disposition to be stated keeps the choice with the caller, who knows which
+case it is, rather than with the node. A lapse at expiry has no caller, so it
+suspends. Narrowing an entry is not a departure: its dependants are delegations
+or appointments only where they were written as such, and those are already
+bounded at each use (VTI-ACL-071, VTI-VTC-055).
 
 ### Revocation
 
@@ -638,7 +739,8 @@ A **revocation** is the removal of an entry by the node's revoke operation
 (the `acl` family's delete), including every removal made by a sweep under
 VTI-ACL-081. The following are removals but not revocations: the move of an entry
 to a new subject by a rotation (VTI-CLT-025), the lapse of an entry at its
-expiry or `claimBy` deadline, the removal of an entry because the context it was scoped to was
+expiry or `claimBy` deadline, the withdrawal of a suspended dependant
+(VTI-ACL-078), the removal of an entry because the context it was scoped to was
 deleted, and a node undoing its own write of an entry that it could not
 complete. Narrowing an entry is not a revocation.
 

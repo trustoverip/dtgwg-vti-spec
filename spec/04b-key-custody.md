@@ -533,6 +533,52 @@ that the holder will lose the key; it MUST audit every use of that
 acknowledgement with the evidence of the holder it overrode, and MUST NOT accept it
 where VTI-KEY-230 or VTI-KEY-231 applies.
 
+**VTI-KEY-236** — A key retired by planned rotation, or revoked for compromise,
+MUST be refused for every use — signing, encryption and decryption alike — by
+every party and at every interface, from the moment it is retired or revoked,
+with one exception. That exception is the **decryption hold** of a `messaging` key
+a [[ref: holder of record]] holds. After the history entry that removes such a key
+from the identity's document, the key stays `retiring` ([TRUST-TASKS]
+`vta/dids/_shared` conventions §8) until that entry's cache horizon (VTI-KEY-134).
+The key is `retired` only when that hold ends. During the hold:
+
+1. the key owner MUST record the hold's end, `holdUntil`, when it publishes the
+   entry, from the entry's publication time and the cache horizon it computes for
+   it, and MUST keep that record until the instant has passed. Before the entry is
+   published, the key's `holdUntil` is its planned hold, the end of the overlap
+   plus the cache horizon. The hold does not end before the removal is published,
+   and a later removal moves `holdUntil` to the value the removing entry gives.
+   The key owner tells the holder the recorded value ([TRUST-TASKS]
+   `vta/contexts/secrets/changed`, `retire`), and the holder keeps the key until
+   the latest value it was given;
+2. the key owner MUST release the key's private half to the holder of record of
+   its role and to no other party, whatever that party's authority, only through
+   `vta/contexts/secrets` (VTI-CTX-033 item 4), and only as a `retiring` key with
+   its `holdUntil`;
+3. the holder MUST use the key for decryption only, and MUST NOT sign,
+   authenticate, encrypt or name a sender key with it; and
+4. every other interface — a key export, a decryption performed by the key
+   owner, a signing operation — MUST treat the key as retired.
+
+A key revoked for compromise has no hold. It MUST NOT be released to any party,
+the holder of record included. A key only the key owner decrypts with, and every
+signing key, is retired when the entry removing it is published.
+
+*Rationale for VTI-KEY-236.* A retired or revoked key that is still used
+anywhere keeps open what its withdrawal was meant to close. Decryption is
+included because a key kept to decrypt keeps readable whatever an adversary
+holding the same key can read. The decryption hold is the one place where
+refusing a removed key costs more than it protects. Senders holding a document
+cached before the removal still encrypt to the key until the removing entry's
+cache horizon, and VTI-KEY-229 removes a held key only after its holder has the
+successor so that those senders are still served. A holder that restarts during
+the hold, and cannot get the key back, loses those messages for no security
+gain: the holder held the key already, and releasing it again to the holder
+alone, for decryption alone, gives no other party anything. The exception is
+held to a recorded instant, so that it is bounded and a restart cannot extend
+it. It does not extend to a revoked key, because the reason for revoking is that
+an adversary may hold the key.
+
 *Rationale.* Delivering private keys first (VTI-KEY-228) ensures a sender
 resolving the new document reaches a holder that can already decrypt; removing
 retiring keys last (VTI-KEY-229) ensures senders holding cached documents are

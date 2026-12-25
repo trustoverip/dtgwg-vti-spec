@@ -867,21 +867,24 @@ credential until that period ends.
 
 ### Persona registration
 
-**VTI-EVT-230** — On an event that does not require identified registration
-and whose audience VTI-EVT-232 does not exclude, a member MAY register under a
+**VTI-EVT-230** — On an event that does not require identified registration and
+whose audience VTI-EVT-232 does not exclude, a member MAY register under a
 persona identifier — any identifier of theirs other than the one they are a
-member by — with an attestation as VTI-EVT-213 describes it. On publishing such
-an event a VTC MUST assign and advertise a scope identity for it as VTI-EVT-213
-does for an `anonymous` event, and every registration on it signed by the
-identifier a member is a member by MUST carry such an attestation too; that
-attestation identifies its holder, and VTI-CRD-052's rules on ephemeral signing
-and unlinked sending do not govern it. A VTC MUST keep one registration per tag
-across identified and persona registrations, so that one member holds at most
-one registration however they sign. A member's agent MUST NOT make, for one
-event, attestations for both an identified and a persona registration of its
-principal, since the shared tag would link the persona to the member. The
-roster and the hosts MUST then show the persona identifier and never the
-member.
+member by — with an attestation as VTI-EVT-213 describes it. Where the community
+offers persona registration (VTI-EVT-212), on publishing such an event a VTC
+MUST assign it a scope identity used for that event alone and advertise it with
+the event, as VTI-EVT-213 does for an `anonymous` event, so that a registrant's
+agent finds it there. VTI-EVT-217's floor governs `anonymous` events alone and
+does not bar publishing such an event. Every registration on an event so
+advertised that is signed by the identifier a member is a member by MUST carry
+such an attestation too; that attestation identifies its holder, and
+VTI-CRD-052's rules on ephemeral signing and unlinked sending do not govern it.
+A VTC MUST keep one registration per tag across identified and persona
+registrations, so that one member holds at most one registration however they
+sign. A member's agent MUST NOT make, for one event, attestations for both an
+identified and a persona registration of its principal, since the shared tag
+would link the persona to the member. The roster and the hosts MUST then show
+the persona identifier and never the member.
 
 **VTI-EVT-231** — An event MAY require identified registration, fixed when it is
 published; a VTC MUST then refuse a persona registration. A meeting whose quorum
@@ -1093,7 +1096,9 @@ registrar, with every check the registrar makes; its roll MUST be roll rule
 `listed`, naming the members present at opening as the roll call then stands; its
 voting MUST open at once and close no later than the meeting's end; and it MUST be
 non-binding — a binding decision is an election created on its own, under
-VTI-VOT-081. A VTC MUST record the motion naming the election before creating the
+VTI-VOT-081. Where too few members are present for the community's crowd floor,
+whoever opens the motion MAY choose to hold it as a small group vote, under
+VTI-VOT-067. A VTC MUST record the motion naming the election before creating the
 election, and MUST NOT copy the election's state onto the motion. A VTC MUST
 refuse to open a motion at a meeting whose roster is `hidden` or `anonymous`,
 because its roll would show those present to every party it lists

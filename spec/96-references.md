@@ -106,6 +106,13 @@ their current versions before this specification leaves Working Draft.
   required by VTI-OPS-001 published in its registry at <https://trusttasks.org/>.
   <https://github.com/trustoverip/dtgwg-trust-tasks-spec>
 - [DIDCOMM] *DIDComm Messaging v2.*
+- [RFC9180] *Hybrid Public Key Encryption*, RFC 9180, IRTF CFRG — the
+  authenticated modes and the `AuthEncap` / `AuthDecap` interface a KEM must
+  offer to support them (VTI-KEY-152). <https://www.rfc-editor.org/rfc/rfc9180>
+- [HPKE-PQ] *Post-Quantum and Post-Quantum/Traditional Hybrid Algorithms for
+  HPKE* (`draft-ietf-hpke-pq`), Internet-Draft — states that ML-KEM and the
+  hybrid KEMs do not support HPKE's authenticated modes (VTI-KEY-152). Cited at
+  version -05. <https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/>
 - [TSP] *Trust Spanning Protocol (TSP) Specification*, Release 1.0, Trust Over
   IP Foundation — the protocol every TSP binding and TSP-transported message in
   this specification refers to. <https://doi.org/10.5281/zenodo.24987936>
