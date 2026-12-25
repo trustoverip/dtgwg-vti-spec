@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-25T14:04:06.923Z"
+      "lastUpdated": "2026-12-25T14:07:53.834Z"
     }
   ]
 };</script>
@@ -19084,6 +19084,12 @@ different thing from a requirement that is met.</p>
 <td>Implement: lowering is consent-gated at the current threshold; raising stays immediate</td>
 </tr>
 <tr>
+<td>VTI-VTC-055, VTI-ACL-074 – VTI-ACL-079 <em>(observed, 2026-12-24)</em></td>
+<td>When the entry that wrote another entry, an appointment or a group grant departs, each dependant is transferred to an eligible adopter or suspended, and a suspended dependant confers nothing</td>
+<td>At one community node, entries, appointments and group grants record their writer by DID, not by the writing entry, and removing, expiring or withdrawing an entry leaves what it wrote standing; an appointment’s appointer is reviewed only on loss of covering authority, by a review-deadline sweep</td>
+<td>Record each writer, appointer and binder by entry identifier; run the same departure on the community’s entry removal, expiry and withdrawal; gate a suspended entry, appointment or grant out of every authority check; and serve the list and re-establish operations for suspended dependants</td>
+</tr>
+<tr>
 <td>VTI-VTC-022, VTI-APV-018 <em>(observed)</em></td>
 <td>Community policy cannot confer authority, and authority-conferring changes take another party’s consent</td>
 <td>At one community node any administrator, including one scoped to contexts, may replace the policy for role changes and removals — including the default rule that refuses removing an administrator</td>
@@ -19922,8 +19928,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-25T14:04:06.448Z">
-                            Generated: 2026-12-25T14:04:06.448Z
+                        <time class="timestamp" datetime="2026-12-25T14:07:53.378Z">
+                            Generated: 2026-12-25T14:07:53.378Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
