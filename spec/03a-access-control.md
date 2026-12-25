@@ -612,8 +612,10 @@ still entitled to have written it, or to stop working until one does.
 
 **VTI-ACL-074** — A **departure** is the removal of an entry by the node's
 revoke operation, including every removal made by a sweep (VTI-ACL-081), its
-lapse at its expiry or `claimBy` deadline, or its withdrawal under
-VTI-ACL-078. A rotation (VTI-CLT-025) is not a departure: it moves the entry
+lapse at its expiry or `claimBy` deadline, its withdrawal under VTI-ACL-078, or
+any other removal of the entry by the node, such as its removal because the
+context it was scoped to, or the identity it was held for, was deleted, or the
+replacement of a provisioning entry by the entry it is rolled over to. A rotation (VTI-CLT-025) is not a departure: it moves the entry
 to a new subject, and everything that depends on the entry moves with it.
 Removing `service-owner` from an entry is a departure for the dependants it
 wrote under that capability (VTI-CTX-045 item 2). The
@@ -646,7 +648,10 @@ departure, the node MUST either:
 
 A node that cannot record the transfer or suspension of every dependant MUST
 NOT remove the entry. A departure by lapse or by withdrawal, which no caller
-directs, MUST suspend every dependant.
+directs, MUST suspend every dependant. A departure by any other removal that is
+not the revoke operation, or by the removal of `service-owner` (VTI-CTX-045
+item 2), MUST transfer a dependant only to an adopting entry that the removing
+operation itself names, and MUST suspend every other.
 
 **VTI-ACL-076** — A node MUST refuse the revoke operation on an entry that has
 dependants unless the request states their disposition: an adopting entry, or
@@ -667,7 +672,7 @@ the dependant in any axis. A dependant that was not re-established is restored
 only by being written anew.
 
 **VTI-ACL-078** — A node MUST disclose each suspended dependant, with the
-departed entry and its deadline, to every administrator whose act scope covers
+departed entry, how it departed and its deadline, to every administrator whose act scope covers
 it (VTI-ACL-009), and MUST withdraw it if it is not re-established within a
 review period the node states. A node SHOULD NOT state a review period longer
 than thirty days. Withdrawing a suspended dependant removes it, or its
@@ -740,8 +745,8 @@ A **revocation** is the removal of an entry by the node's revoke operation
 VTI-ACL-081. The following are removals but not revocations: the move of an entry
 to a new subject by a rotation (VTI-CLT-025), the lapse of an entry at its
 expiry or `claimBy` deadline, the withdrawal of a suspended dependant
-(VTI-ACL-078), the removal of an entry because the context it was scoped to was
-deleted, and a node undoing its own write of an entry that it could not
+(VTI-ACL-078), the removal of an entry because the context it was scoped to, or the identity
+it was held for, was deleted, and a node undoing its own write of an entry that it could not
 complete. Narrowing an entry is not a revocation.
 
 **VTI-ACL-083** — A node that removes an entry by revocation MUST, in the same
