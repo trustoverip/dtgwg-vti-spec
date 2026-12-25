@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-24T20:11:58.762Z"
+      "lastUpdated": "2026-12-25T04:25:23.107Z"
     }
   ]
 };</script>
@@ -19135,6 +19135,12 @@ and are archived in <code>DIVERGENCES_CLOSED.md</code>).</p>
 <td>Refuse enrolment on a VTA’s, VTC’s, VTN’s or integration’s identity; bind the method to <code>authenticator</code> in <code>keyRoles</code> on a person’s persona DID (VTI-KEY-191)</td>
 </tr>
 <tr>
+<td>VTI-KEY-236 <em>(observed, 2026-12-25)</em></td>
+<td>A removed <code>messaging</code> key held for its holder of record is destroyed, and <code>did.keys.destroy</code> audited, when its <code>holdUntil</code> passes ([TRUST-TASKS] <code>vta/dids/keys/retire</code> 1.5, Conformance item 4)</td>
+<td>The agent records the hold at publication and releases the key, for decryption only, to the holders of record named in it until <code>holdUntil</code>; every other door refuses it. When <code>holdUntil</code> passes the release stops, the key is reported <code>retired</code>, and the hold record is swept, but the key is not destroyed and no <code>did.keys.destroy</code> is recorded: a seed-derived key is a function of the seed and its derivation path, so it is permanently retired at its key record and path instead (the VTI-KEY-120 row)</td>
+<td>Audit the hold’s end when it is swept, and align [TRUST-TASKS] <code>vta/dids/keys/retire</code> 1.5 with VTI-KEY-125 so a seed-derived held key is reported retired rather than destroyed</td>
+</tr>
+<tr>
 <td>VTI-KEY-180 – VTI-KEY-183 <em>(observed, 2026-12-13; narrowed from open)</em></td>
 <td>Key-role changes need a step-up bound to a VTA-computed preview, a quorum to replace the recovery commitment, never a quorum to revoke; only the approver’s own evidence counts</td>
 <td>The key-role operations exist for level-2 identities (VTI-KEY-120 row). Every change they make — a creation, a raise, and adding, rotating or retiring a key of any role or updating the identity — is held for a step-up bound to a preview the agent computed and stored; a session elevation never satisfies it, and the apply is of the previewed plan only (VTI-KEY-180). An approval counts only if it is the initiator’s own, and no key of the identity being changed nor any of the node’s own identities is accepted as an approver (VTI-KEY-183). The agent now serves the approve-response version in which a passkey assertion by the approver is evidence on its own and a delegated key’s proof never counts. No second approver is ever counted: the quorum VTI-KEY-181 recommends for adding, rotating or retiring an <code>attestation</code> key and for rotating a routine update key is not asked for, and the changes for which it is a MUST — replacing a lost recovery commitment and raising an identity to level 3 — are refused, as is every change at level 3. Revocation for compromise, which must need no more than one approval and must not be blocked by a change in flight (VTI-KEY-182), is in progress. The earlier operations that change a level-1 identity take no step-up bound to a preview, and refuse every key-role identity</td>
@@ -19827,15 +19833,15 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 </div>
             </div>
             <hr id="external-ref-changes-divider" style="display: none;">
-            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 24 December 2026</p>
+            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 25 December 2026</p>
             <!-- Build Information Section -->
             <div class="ps-3 pe-3">
                 <p class="mb-2 fw-bold">Build Information:</p>
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-24T20:11:58.387Z">
-                            Generated: 2026-12-24T20:11:58.387Z
+                        <time class="timestamp" datetime="2026-12-25T04:25:22.743Z">
+                            Generated: 2026-12-25T04:25:22.743Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
