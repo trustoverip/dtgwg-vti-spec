@@ -614,7 +614,9 @@ still entitled to have written it, or to stop working until one does.
 revoke operation, including every removal made by a sweep (VTI-ACL-081), its
 lapse at its expiry or `claimBy` deadline, or its withdrawal under
 VTI-ACL-078. A rotation (VTI-CLT-025) is not a departure: it moves the entry
-to a new subject, and everything that depends on the entry moves with it. The
+to a new subject, and everything that depends on the entry moves with it.
+Removing `service-owner` from an entry is a departure for the dependants it
+wrote under that capability (VTI-CTX-045 item 2). The
 **dependants** of a departing entry are every entry it wrote or names as
 delegator (VTI-ACL-071), every appointment or group binding naming it as
 appointer or delegator (VTI-VTC-053, VTI-DIR-102), and every record by which
@@ -631,7 +633,9 @@ departure, the node MUST either:
 
 1. **transfer** the dependant to an **adopting entry**: a live entry, other
    than the departing one and other than the dependant itself, that holds an
-   administrative role and could itself write the dependant at that moment
+   administrative role — or, for a dependant whose reach lies wholly within a
+   service, is a service owner of that service whose reach covers it
+   (VTI-CTX-040, VTI-CTX-041) — and could itself write the dependant at that moment
    under VTI-ACL-052 and VTI-ACL-053 (and, for a delegation, VTI-ACL-071). The adopting entry becomes the dependant's
    writer, delegator, appointer, creator or owner in place of the departing
    entry. A transfer MUST NOT otherwise change the dependant; or

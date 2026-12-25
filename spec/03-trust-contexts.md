@@ -816,9 +816,10 @@ strict descendant of the context the writer's own act scope names. Such a
 delegation:
 
 1. MUST meet VTI-ACL-053 and VTI-ACL-071 to VTI-ACL-073: it holds no
-   authority its writer does not hold, it lapses when its writer's entry is no
-   longer live or loses that authority, and it is narrower than its writer in
-   every axis;
+   authority its writer does not hold, and it is narrower than its writer in
+   every axis; where its writer departs, or loses the authority it was written
+   under, it is transferred or suspended (VTI-ACL-075, VTI-CTX-045 item 2) and
+   confers nothing on the departed writer's authority;
 2. MAY carry `service-owner`, `context-did-create` (VTI-CTX-043),
    `context-messaging-release` (VTI-CTX-044) or `context-secrets-release`
    where the writer holds it, without the unrestricted act authority that
@@ -888,10 +889,14 @@ entry's reach by VTI-CTX-040 and is otherwise unchanged.
    each DID whose keys it releases, separately for each DID (VTI-CTX-035), and
    MUST remove that record when the context is deleted, as when the capability
    or the entry is removed (VTI-CTX-032);
-2. removing `service-owner` from an entry, or the entry, ends every delegation
-   written under it (VTI-ACL-071); the node SHOULD then alert its
-   administrators, naming every DID whose keys any entry of the service took,
-   and recommend rotating those keys; and
+2. removing `service-owner` from an entry, or removing the entry, is a
+   departure (VTI-ACL-074) for every entry written under it: each is
+   transferred to an adopting entry or suspended, as VTI-ACL-075 to
+   VTI-ACL-078 provide, and never left standing on the removed authority; an
+   adopting entry may be another service owner of the same service whose
+   reach covers the dependant (VTI-ACL-075 item 1). The node SHOULD then alert
+   its administrators, naming every DID whose keys any entry of the service
+   took, and recommend rotating those keys; and
 3. before a grant of `service-owner`, or of `context-messaging-release` or
    `context-secrets-release` to a service owner, the node MUST show the
    granter that the capability
@@ -911,7 +916,12 @@ reach is its own context and what lies beneath, so no sub-service reaches a
 sibling's keys or its owner's, and no service reaches another's. Expressing a
 sub-service as a delegation reuses what the access control model already
 guarantees of delegations: it can never be wider than the entry that wrote it,
-and it falls with that entry.
+and it never stands on that entry's authority once the entry has gone. When the
+service owner's entry is replaced, its sub-services follow the departure rules
+every other dependant follows (VTI-ACL-074 to VTI-ACL-078): another service
+owner of the same service can adopt them in the same operation, so replacing a
+service's entry does not take every connection point down, and those not
+adopted are suspended rather than left on the departed entry's word.
 
 The service owner is not an administrator, and holds no `key-export`, because
 it is the process that runs unattended and faces the network; the reasons
