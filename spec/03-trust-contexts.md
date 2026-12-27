@@ -849,6 +849,14 @@ addition to what VTI-CTX-028 allows, only where:
 4. the operation is audited as setting a primary DID, naming the entry, the
    context and the identity.
 
+The grant or delegation of `context-did-create` is itself the approval of such
+a creation at key assurance level 2, and the node need not ask for the step-up
+VTI-KEY-180 recommends there, provided that, when it begins to apply the
+creation, the context has no primary DID and the grant or delegation still
+stands. No other step-up is affected: creating a level-3 identity and raising an
+identity's level require one as VTI-KEY-180 provides, and an approval rule
+(VTI-APV-001) or an entry's own step-up requirement (VTI-APV-026) still applies.
+
 Changing or clearing that primary DID once set, and deactivating the identity,
 remain acts of administrative authority, as VTI-CTX-028 provides for any
 primary DID.
@@ -950,8 +958,10 @@ ask an administrator to name each connection point would not be able to open
 one unattended. So an entry may give a context in its reach a durable DID where
 the grant or delegation it acts under says so, but only a new identity the node
 creates and remains the key owner of, so that every key a release hands out can
-be rotated. A `did:key` primary DID set under VTI-CTX-028 stays unreleasable,
-because its key cannot be rotated.
+be rotated. A step-up at each creation would need someone there to answer it;
+the person who made the grant has already approved these creations. A `did:key`
+primary DID set under VTI-CTX-028 stays unreleasable, because its key cannot be
+rotated.
 
 *Rationale for VTI-CTX-044 and VTI-CTX-045.* Decrypting each message through the
 VTA is not practical at the rate a service receives traffic; signing through it
