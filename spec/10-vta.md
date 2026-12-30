@@ -136,8 +136,13 @@ as the room's own authority establishes that owner, and MUST NOT decide who may
 retire a room from who created its identity. It MUST refuse when it does not
 hold the room's keys, and MUST answer a repeated request with the outcome of the
 first. Retiring a room MUST NOT require authority to delete identifiers in the
-room's trust context, and withdrawing the VTA's record of the retired identity
-remains an administrator's act.
+room's trust context, where the VTA's own records show that the identity was
+made for a room and it serves no other purpose there. Where they do not show
+it, or the identity is also the DID of a trust context or the VTA's own, or an
+access-control entry names it, a VTA MUST require the authority that
+deactivating that identifier otherwise needs, as well as the room's.
+Withdrawing the VTA's record of the retired identity remains an administrator's
+act.
 
 *Rationale for VTI-VTA-021.* A room's ownership can move — handed over, or
 claimed by a nominated successor — so the party that minted its identity is not
@@ -147,6 +152,10 @@ room, under the community's own governance, VTI-APV-025) and carried out by the
 custodian of its keys as one step, so that no caller sequences key operations it
 cannot finish. Deleting the identity instead would make it unresolvable, which is
 what VTI-KEY-064 forbids.
+Whether an identity is a room's is stated by the room's authority chain, which
+the identity's own keys can sign. That alone must not end an identity that
+others rely on for something else, so the VTA looks at its own record of what
+the identity was made for.
 
 ### Provisioning integrations
 
