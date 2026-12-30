@@ -418,6 +418,15 @@ entry changes, while one that has taken the key keeps it — and so no role but
 audience-bound room presentation without holding the generic oracle, and can
 index a room without being able to read it.
 
+A grant of `sign` is not a grant of `sign-sshsig`, and neither includes the
+other. An agent signs what is asked of it under `sign` behind a fixed frame, so
+that grant cannot yield an SSHSIG signature, and accepting it for one would
+silently widen every existing `sign` grant into the capability the frame exists
+to withhold. An agent SHOULD NOT accept `sign` where `sign-sshsig` gates an
+operation, and SHOULD require `sign-sshsig`. An agent that accepts `sign` there
+today MAY keep doing so for a transition period, while the entries concerned are
+granted `sign-sshsig` ([TRUST-TASKS] `keys/sign-sshsig`, *Authorization*).
+
 #### C.3 Community capabilities and roles
 
 A community expresses its administration in the same model (VTI-VTC-020). The
