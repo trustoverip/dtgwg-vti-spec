@@ -198,7 +198,15 @@ holder as what it is, once it is published ([TRUST-TASKS]
 that left the document and, for one that now names another key, the public key it
 named before. It MUST NOT present the change as a retirement the holder switched
 for, or as a revocation for compromise. The removal does not wait for the holder's
-answer, and the VTA MUST audit a holder it could not tell.
+answer, and the VTA MUST audit a holder it could not tell, which is one that has not
+answered by the time the notice states. The holder MUST act on the keys and states of
+a bundle that is not older than the notice, and not on the notice alone: it uses a key
+the notice names as that bundle says, and stops using and destroys one the bundle does
+not carry, comparing keys by public key. From an older bundle it MUST load nothing and
+because of it destroy nothing, and it fetches again. Where it obtains no such bundle in
+the time the notice states, it MUST stop using a key the notice names only if the
+identity's document, freshly resolved, does not list that key, MUST NOT destroy it, and
+MUST report this to its operator.
 
 **VTI-VTA-064** — A component that installs re-delivered key material into an
 already configured holder MUST change the holder's key material and nothing else.
@@ -221,7 +229,11 @@ others is true of it. A retirement notice follows a switch the holder made, and 
 holder that reads "revoked for compromise" destroys keys it may still need for messages
 already under way, and doubts signatures that are good. The key identifier alone is not
 enough either: where it stays and its key changes, only the former public key tells the
-holder which key it must stop using.
+holder which key it must stop using. The notice can be repeated late, when a named key
+is in use again, so the bundle decides and not the notice. Where no bundle can be had,
+the document decides: a repeated notice then cannot stop a service whose keys are still
+listed, and a key that was taken out, perhaps because a leak was suspected, does not stay
+in use because the VTA cannot be reached.
 
 **VTI-VTA-034** — A VTA that implements the optional `did:scid:vh:1` profile
 (VTI-KEY-003) MUST let its operator configure the canonical identifier form in
