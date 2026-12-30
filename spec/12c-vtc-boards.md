@@ -235,8 +235,8 @@ board shows of an election while voting is open MUST be limited to the
 election's identifier, its stage, its crowd floor, that it is a small group vote
 where it is one (VTI-VOT-067), and, where its board is public (VTI-VOT-052), the
 number of ballots on it. Where an election will never have a result, because too
-few tickets were issued (VTI-VOT-066) or too few ballots cast (VTI-VOT-065), the
-board MUST say so once that is settled, and MUST NOT say how many tickets were
+few tickets were issued (VTI-VOT-066) or the ballots admitted by close carry too few
+distinct tags (VTI-VOT-065), the board MUST say so once that is settled, and MUST NOT say how many tickets were
 issued. A board SHOULD NOT show a running count of choices while voting is open,
 even where the ballot box's board would let anyone compute one.
 
