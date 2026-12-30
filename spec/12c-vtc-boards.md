@@ -238,7 +238,7 @@ number of ballots on it. Where an election will never have a result, because too
 few tickets were issued (VTI-VOT-066) or the ballots admitted by close carry too
 few distinct tags (VTI-VOT-065), the board MUST say so once that is settled, and
 MUST NOT say how many tickets were issued. In a small group vote, whose crowd
-floor is 2, that reason tells a member who took a ticket that nobody else did.
+floor is 2, the first of these reasons tells a member who took a ticket that nobody else did.
 The board MUST NOT say more than the reason. A board SHOULD NOT show a running
 count of choices while voting is open, even where the ballot box's board would
 let anyone compute one.
