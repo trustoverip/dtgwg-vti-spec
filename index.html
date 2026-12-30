@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-26T14:29:56.188Z"
+      "lastUpdated": "2026-12-30T14:47:28.182Z"
     }
   ]
 };</script>
@@ -18239,6 +18239,14 @@ entry changes, while one that has taken the key keeps it — and so no role but
 <code>sign</code>, and from each other, so that an agent can obtain a scoped,
 audience-bound room presentation without holding the generic oracle, and can
 index a room without being able to read it.</p>
+<p>A grant of <code>sign</code> is not a grant of <code>sign-sshsig</code>, and neither includes the
+other. An agent signs what is asked of it under <code>sign</code> behind a fixed frame, so
+that grant cannot yield an SSHSIG signature, and accepting it for one would
+silently widen every existing <code>sign</code> grant into the capability the frame exists
+to withhold. An agent SHOULD NOT accept <code>sign</code> where <code>sign-sshsig</code> gates an
+operation, and SHOULD require <code>sign-sshsig</code>. An agent that accepts <code>sign</code> there
+today MAY keep doing so for a transition period, while the entries concerned are
+granted <code>sign-sshsig</code> ([TRUST-TASKS] <code>keys/sign-sshsig</code>, <em>Authorization</em>).</p>
 <h4 id="c.3-community-capabilities-and-roles" tabindex="-1"><a class="toc-anchor d-print-none" href="#c.3-community-capabilities-and-roles">§</a> C.3 Community capabilities and roles</h4>
 <p>A community expresses its administration in the same model (VTI-VTC-020). The
 registry below is proposed for the community node; a capability marked
@@ -19920,15 +19928,15 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 </div>
             </div>
             <hr id="external-ref-changes-divider" style="display: none;">
-            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 26 December 2026</p>
+            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 30 December 2026</p>
             <!-- Build Information Section -->
             <div class="ps-3 pe-3">
                 <p class="mb-2 fw-bold">Build Information:</p>
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-26T14:29:55.677Z">
-                            Generated: 2026-12-26T14:29:55.677Z
+                        <time class="timestamp" datetime="2026-12-30T14:47:27.722Z">
+                            Generated: 2026-12-30T14:47:27.722Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
