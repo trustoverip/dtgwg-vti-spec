@@ -256,6 +256,17 @@ selected idea in a slot of the board's timetable. The decision MUST record the
 result it was made with: the election's identifier and the board head the result
 was computed from (VTI-VOT-070), and whether that result was certified
 (VTI-VOT-071).
+Where it is settled that the election will never have a result (VTI-BRD-033), a
+facilitator MAY record the idea as **not selected**, and MUST NOT record it as
+**selected**. A VTC MUST refuse this before it is settled, and MUST NOT do it by
+itself. The decision MUST record, in place of the result, why there is none, and the
+board MUST go on saying so. The same thing MAY be proposed again as a new idea while
+proposals are open (VTI-BRD-010).
+
+*Rationale for VTI-BRD-040.* An idea whose vote drew too few tickets would otherwise
+stay open for good, with nothing left to wait for. Whether to close it is a
+facilitator's decision, like every other on the board. Nobody can call it selected,
+since no result supports that.
 
 **VTI-BRD-041** — A board MUST show the result of a tallied idea's election beside
 the facilitator's decision, so that a member can see any decision that departs
@@ -311,7 +322,7 @@ closing, archiving and deletion of a board, for each election closing a board
 closed or cancelled, for each change to the tombstone retention, and for removing
 a deleted board's tombstones; for appointing a facilitator, for an appointment's
 removal, review and withdrawal; for accepting, declining, merging and
-selecting an idea and moving one back to proposed; and for hiding a note. An
+selecting an idea, recording one as not selected, and moving one back to proposed; and for hiding a note. An
 audit record MUST name an idea or note by reference and MUST NOT carry its text.
 An audit record MUST NOT pair a party with any election's ticket or ballot
 (VTI-VOT-100).
