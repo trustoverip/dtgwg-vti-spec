@@ -202,25 +202,32 @@ and the VTA MUST audit a holder it could not tell, which is one that has not ans
 by the time the notice states. The holder MUST act on the keys and states of a bundle
 that is neither older than the notice nor incomplete, and not on the notice alone: it
 uses a key the notice names as that bundle says, and stops using and destroys one the
-bundle does not carry, comparing keys by public key. A bundle is incomplete if after
-it the holder would have no key for a use the identity's current document lists for
-it. From an older or incomplete bundle it MUST load nothing and because of it destroy
-nothing, and it fetches again. Where it obtains no such bundle in the time the notice
-states, it MUST stop using a key the notice names only if the identity's document,
-freshly resolved, does not list that key, MUST NOT destroy it, and MUST report this to
-its operator.
+bundle does not carry, comparing keys by public key. From an older bundle it MUST load
+nothing and because of it destroy nothing, and it fetches again. Where it obtains no
+such bundle in the time the notice states, it MUST stop using a key the notice names
+only if the identity's document, freshly resolved, does not list that key, MUST NOT
+destroy it, and MUST report this to its operator.
+On every fetch, whatever caused it, the holder MUST test whether the bundle is
+incomplete, as [TRUST-TASKS] `vta/contexts/secrets` 2.0 defines it: it lacks a key the
+holder would destroy because of it, although the identity's document, freshly resolved,
+still lists that key and does not mark it revoked, or cannot be resolved. The holder MUST NOT destroy a key because of an
+incomplete bundle or count it as loaded, MUST report it to its operator, and fetches
+again. An incomplete bundle MUST NOT keep in use a key that a verified notice of a
+revocation names or that the identity's document marks revoked.
 
 **VTI-VTA-073** — Where a VTA has told a holder of keys that are gone already — keys
 revoked for compromise, removed or replaced on an acknowledgement (VTI-KEY-233), or
-removed by a move back to the `classical` posture — it MUST keep the notice open, and
-record an answer whenever it arrives, for 90 days from the time it opened the notice,
-which it does once the change is published. After that it MUST end the notice, MUST NOT
-send it again, and MUST audit that the holder never confirmed, without stating whether
-the holder still has the keys. The end MUST NOT change the state of any key, and the
-holder's next fetch MUST still bring it up to date. This requirement does not apply to a
-planned change that waits for the holder to load a new key, to switch to it, or to
-confirm a retirement after its own switch: such a change does not end for want of an
-answer.
+removed by a move back to the `classical` posture — it MUST keep the notice open until
+every holder has answered, an administrator has closed it by an audited confirmation,
+or 90 days have passed since it opened the notice, which it does once the change is
+published. Within the 90 days it MUST record an answer whenever it arrives, beside an
+administrator's confirmation if there is one. When they have passed without an answer
+or a confirmation, it MUST end the notice, MUST NOT send it again, and MUST audit that
+the holder never confirmed, without stating whether the holder still has the keys. The
+end MUST NOT change the state of any key, and the holder's next fetch MUST still bring
+it up to date. This requirement does not apply to a planned change that waits for the
+holder to load a new key, to switch to it, or to confirm a retirement after its own
+switch: such a change does not end for want of an answer.
 
 **VTI-VTA-064** — A component that installs re-delivered key material into an
 already configured holder MUST change the holder's key material and nothing else.
