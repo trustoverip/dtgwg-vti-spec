@@ -242,13 +242,14 @@ only from the holder of record of a key of that identity, and only for that iden
 and MUST refuse every other party alike, whether or not it has the identity. A request
 MUST NOT cause any key to be generated, delivered, published or removed, and MUST NOT
 count towards an approval: an administrator answers it with a rotation of their own,
-approved as every rotation is, or declines it. Neither the holder that asked nor a
-party whose access it granted, directly or through others, may answer it or take part
-in approving that rotation, whatever its access allows. The VTA MUST keep at most one
-waiting request for an identity, MUST let it lapse, and MUST accept no other for a time
-after one lapsed or was declined. It MUST show what the holder wrote as the holder's own
-unverified words. It MUST NOT report a request as answered by a rotation that was ended
-before its new keys were published.
+approved as every rotation is, or declines it. Neither the holder that asked nor a party
+whose access it granted, directly or through others, may answer it or take part in
+approving that rotation, whatever its access allows. The VTA MUST keep at most one open
+request for an identity, which is one that waits or that can wait again because its
+rotation is not published yet. It MUST let a waiting request lapse, and MUST accept no
+other for a time after one lapsed or was declined. It MUST show what the holder wrote as
+the holder's own unverified words. It MUST NOT report a request as answered by a
+rotation that was ended before its new keys were published.
 
 *Rationale for VTI-VTA-063 and VTI-VTA-064.* Provisioning was written as a one-off:
 deliver the keys, and the holder holds them. Keys change, and the holder that
