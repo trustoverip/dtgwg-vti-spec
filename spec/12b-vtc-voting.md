@@ -727,11 +727,12 @@ every requirement of this chapter, with these differences:
    request a ticket until the member has confirmed, for that election, that they
    have been told.
 5. A VTC MUST identify the election as a small group vote wherever it shows the
-   election or its result, and in the certification of the result. An answer in an
-   earlier version of a task, which has no member to say so, MUST still show the
-   election and not leave it out. A VTC MUST NOT give a member the manifest of
-   a small group vote in an answer that cannot say that it is one, so that item 4
-   holds whichever version the member's client uses.
+   election or its result, and in the certification of the result. An earlier
+   version of a task may have no member to say so. Where a VTC serves one whose
+   answer does not carry the manifest, such as a list, it MUST still show the
+   election there and not leave it out. Where the answer carries the manifest,
+   the VTC MUST refuse the request for a small group vote, so that item 4 holds
+   whichever version the member's client uses.
 
 Whether an election is a small group vote cannot change once it is registered
 (VTI-VOT-013). An election that is not one, and whose roll falls below the
