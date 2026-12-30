@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-30T17:56:45.741Z"
+      "lastUpdated": "2026-12-30T22:01:07.431Z"
     }
   ]
 };</script>
@@ -1979,6 +1979,13 @@ in its <code>keyAgreement</code> is the X25519 form of a signing key; and</li>
 <li>the operation is audited as setting a primary DID, naming the entry, the
 context and the identity.</li>
 </ol>
+<p>The grant or delegation of <code>context-did-create</code> is itself the approval of such
+a creation at key assurance level 2, and the node need not ask for the step-up
+VTI-KEY-180 recommends there, provided that, when it begins to apply the
+creation, the context has no primary DID and the grant or delegation still
+stands. No other step-up is affected: creating a level-3 identity and raising an
+identity’s level require one as VTI-KEY-180 provides, and an approval rule
+(VTI-APV-001) or an entry’s own step-up requirement (VTI-APV-026) still applies.</p>
 <p>Changing or clearing that primary DID once set, and deactivating the identity,
 remain acts of administrative authority, as VTI-CTX-028 provides for any
 primary DID.</p>
@@ -2075,8 +2082,10 @@ ask an administrator to name each connection point would not be able to open
 one unattended. So an entry may give a context in its reach a durable DID where
 the grant or delegation it acts under says so, but only a new identity the node
 creates and remains the key owner of, so that every key a release hands out can
-be rotated. A <code>did:key</code> primary DID set under VTI-CTX-028 stays unreleasable,
-because its key cannot be rotated.</p>
+be rotated. A step-up at each creation would need someone there to answer it;
+the person who made the grant has already approved these creations. A <code>did:key</code>
+primary DID set under VTI-CTX-028 stays unreleasable, because its key cannot be
+rotated.</p>
 <p><em>Rationale for VTI-CTX-044 and VTI-CTX-045.</em> Decrypting each message through the
 VTA is not practical at the rate a service receives traffic; signing through it
 can be, and VTI-VTA-002 keeps signing there. Releasing only <code>messaging</code> keys
@@ -5405,7 +5414,8 @@ identity’s level (VTI-KEY-147), before adding, rotating, retiring or revoking
 an <code>attestation</code> or <code>update</code> key, before replacing a recovery commitment,
 before altering the witness set or lowering the witness threshold of a level-3
 identity, and before a recovery under VTI-KEY-117. It SHOULD require one before
-creating a level-2 identity. A session elevation MUST NOT satisfy it, and the
+creating a level-2 identity, except where VTI-CTX-043 makes a grant the
+approval of that creation. A session elevation MUST NOT satisfy it, and the
 VTA MUST apply exactly the previewed change or nothing.</p>
 <p><strong>VTI-KEY-181</strong> — A recovery commitment MUST be replaced, and a level-3
 identity’s witness set altered or witness threshold lowered, by an entry
@@ -19245,9 +19255,9 @@ and are archived in <code>DIVERGENCES_CLOSED.md</code>).</p>
 <td>Audit the hold’s end when it is swept, and align [TRUST-TASKS] <code>vta/dids/keys/retire</code> 1.5 with VTI-KEY-125 so a seed-derived held key is reported retired rather than destroyed</td>
 </tr>
 <tr>
-<td>VTI-KEY-180 – VTI-KEY-183 <em>(observed, 2026-12-13; narrowed from open)</em></td>
-<td>Key-role changes need a step-up bound to a VTA-computed preview, a quorum to replace the recovery commitment, never a quorum to revoke; only the approver’s own evidence counts</td>
-<td>The key-role operations exist for level-2 identities (VTI-KEY-120 row). Every change they make — a creation, a raise, and adding, rotating or retiring a key of any role or updating the identity — is held for a step-up bound to a preview the agent computed and stored; a session elevation never satisfies it, and the apply is of the previewed plan only (VTI-KEY-180). An approval counts only if it is the initiator’s own, and no key of the identity being changed nor any of the node’s own identities is accepted as an approver (VTI-KEY-183). The agent now serves the approve-response version in which a passkey assertion by the approver is evidence on its own and a delegated key’s proof never counts. No second approver is ever counted: the quorum VTI-KEY-181 recommends for adding, rotating or retiring an <code>attestation</code> key and for rotating a routine update key is not asked for, and the changes for which it is a MUST — replacing a lost recovery commitment and raising an identity to level 3 — are refused, as is every change at level 3. Revocation for compromise, which must need no more than one approval and must not be blocked by a change in flight (VTI-KEY-182), is in progress. The earlier operations that change a level-1 identity take no step-up bound to a preview, and refuse every key-role identity</td>
+<td>VTI-KEY-180 – VTI-KEY-183 <em>(observed, 2026-12-13; narrowed from open; re-filed 2026-12-27)</em></td>
+<td>Key-role changes need a step-up bound to a VTA-computed preview (except a level-2 creation approved by a grant of <code>context-did-create</code>, VTI-CTX-043), a quorum to replace the recovery commitment, never a quorum to revoke; only the approver’s own evidence counts</td>
+<td>The key-role operations exist for level-2 identities (VTI-KEY-120 row). Every change they make — a creation other than one approved by such a grant, a raise, and adding, rotating or retiring a key of any role or updating the identity — is held for a step-up bound to a preview the agent computed and stored; a session elevation never satisfies it, and the apply is of the previewed plan only (VTI-KEY-180). An approval counts only if it is the initiator’s own, and no key of the identity being changed nor any of the node’s own identities is accepted as an approver (VTI-KEY-183). The agent now serves the approve-response version in which a passkey assertion by the approver is evidence on its own and a delegated key’s proof never counts. No second approver is ever counted: the quorum VTI-KEY-181 recommends for adding, rotating or retiring an <code>attestation</code> key and for rotating a routine update key is not asked for, and the changes for which it is a MUST — replacing a lost recovery commitment and raising an identity to level 3 — are refused, as is every change at level 3. Revocation for compromise, which must need no more than one approval and must not be blocked by a change in flight (VTI-KEY-182), is in progress. The earlier operations that change a level-1 identity take no step-up bound to a preview, and refuse every key-role identity</td>
 <td>Count a second approver where VTI-KEY-181 recommends one and two eligible approvers exist; implement the quorum for a lost recovery commitment and for a raise to level 3 together with level 3 itself. Release revocation for compromise with a single approval, never blocked by a change in flight, and within the context administrator’s authority for <code>attestation</code>, <code>operational</code> and <code>messaging</code> keys (VTI-KEY-182)</td>
 </tr>
 <tr>
@@ -19944,8 +19954,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-30T17:56:45.264Z">
-                            Generated: 2026-12-30T17:56:45.264Z
+                        <time class="timestamp" datetime="2026-12-30T22:01:06.894Z">
+                            Generated: 2026-12-30T22:01:06.894Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
