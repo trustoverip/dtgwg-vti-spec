@@ -196,17 +196,31 @@ acknowledgement (VTI-KEY-233) and not on the holder's switch MUST be told to the
 holder as what it is, once it is published ([TRUST-TASKS]
 `vta/contexts/secrets/changed`, `removed`). The notice MUST name each key identifier
 that left the document and, for one that now names another key, the public key it
-named before. It MUST NOT present the change as a retirement the holder switched
-for, or as a revocation for compromise. The removal does not wait for the holder's
-answer, and the VTA MUST audit a holder it could not tell, which is one that has not
-answered by the time the notice states. The holder MUST act on the keys and states of
-a bundle that is not older than the notice, and not on the notice alone: it uses a key
-the notice names as that bundle says, and stops using and destroys one the bundle does
-not carry, comparing keys by public key. From an older bundle it MUST load nothing and
-because of it destroy nothing, and it fetches again. Where it obtains no such bundle in
-the time the notice states, it MUST stop using a key the notice names only if the
-identity's document, freshly resolved, does not list that key, MUST NOT destroy it, and
-MUST report this to its operator.
+named before. It MUST NOT present the change as a retirement the holder switched for,
+or as a revocation for compromise. The removal does not wait for the holder's answer,
+and the VTA MUST audit a holder it could not tell, which is one that has not answered
+by the time the notice states. The holder MUST act on the keys and states of a bundle
+that is neither older than the notice nor incomplete, and not on the notice alone: it
+uses a key the notice names as that bundle says, and stops using and destroys one the
+bundle does not carry, comparing keys by public key. A bundle is incomplete if after
+it the holder would have no key for a use the identity's current document lists for
+it. From an older or incomplete bundle it MUST load nothing and because of it destroy
+nothing, and it fetches again. Where it obtains no such bundle in the time the notice
+states, it MUST stop using a key the notice names only if the identity's document,
+freshly resolved, does not list that key, MUST NOT destroy it, and MUST report this to
+its operator.
+
+**VTI-VTA-073** — Where a VTA has told a holder of keys that are gone already — keys
+revoked for compromise, removed or replaced on an acknowledgement (VTI-KEY-233), or
+removed by a move back to the `classical` posture — it MUST keep the notice open, and
+record an answer whenever it arrives, for 90 days from the time it opened the notice,
+which it does once the change is published. After that it MUST end the notice, MUST NOT
+send it again, and MUST audit that the holder never confirmed, without stating whether
+the holder still has the keys. The end MUST NOT change the state of any key, and the
+holder's next fetch MUST still bring it up to date. This requirement does not apply to a
+planned change that waits for the holder to load a new key, to switch to it, or to
+confirm a retirement after its own switch: such a change does not end for want of an
+answer.
 
 **VTI-VTA-064** — A component that installs re-delivered key material into an
 already configured holder MUST change the holder's key material and nothing else.
@@ -234,6 +248,12 @@ is in use again, so the bundle decides and not the notice. Where no bundle can b
 the document decides: a repeated notice then cannot stop a service whose keys are still
 listed, and a key that was taken out, perhaps because a leak was suspected, does not stay
 in use because the VTA cannot be reached.
+
+*Rationale for VTI-VTA-073.* A service that was taken down for good never answers, and
+a notice without an end would be sent to it for ever and hide the ones that matter. The
+keys are gone whether or not it answers, so the end costs nothing but the confirmation,
+and the audit log says that it is missing. A change that still waits to publish or to
+remove a key is different: ending the wait would cut a service off.
 
 **VTI-VTA-034** — A VTA that implements the optional `did:scid:vh:1` profile
 (VTI-KEY-003) MUST let its operator configure the canonical identifier form in
