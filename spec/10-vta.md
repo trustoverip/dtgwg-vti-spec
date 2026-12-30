@@ -191,6 +191,14 @@ The notice and the acknowledgement MUST travel over a channel that does not depe
 on the keys being changed, such as between the VTA and the holder's own VTA
 credential, and the notice MUST NOT carry private key material: the holder fetches
 the keys as VTI-VTA-030 requires.
+A removal, or a replacement under the same key identifier, that was published on an
+acknowledgement (VTI-KEY-233) and not on the holder's switch MUST be told to the
+holder as what it is, once it is published ([TRUST-TASKS]
+`vta/contexts/secrets/changed`, `removed`). The notice MUST name each key identifier
+that left the document and, for one that now names another key, the public key it
+named before. It MUST NOT present the change as a retirement the holder switched
+for, or as a revocation for compromise. The removal does not wait for the holder's
+answer, and the VTA MUST audit a holder it could not tell.
 
 **VTI-VTA-064** — A component that installs re-delivered key material into an
 already configured holder MUST change the holder's key material and nothing else.
@@ -207,6 +215,13 @@ flux. Re-delivery is how every such change, and every recovery from one, reaches
 the holder; a re-delivery that also rewrites the holder's configuration turns a key
 recovery into a silent change of its access control, as happened when a mediator
 re-installed its keys after a raise.
+
+A removal made on an acknowledgement needs a notice of its own because neither of the
+others is true of it. A retirement notice follows a switch the holder made, and a
+holder that reads "revoked for compromise" destroys keys it may still need for messages
+already under way, and doubts signatures that are good. The key identifier alone is not
+enough either: where it stays and its key changes, only the former public key tells the
+holder which key it must stop using.
 
 **VTI-VTA-034** — A VTA that implements the optional `did:scid:vh:1` profile
 (VTI-KEY-003) MUST let its operator configure the canonical identifier form in

@@ -531,7 +531,9 @@ operation, it MUST refuse that operation, where it would remove or replace a key
 holder of record holds, unless the request carries an explicit acknowledgement
 that the holder will lose the key; it MUST audit every use of that
 acknowledgement with the evidence of the holder it overrode, and MUST NOT accept it
-where VTI-KEY-230 or VTI-KEY-231 applies.
+where VTI-KEY-230 or VTI-KEY-231 applies. Once it has published a change made on
+that acknowledgement, it MUST tell each holder of a key the change removed or
+replaced, as VTI-VTA-063 requires for a removal without the holder's switch.
 
 **VTI-KEY-236** — A key retired by planned rotation, or revoked for compromise,
 MUST be refused for every use — signing, encryption and decryption alike — by
