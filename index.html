@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-30T14:47:28.182Z"
+      "lastUpdated": "2026-12-30T17:56:45.741Z"
     }
   ]
 };</script>
@@ -9931,8 +9931,13 @@ as the room’s own authority establishes that owner, and MUST NOT decide who ma
 retire a room from who created its identity. It MUST refuse when it does not
 hold the room’s keys, and MUST answer a repeated request with the outcome of the
 first. Retiring a room MUST NOT require authority to delete identifiers in the
-room’s trust context, and withdrawing the VTA’s record of the retired identity
-remains an administrator’s act.</p>
+room’s trust context, where the VTA’s own records show that the identity was
+made for a room and it serves no other purpose there. Where they do not show
+it, or the identity is also the DID of a trust context or the VTA’s own, or an
+access-control entry names it, a VTA MUST require the authority that
+deactivating that identifier otherwise needs, as well as the room’s.
+Withdrawing the VTA’s record of the retired identity remains an administrator’s
+act.</p>
 <p><em>Rationale for VTI-VTA-021.</em> A room’s ownership can move — handed over, or
 claimed by a nominated successor — so the party that minted its identity is not
 necessarily the one that may end it, and the room’s authority chain already says
@@ -9940,7 +9945,11 @@ who is. Ending a room is a room operation, decided by its owner (for a community
 room, under the community’s own governance, VTI-APV-025) and carried out by the
 custodian of its keys as one step, so that no caller sequences key operations it
 cannot finish. Deleting the identity instead would make it unresolvable, which is
-what VTI-KEY-064 forbids.</p>
+what VTI-KEY-064 forbids.
+Whether an identity is a room’s is stated by the room’s authority chain, which
+the identity’s own keys can sign. That alone must not end an identity that
+others rely on for something else, so the VTA looks at its own record of what
+the identity was made for.</p>
 <h3 id="provisioning-integrations" tabindex="-1"><a class="toc-anchor d-print-none" href="#provisioning-integrations">§</a> Provisioning integrations</h3>
 <p>A VTA provisions the identities of the infrastructure its principal depends on
 — mediators, hosts, agents — and hands each one its key material.</p>
@@ -19935,8 +19944,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-30T14:47:27.722Z">
-                            Generated: 2026-12-30T14:47:27.722Z
+                        <time class="timestamp" datetime="2026-12-30T17:56:45.264Z">
+                            Generated: 2026-12-30T17:56:45.264Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
