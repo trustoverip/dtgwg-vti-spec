@@ -188,7 +188,17 @@ refuse every other change to a registered election.
 **VTI-VOT-014** — A manifest MAY hold its texts — its title and description,
 and the text of its questions and options — outside the ballot box, registering
 only its projection without text with it (VTI-VOT-012). A board that is not
-public SHOULD do so.
+public SHOULD do so. Only a ballot box, a trustee and an auditor are given the
+projection in place of the manifest. A VTC MUST show a member the manifest with
+its texts, and a voter's agent MUST refuse to request a ticket or build a cast on
+a manifest that carries a digest in place of a text. A client MUST show the
+member each question and each option by its text, and MUST NOT show a key as if it
+were the text: where the manifest has no text for one, the client says so.
+
+*Rationale for VTI-VOT-014.* The two have one digest, so that the ballot box can
+check a registration without the texts. For the same reason the digest cannot tell
+a voter's agent that the texts were left out. A member is asked to vote on words,
+so the agent takes the words or nothing.
 
 **VTI-VOT-015** — A VTC MUST show an election — its manifest, or any part of
 it — and MUST confirm that the election exists, only to a party holding

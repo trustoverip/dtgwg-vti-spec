@@ -232,10 +232,13 @@ certify it, except by closing its board (VTI-BRD-006). An idea whose election is
 **VTI-BRD-033** — A board MUST NOT show, to anyone, whether a party took a ticket
 for, or cast a ballot in, an idea's election, and MUST NOT record either. What a
 board shows of an election while voting is open MUST be limited to the
-election's identifier, its stage, and, where its board is public (VTI-VOT-052),
-the number of ballots on it; a board SHOULD NOT show a running count of
-choices while voting is open, even where the ballot box's board would let anyone
-compute one.
+election's identifier, its stage, its crowd floor, that it is a small group vote
+where it is one (VTI-VOT-067), and, where its board is public (VTI-VOT-052), the
+number of ballots on it. Where an election will never have a result, because too
+few tickets were issued (VTI-VOT-066) or too few ballots cast (VTI-VOT-065), the
+board MUST say so once that is settled, and MUST NOT say how many tickets were
+issued. A board SHOULD NOT show a running count of choices while voting is open,
+even where the ballot box's board would let anyone compute one.
 
 **VTI-BRD-034** — Where a board offers a party a way to request tickets for
 several of its elections at once, each ticket MUST still be requested, issued and
