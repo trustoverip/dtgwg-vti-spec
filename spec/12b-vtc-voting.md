@@ -188,7 +188,17 @@ refuse every other change to a registered election.
 **VTI-VOT-014** — A manifest MAY hold its texts — its title and description,
 and the text of its questions and options — outside the ballot box, registering
 only its projection without text with it (VTI-VOT-012). A board that is not
-public SHOULD do so.
+public SHOULD do so. Only a ballot box, a trustee and an auditor are given the
+projection in place of the manifest. A VTC MUST show a member the manifest with
+its texts, and a voter's agent MUST refuse to request a ticket or build a cast on
+a manifest that carries a digest in place of a text. A client MUST show the
+member each question and each option by its text, and MUST NOT show a key as if it
+were the text: where the manifest has no text for one, the client says so.
+
+*Rationale for VTI-VOT-014.* The two have one digest, so that the ballot box can
+check a registration without the texts. For the same reason the digest cannot tell
+a voter's agent that the texts were left out. A member is asked to vote on words,
+so the agent takes the words or nothing.
 
 **VTI-VOT-015** — A VTC MUST show an election — its manifest, or any part of
 it — and MUST confirm that the election exists, only to a party holding
@@ -717,7 +727,12 @@ every requirement of this chapter, with these differences:
    request a ticket until the member has confirmed, for that election, that they
    have been told.
 5. A VTC MUST identify the election as a small group vote wherever it shows the
-   election or its result, and in the certification of the result.
+   election or its result, and in the certification of the result. An earlier
+   version of a task may have no member to say so. Where a VTC serves one whose
+   answer does not carry the manifest, such as a list, it MUST still show the
+   election there and not leave it out. Where the answer carries the manifest,
+   the VTC MUST refuse the request for a small group vote, so that item 4 holds
+   whichever version the member's client uses.
 
 Whether an election is a small group vote cannot change once it is registered
 (VTI-VOT-013). An election that is not one, and whose roll falls below the
