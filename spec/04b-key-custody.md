@@ -666,7 +666,8 @@ identity's level (VTI-KEY-147), before adding, rotating, retiring or revoking
 an `attestation` or `update` key, before replacing a recovery commitment,
 before altering the witness set or lowering the witness threshold of a level-3
 identity, and before a recovery under VTI-KEY-117. It SHOULD require one before
-creating a level-2 identity. A session elevation MUST NOT satisfy it, and the
+creating a level-2 identity, except where VTI-CTX-043 makes a grant the
+approval of that creation. A session elevation MUST NOT satisfy it, and the
 VTA MUST apply exactly the previewed change or nothing.
 
 **VTI-KEY-181** — A recovery commitment MUST be replaced, and a level-3

@@ -229,13 +229,19 @@ every requirement of the Community Voting chapter applies to it, and a holder of
 A facilitator who does not hold `vtc.elections.manage` MUST NOT close, cancel or
 certify it, except by closing its board (VTI-BRD-006). An idea whose election is cancelled MUST move to **not selected**.
 
-**VTI-BRD-033** — A board MUST NOT show, to anyone, whether a party took a ticket
-for, or cast a ballot in, an idea's election, and MUST NOT record either. What a
-board shows of an election while voting is open MUST be limited to the
-election's identifier, its stage, and, where its board is public (VTI-VOT-052),
-the number of ballots on it; a board SHOULD NOT show a running count of
-choices while voting is open, even where the ballot box's board would let anyone
-compute one.
+**VTI-BRD-033** — A board MUST NOT show, to anyone, whether a party took a
+ticket for, or cast a ballot in, an idea's election, and MUST NOT record either.
+What a board shows of an election while voting is open MUST be limited to the
+election's identifier, its stage, its crowd floor, that it is a small group vote
+where it is one (VTI-VOT-067), and, where its board is public (VTI-VOT-052), the
+number of ballots on it. Where an election will never have a result, because too
+few tickets were issued (VTI-VOT-066) or the ballots admitted by close carry too
+few distinct tags (VTI-VOT-065), the board MUST say so once that is settled, and
+MUST NOT say how many tickets were issued. In a small group vote, whose crowd
+floor is 2, the first of these reasons tells a member who took a ticket that nobody else did.
+The board MUST NOT say more than the reason. A board SHOULD NOT show a running
+count of choices while voting is open, even where the ballot box's board would
+let anyone compute one.
 
 **VTI-BRD-034** — Where a board offers a party a way to request tickets for
 several of its elections at once, each ticket MUST still be requested, issued and
@@ -252,7 +258,18 @@ decide whether the idea is **selected** or **not selected**, and MAY place a
 selected idea in a slot of the board's timetable. The decision MUST record the
 result it was made with: the election's identifier and the board head the result
 was computed from (VTI-VOT-070), and whether that result was certified
-(VTI-VOT-071).
+(VTI-VOT-071). Where it is settled that the election will never have a result
+(VTI-BRD-033), a facilitator MAY record the idea as **not selected**, and MUST
+NOT record it as **selected**. A VTC MUST refuse this before it is settled, and
+MUST NOT do it by itself. The decision MUST record the election's identifier
+and, in place of the result, the reason the board gave at that time why there is
+none, and the board MUST go on saying why there is none. The same thing MAY be
+proposed again as a new idea while proposals are open (VTI-BRD-010).
+
+*Rationale for VTI-BRD-040.* An idea whose vote drew too few tickets would otherwise
+stay open for good, with nothing left to wait for. Whether to close it is a
+facilitator's decision, like every other on the board. Nobody can call it selected,
+since no result supports that.
 
 **VTI-BRD-041** — A board MUST show the result of a tallied idea's election beside
 the facilitator's decision, so that a member can see any decision that departs
@@ -308,7 +325,7 @@ closing, archiving and deletion of a board, for each election closing a board
 closed or cancelled, for each change to the tombstone retention, and for removing
 a deleted board's tombstones; for appointing a facilitator, for an appointment's
 removal, review and withdrawal; for accepting, declining, merging and
-selecting an idea and moving one back to proposed; and for hiding a note. An
+selecting an idea, recording one as not selected, and moving one back to proposed; and for hiding a note. An
 audit record MUST name an idea or note by reference and MUST NOT carry its text.
 An audit record MUST NOT pair a party with any election's ticket or ballot
 (VTI-VOT-100).
