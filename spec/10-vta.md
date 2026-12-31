@@ -191,6 +191,45 @@ The notice and the acknowledgement MUST travel over a channel that does not depe
 on the keys being changed, such as between the VTA and the holder's own VTA
 credential, and the notice MUST NOT carry private key material: the holder fetches
 the keys as VTI-VTA-030 requires.
+A removal, or a replacement under the same key identifier, that was published on an
+acknowledgement (VTI-KEY-233) and not on the holder's switch MUST be told to the
+holder as what it is, once it is published ([TRUST-TASKS]
+`vta/contexts/secrets/changed`, `removed`). The notice MUST name each key identifier
+that left the document and, for one that now names another key, the public key it
+named before. It MUST NOT present the change as a retirement the holder switched for,
+or as a revocation for compromise. The removal does not wait for the holder's answer,
+and the VTA MUST audit a holder it could not tell, which is one that has not answered
+by the time the notice states. The holder MUST act on the keys and states of a bundle
+that is neither older than the notice nor incomplete, and not on the notice alone: it
+uses a key the notice names as that bundle says, and stops using and destroys one the
+bundle does not carry, comparing keys by public key. From an older bundle it MUST load
+nothing and because of it destroy nothing, and it fetches again. Where it obtains no
+such bundle in the time the notice states, it MUST stop using a key the notice names
+only if the identity's document, freshly resolved, does not list that key, MUST NOT
+destroy it, and MUST report this to its operator.
+On every fetch, whatever caused it, the holder MUST test whether the bundle is
+incomplete, as [TRUST-TASKS] `vta/contexts/secrets` 2.0 defines it: it lacks a key the
+holder would destroy because of it, although the identity's document, freshly
+resolved, still lists that key and does not mark it revoked, or cannot be resolved.
+The holder MUST NOT destroy a key because of an incomplete bundle or count it as
+loaded, MUST report it to its operator, and fetches again. It installs active keys
+from one only as that task says. An incomplete bundle MUST NOT keep in use a key that
+a verified notice of a revocation names or that the identity's document marks revoked.
+
+**VTI-VTA-073** — Where a VTA has told a holder of keys that are gone already — keys
+revoked for compromise, removed or replaced on an acknowledgement (VTI-KEY-233), or
+removed by a move back to the `classical` posture — it MUST keep the notice open until
+every holder has answered, an administrator has closed it by an audited confirmation,
+or 90 days have passed since it opened the notice, which it does once the change is
+published. Within the 90 days it MUST record an answer whenever it arrives, beside an
+administrator's confirmation if there is one. A revocation has no administrator's
+confirmation. When they have passed without an answer or a confirmation, it MUST end
+the notice, MUST NOT send it again, and MUST audit that the holder never confirmed,
+without stating whether the holder still has the keys. The end MUST NOT change the
+state of any key, and the holder's next fetch MUST still bring it up to date. This
+requirement does not apply to a planned change that waits for the holder to load a new
+key, to switch to it, or to confirm a retirement after its own switch: such a change
+does not end for want of an answer.
 
 **VTI-VTA-064** — A component that installs re-delivered key material into an
 already configured holder MUST change the holder's key material and nothing else.
@@ -207,6 +246,23 @@ flux. Re-delivery is how every such change, and every recovery from one, reaches
 the holder; a re-delivery that also rewrites the holder's configuration turns a key
 recovery into a silent change of its access control, as happened when a mediator
 re-installed its keys after a raise.
+
+A removal made on an acknowledgement needs a notice of its own because neither of the
+others is true of it. A retirement notice follows a switch the holder made, and a
+holder that reads "revoked for compromise" destroys keys it may still need for messages
+already under way, and doubts signatures that are good. The key identifier alone is not
+enough either: where it stays and its key changes, only the former public key tells the
+holder which key it must stop using. The notice can be repeated late, when a named key
+is in use again, so the bundle decides and not the notice. Where no bundle can be had,
+the document decides: a repeated notice then cannot stop a service whose keys are still
+listed, and a key that was taken out, perhaps because a leak was suspected, does not stay
+in use because the VTA cannot be reached.
+
+*Rationale for VTI-VTA-073.* A service that was taken down for good never answers, and
+a notice without an end would be sent to it for ever and hide the ones that matter. The
+keys are gone whether or not it answers, so the end costs nothing but the confirmation,
+and the audit log says that it is missing. A change that still waits to publish or to
+remove a key is different: ending the wait would cut a service off.
 
 **VTI-VTA-034** — A VTA that implements the optional `did:scid:vh:1` profile
 (VTI-KEY-003) MUST let its operator configure the canonical identifier form in
