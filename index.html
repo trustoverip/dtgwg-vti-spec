@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-31T01:20:11.148Z"
+      "lastUpdated": "2026-12-31T01:49:29.587Z"
     }
   ]
 };</script>
@@ -13046,7 +13046,16 @@ refuse every other change to a registered election.</p>
 <p><strong>VTI-VOT-014</strong> — A manifest MAY hold its texts — its title and description,
 and the text of its questions and options — outside the ballot box, registering
 only its projection without text with it (VTI-VOT-012). A board that is not
-public SHOULD do so.</p>
+public SHOULD do so. Only a ballot box, a trustee and an auditor are given the
+projection in place of the manifest. A VTC MUST show a member the manifest with
+its texts, and a voter’s agent MUST refuse to request a ticket or build a cast on
+a manifest that carries a digest in place of a text. A client MUST show the
+member each question and each option by its text, and MUST NOT show a key as if it
+were the text: where the manifest has no text for one, the client says so.</p>
+<p><em>Rationale for VTI-VOT-014.</em> The two have one digest, so that the ballot box can
+check a registration without the texts. For the same reason the digest cannot tell
+a voter’s agent that the texts were left out. A member is asked to vote on words,
+so the agent takes the words or nothing.</p>
 <p><strong>VTI-VOT-015</strong> — A VTC MUST show an election — its manifest, or any part of
 it — and MUST confirm that the election exists, only to a party holding
 <code>vtc.elections.manage</code> (VTI-VOT-080) or to a party the election concerns, which
@@ -13513,7 +13522,12 @@ private or anonymous, whatever its secrecy level. The voter’s agent MUST NOT
 request a ticket until the member has confirmed, for that election, that they
 have been told.</li>
 <li>A VTC MUST identify the election as a small group vote wherever it shows the
-election or its result, and in the certification of the result.</li>
+election or its result, and in the certification of the result. An earlier
+version of a task may have no member to say so. Where a VTC serves one whose
+answer does not carry the manifest, such as a list, it MUST still show the
+election there and not leave it out. Where the answer carries the manifest,
+the VTC MUST refuse the request for a small group vote, so that item 4 holds
+whichever version the member’s client uses.</li>
 </ol>
 <p>Whether an election is a small group vote cannot change once it is registered
 (VTI-VOT-013). An election that is not one, and whose roll falls below the
@@ -13828,13 +13842,19 @@ every requirement of the Community Voting chapter applies to it, and a holder of
 <code>vtc.elections.manage</code> MAY close it early or cancel it as that chapter allows.
 A facilitator who does not hold <code>vtc.elections.manage</code> MUST NOT close, cancel or
 certify it, except by closing its board (VTI-BRD-006). An idea whose election is cancelled MUST move to <strong>not selected</strong>.</p>
-<p><strong>VTI-BRD-033</strong> — A board MUST NOT show, to anyone, whether a party took a ticket
-for, or cast a ballot in, an idea’s election, and MUST NOT record either. What a
-board shows of an election while voting is open MUST be limited to the
-election’s identifier, its stage, and, where its board is public (VTI-VOT-052),
-the number of ballots on it; a board SHOULD NOT show a running count of
-choices while voting is open, even where the ballot box’s board would let anyone
-compute one.</p>
+<p><strong>VTI-BRD-033</strong> — A board MUST NOT show, to anyone, whether a party took a
+ticket for, or cast a ballot in, an idea’s election, and MUST NOT record either.
+What a board shows of an election while voting is open MUST be limited to the
+election’s identifier, its stage, its crowd floor, that it is a small group vote
+where it is one (VTI-VOT-067), and, where its board is public (VTI-VOT-052), the
+number of ballots on it. Where an election will never have a result, because too
+few tickets were issued (VTI-VOT-066) or the ballots admitted by close carry too
+few distinct tags (VTI-VOT-065), the board MUST say so once that is settled, and
+MUST NOT say how many tickets were issued. In a small group vote, whose crowd
+floor is 2, the first of these reasons tells a member who took a ticket that nobody else did.
+The board MUST NOT say more than the reason. A board SHOULD NOT show a running
+count of choices while voting is open, even where the ballot box’s board would
+let anyone compute one.</p>
 <p><strong>VTI-BRD-034</strong> — Where a board offers a party a way to request tickets for
 several of its elections at once, each ticket MUST still be requested, issued and
 recorded as the Community Voting chapter requires of one ticket in one election
@@ -13848,7 +13868,17 @@ decide whether the idea is <strong>selected</strong> or <strong>not selected</st
 selected idea in a slot of the board’s timetable. The decision MUST record the
 result it was made with: the election’s identifier and the board head the result
 was computed from (VTI-VOT-070), and whether that result was certified
-(VTI-VOT-071).</p>
+(VTI-VOT-071). Where it is settled that the election will never have a result
+(VTI-BRD-033), a facilitator MAY record the idea as <strong>not selected</strong>, and MUST
+NOT record it as <strong>selected</strong>. A VTC MUST refuse this before it is settled, and
+MUST NOT do it by itself. The decision MUST record the election’s identifier
+and, in place of the result, the reason the board gave at that time why there is
+none, and the board MUST go on saying why there is none. The same thing MAY be
+proposed again as a new idea while proposals are open (VTI-BRD-010).</p>
+<p><em>Rationale for VTI-BRD-040.</em> An idea whose vote drew too few tickets would otherwise
+stay open for good, with nothing left to wait for. Whether to close it is a
+facilitator’s decision, like every other on the board. Nobody can call it selected,
+since no result supports that.</p>
 <p><strong>VTI-BRD-041</strong> — A board MUST show the result of a tallied idea’s election beside
 the facilitator’s decision, so that a member can see any decision that departs
 from the order of the results. A facilitator’s decision MAY depart from it; a
@@ -13892,7 +13922,7 @@ closing, archiving and deletion of a board, for each election closing a board
 closed or cancelled, for each change to the tombstone retention, and for removing
 a deleted board’s tombstones; for appointing a facilitator, for an appointment’s
 removal, review and withdrawal; for accepting, declining, merging and
-selecting an idea and moving one back to proposed; and for hiding a note. An
+selecting an idea, recording one as not selected, and moving one back to proposed; and for hiding a note. An
 audit record MUST name an idea or note by reference and MUST NOT carry its text.
 An audit record MUST NOT pair a party with any election’s ticket or ballot
 (VTI-VOT-100).</p>
@@ -15121,7 +15151,9 @@ non-binding — a binding decision is an election created on its own, under
 VTI-VOT-081. Where too few members are present for the community’s crowd floor,
 whoever opens the motion MAY choose to hold it as a small group vote, under
 VTI-VOT-067. A VTC MUST record the motion naming the election before creating the
-election, and MUST NOT copy the election’s state onto the motion. A VTC MUST
+election, and MUST NOT copy the election’s state onto the motion. That the
+election is a small group vote cannot change and is not part of its state: a VTC
+MUST show it on the motion (VTI-VOT-067). A VTC MUST
 refuse to open a motion at a meeting whose roster is <code>hidden</code> or <code>anonymous</code>,
 because its roll would show those present to every party it lists
 (VTI-VOT-015), and an anonymous registrant has no identifier to list
@@ -19757,15 +19789,21 @@ can be tracked and updated in one table prior to ratification (see
 </tr>
 <tr>
 <td><code>vtc/elections/{create,show,certify}</code></td>
-<td><code>0.6</code>, <code>0.8</code>, <code>0.2</code></td>
+<td><code>0.6</code>, <code>0.9</code>, <code>0.2</code></td>
 <td>Projection digest; crowd floor at creation (<code>belowCrowdFloor</code>) and disclosed (<code>crowdFloor</code>); no certification while a committed cast is unrevealed or mismatched; a small group vote refused to a group the floor could cover (<code>smallGroupNotAllowed</code>) and identified wherever it is shown</td>
 <td>VTI-VOT-011, VTI-VOT-061, VTI-VOT-066, VTI-VOT-071, VTI-VOT-090, VTI-VOT-067</td>
 </tr>
 <tr>
+<td><code>vtc/elections/list</code></td>
+<td><code>0.7</code></td>
+<td>A small group vote is marked as not secret in a list (<code>ballotSecrecy</code>)</td>
+<td>VTI-VOT-067</td>
+</tr>
+<tr>
 <td><code>vta/pcs/{voter/register,vote,vote-encrypted}</code></td>
-<td><code>0.6</code>, <code>0.5</code>, <code>0.6</code></td>
-<td>Projection digest, or the earlier whole-manifest digest learnt from the community-published <code>manifestDigest</code> (<code>manifestMismatch</code>); records a committed cast; a vote is harmless to repeat, and neither its ballot nor its response is kept to answer a repeat; no ticket request for a small group vote until the member has confirmed its warning (<code>smallGroupNotConfirmed</code>)</td>
-<td>VTI-VOT-011, VTI-VOT-012, VTI-VOT-041, VTI-VOT-061, VTI-OPS-026, VTI-OPS-060, VTI-VOT-067</td>
+<td><code>0.7</code></td>
+<td>Takes the manifest with its texts and refuses a projection; projection digest, or the earlier whole-manifest digest learnt from the community-published <code>manifestDigest</code> (<code>manifestMismatch</code>); records a committed cast; a vote is harmless to repeat, and neither its ballot nor its response is kept to answer a repeat; no ticket request for a small group vote until the member has confirmed its warning (<code>smallGroupNotConfirmed</code>)</td>
+<td>VTI-VOT-011, VTI-VOT-012, VTI-VOT-014, VTI-VOT-041, VTI-VOT-061, VTI-OPS-026, VTI-OPS-060, VTI-VOT-067</td>
 </tr>
 <tr>
 <td><code>vta/pcs/voter/receipt</code></td>
@@ -19781,9 +19819,9 @@ can be tracked and updated in one table prior to ratification (see
 </tr>
 <tr>
 <td><code>vta/pcs/voter/read</code></td>
-<td><code>0.8</code></td>
-<td>Signs <code>vtc/elections/show</code> <code>0.8</code>, which answers the digest an election runs under and its crowd floor</td>
-<td>VTI-VOT-011, VTI-VOT-066, VTI-VOT-090</td>
+<td><code>0.9</code></td>
+<td>Signs <code>vtc/elections/show</code> <code>0.9</code>, which answers the digest an election runs under and its crowd floor, and can answer a small group vote</td>
+<td>VTI-VOT-011, VTI-VOT-066, VTI-VOT-067, VTI-VOT-090</td>
 </tr>
 <tr>
 <td><code>vta/pcs/trustee/{enrol,deal,keys,justify}</code></td>
@@ -19810,10 +19848,16 @@ can be tracked and updated in one table prior to ratification (see
 <td>VTI-EVT-250</td>
 </tr>
 <tr>
+<td><code>vtc/boards/show</code>, <code>vtc/boards/ideas/select</code></td>
+<td><code>0.3</code>, <code>0.2</code></td>
+<td>An idea’s election shows its crowd floor, that it is a small group vote, and why it will have no result; an idea whose election will never have one can be recorded as not selected</td>
+<td>VTI-BRD-033, VTI-BRD-040, VTI-VOT-065 – 067</td>
+</tr>
+<tr>
 <td><code>vtc/boards/ideas/decide</code></td>
-<td><code>0.2</code></td>
-<td>An event board’s idea election is enfranchised by a <code>listed</code> roll, refused at a <code>hidden</code> or <code>anonymous</code> roster (<code>rosterNotListable</code>), and may close early</td>
-<td>VTI-EVT-250, VTI-BRD-030, VTI-BRD-031</td>
+<td><code>0.3</code></td>
+<td>An event board’s idea election is enfranchised by a <code>listed</code> roll, refused at a <code>hidden</code> or <code>anonymous</code> roster (<code>rosterNotListable</code>), and may close early; it is created under the rules of <code>vtc/elections/create</code> <code>0.6</code></td>
+<td>VTI-EVT-250, VTI-BRD-030, VTI-BRD-031, VTI-VOT-066, VTI-VOT-067</td>
 </tr>
 <tr>
 <td><code>vta/pcs/member/{enrol-request,enrol-accept,attest}</code></td>
@@ -19841,9 +19885,15 @@ can be tracked and updated in one table prior to ratification (see
 </tr>
 <tr>
 <td><code>vtc/events/meeting/motions/open</code></td>
+<td><code>0.3</code></td>
+<td>Refuses a motion at a <code>hidden</code> or <code>anonymous</code> roster (<code>rosterNotListable</code>); the motion’s election is created under the rules of <code>vtc/elections/create</code> <code>0.6</code></td>
+<td>VTI-EVT-262, VTI-VOT-066, VTI-VOT-067</td>
+</tr>
+<tr>
+<td><code>vtc/events/meeting/show</code></td>
 <td><code>0.2</code></td>
-<td>Refuses a motion at a <code>hidden</code> or <code>anonymous</code> roster (<code>rosterNotListable</code>)</td>
-<td>VTI-EVT-262</td>
+<td>A motion says that its election is a small group vote</td>
+<td>VTI-EVT-262, VTI-VOT-067</td>
 </tr>
 <tr>
 <td><code>vtc/events/feedback/_shared</code>, <code>vtc/events/feedback/show</code></td>
@@ -20015,8 +20065,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-31T01:20:10.718Z">
-                            Generated: 2026-12-31T01:20:10.718Z
+                        <time class="timestamp" datetime="2026-12-31T01:49:29.179Z">
+                            Generated: 2026-12-31T01:49:29.179Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
