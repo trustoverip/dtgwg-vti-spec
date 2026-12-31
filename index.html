@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-31T05:51:21.115Z"
+      "lastUpdated": "2026-12-31T05:52:24.665Z"
     }
   ]
 };</script>
@@ -4681,6 +4681,14 @@ an attestation artefact, so that an artefact from which a proof has been
 stripped is refused by every node able to check the stripped proof, while
 artefacts shown to have been issued under an earlier single-algorithm document
 version continue to verify against that version.</p>
+<p>An object that a data room or one of its members signs under <code>RoomProof</code>
+([TRUST-TASKS] <code>rooms/_shared</code>), such as a room’s revocation list, MAY be accepted
+with one proof where the reference version binds <code>attestation</code> keys of classical
+algorithms only, even of more than one. Where it binds a key of a post-quantum
+signature algorithm, this requirement applies to the object unchanged. In both
+cases <code>RoomProof</code> also refuses the object where any of its proofs is under a
+cryptosuite the verifier does not implement, which VTI-KEY-102 would leave
+unevaluated.</p>
 <p><strong>VTI-KEY-223</strong> — An identity at level 2 or 3 SHOULD bind to <code>attestation</code>, beside
 its classical signing key, a key of a post-quantum signature algorithm for which a
 cryptosuite is defined; SHOULD bind to <code>operational</code>, beside its classical key, a key
@@ -4720,6 +4728,13 @@ required cryptosuite set against the document version in which the signing key
 was bound (rather than only the current document) prevents both false rejection
 of pre-upgrade classical credentials and downgrade stripping of hybrid
 credentials across rotations.</p>
+<p><em>Rationale for the room objects of VTI-KEY-222.</em> <code>RoomProof</code> has a signer without
+a post-quantum key write one proof, whichever classical keys its document binds,
+so a verifier that required one under each would refuse objects that are correct.
+What this gives up is protection against a break of one classical algorithm but
+not the other: such an object is as strong as the weaker of the two. It gives up
+no post-quantum protection, because the signer has published no key that could
+provide it.</p>
 <p><strong>VTI-KEY-106</strong> — A proof made with an <code>operational</code> key MUST carry the proof
 purpose <code>authentication</code>, including a proof on a Trust Task request or response
 document. An attestation artefact carried inside such a document keeps its own
@@ -20095,8 +20110,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-31T05:51:20.635Z">
-                            Generated: 2026-12-31T05:51:20.635Z
+                        <time class="timestamp" datetime="2026-12-31T05:52:24.185Z">
+                            Generated: 2026-12-31T05:52:24.185Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
