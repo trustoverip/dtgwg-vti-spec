@@ -779,6 +779,15 @@ stripped is refused by every node able to check the stripped proof, while
 artefacts shown to have been issued under an earlier single-algorithm document
 version continue to verify against that version.
 
+An object that a data room or one of its members signs under `RoomProof`
+([TRUST-TASKS] `rooms/_shared`), such as a room's revocation list, MAY be accepted
+with one proof where the reference version binds `attestation` keys of classical
+algorithms only, even of more than one. Where it binds a key of a post-quantum
+signature algorithm, this requirement applies to the object unchanged. In both
+cases `RoomProof` also refuses the object where any of its proofs is under a
+cryptosuite the verifier does not implement, which VTI-KEY-102 would leave
+unevaluated.
+
 **VTI-KEY-223** — An identity at level 2 or 3 SHOULD bind to `attestation`, beside
 its classical signing key, a key of a post-quantum signature algorithm for which a
 cryptosuite is defined; SHOULD bind to `operational`, beside its classical key, a key
@@ -821,6 +830,14 @@ required cryptosuite set against the document version in which the signing key
 was bound (rather than only the current document) prevents both false rejection
 of pre-upgrade classical credentials and downgrade stripping of hybrid
 credentials across rotations.
+
+*Rationale for the room objects of VTI-KEY-222.* `RoomProof` has a signer without
+a post-quantum key write one proof, whichever classical keys its document binds,
+so a verifier that required one under each would refuse objects that are correct.
+What this gives up is protection against a break of one classical algorithm but
+not the other: such an object is as strong as the weaker of the two. It gives up
+no post-quantum protection, because the signer has published no key that could
+provide it.
 
 **VTI-KEY-106** — A proof made with an `operational` key MUST carry the proof
 purpose `authentication`, including a proof on a Trust Task request or response
