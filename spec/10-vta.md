@@ -238,6 +238,21 @@ mode, administrator, cross-origin policy, privacy mode or extensions among them 
 and where installing the material would require another setting to change, it MUST
 show the change and require the operator's confirmation.
 
+**VTI-VTA-075** — A VTA MAY let the [[ref: holder of record]] of an identity's keys ask
+for new ones ([TRUST-TASKS] `vta/dids/changes/request`). It MUST then accept a request
+only from the holder of record of a key of that identity, and only for that identity,
+and MUST refuse every other party alike, whether or not it has the identity. A request
+MUST NOT cause any key to be generated, delivered, published or removed, and MUST NOT
+count towards an approval: an administrator answers it with a rotation of their own,
+approved as every rotation is, or declines it. Neither the holder that asked nor a party
+whose access it granted, directly or through others, may answer it or take part in
+approving that rotation, whatever its access allows. The VTA MUST keep at most one open
+request for an identity, which is one that waits or that can wait again because its
+rotation is not published yet. It MUST let a waiting request lapse, and MUST accept no
+other for a time after one lapsed or was declined. It MUST show what the holder wrote as
+the holder's own unverified words. It MUST NOT report a request as answered by a
+rotation that was ended before its new keys were published.
+
 *Rationale for VTI-VTA-063 and VTI-VTA-064.* Provisioning was written as a one-off:
 deliver the keys, and the holder holds them. Keys change, and the holder that
 signs and decrypts with them is the party that must act on the change, so the VTA
@@ -257,6 +272,11 @@ is in use again, so the bundle decides and not the notice. Where no bundle can b
 the document decides: a repeated notice then cannot stop a service whose keys are still
 listed, and a key that was taken out, perhaps because a leak was suspected, does not stay
 in use because the VTA cannot be reached.
+
+*Rationale for VTI-VTA-075.* A service can have a reason of its own to want new keys, and
+without a way to ask it needs a person at both ends. If asking were enough, a stolen copy
+of its credential could have the keys changed; if it could ask without limit, it could
+wear an administrator down until one agrees.
 
 *Rationale for VTI-VTA-073.* A service that was taken down for good never answers, and
 a notice without an end would be sent to it for ever and hide the ones that matter. The
