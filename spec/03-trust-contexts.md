@@ -393,15 +393,15 @@ MUST name the capability: a grant that does not name it confers it under no
 other form. Such a grant SHOULD require consent from a party other than the
 requester; VTI-APV-022 governs a node that does not require it. The grant, and
 its removal, MUST be audited, naming the entry, the context and the granter.
-When the capability is removed from an entry, or the entry holding it is
-removed, the node MUST remove the holder-of-record record that VTI-CTX-035 made
-for that entry, so that a change under VTI-KEY-228 never waits on a holder that
+When the capability is removed from an entry, the entry holding it is removed,
+or the entry is moved to another context (VTI-ACL-074), the node MUST remove the
+holder-of-record record that VTI-CTX-035 made for that entry, so that a change under VTI-KEY-228 never waits on a holder that
 no longer exists. It MUST remove only that record: a holder-of-record record
 made by any other delivery stays, including one for the same entry or subject
 made by an export under `key-export`, since the keys that delivery handed over
-are still held. When the capability, or the entry holding it,
-is removed after a release under it, the node SHOULD alert its administrators
-and recommend rotating the keys of the DID whose keys were released.
+are still held. When the capability, or the entry holding it, is removed, or the
+entry is moved to another context, after a release under it, the node SHOULD
+alert its administrators and recommend rotating the keys of the DID whose keys were released.
 
 **VTI-CTX-033** — A node MUST release under the capability only key material
 for which every one of the following holds:
@@ -895,10 +895,13 @@ entry's reach by VTI-CTX-040 and is otherwise unchanged.
 
 1. the node MUST record the releasing entry as a [[ref: holder of record]] of
    each DID whose keys it releases, separately for each DID (VTI-CTX-035), and
-   MUST remove that record when the context is deleted, as when the capability
-   or the entry is removed (VTI-CTX-032);
+   MUST remove that record when the context is deleted or the entry is moved so
+   that it no longer reaches the context, as when the capability or the entry is
+   removed (VTI-CTX-032);
 2. removing `service-owner` from an entry, or removing the entry, is a
-   departure (VTI-ACL-074) for every entry written under it: each is
+   departure (VTI-ACL-074) for every entry written under it, and moving the
+   entry of a service owner or a sub-service to another context is one for
+   every entry it wrote within the service and no longer covers: each is
    transferred to an adopting entry or suspended, as VTI-ACL-075 to
    VTI-ACL-078 provide, and never left standing on the removed authority; an
    adopting entry may be another service owner of the same service whose
@@ -906,9 +909,10 @@ entry's reach by VTI-CTX-040 and is otherwise unchanged.
    its administrators, naming every DID whose keys any entry of the service
    took, and recommend rotating those keys; and
 3. before a grant of `service-owner`, or of `context-messaging-release` or
-   `context-secrets-release` to a service owner, the node MUST show the
-   granter that the capability
-   reaches every context beneath the service root, those not yet created
+   `context-secrets-release` to a service owner, or a move of an entry that
+   holds one of them within a service, the node MUST show the
+   granter that the capability reaches every context beneath the service root, or
+   beneath the context the entry is moved to, those not yet created
    included, and that a holder of a `messaging` key can read everything
    encrypted to it and, under an envelope that authenticates its sender by key
    agreement (VTI-KEY-152), send messages that authenticate as the DID.

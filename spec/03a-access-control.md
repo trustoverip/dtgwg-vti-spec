@@ -618,7 +618,10 @@ context it was scoped to, or the identity it was held for, was deleted, or the
 replacement of a provisioning entry by the entry it is rolled over to. A rotation (VTI-CLT-025) is not a departure: it moves the entry
 to a new subject, and everything that depends on the entry moves with it.
 Removing `service-owner` from an entry is a departure for the dependants it
-wrote under that capability (VTI-CTX-045 item 2). The
+wrote under that capability (VTI-CTX-045 item 2). So is a **move** of the entry
+of a service owner or a sub-service to another context — a change of its act
+scope that both takes contexts away and gives others — for the dependants it
+wrote within the service and no longer covers, although the entry stays. The
 **dependants** of a departing entry are every entry it wrote or names as
 delegator (VTI-ACL-071), every appointment or group binding naming it as
 appointer or delegator (VTI-VTC-053, VTI-DIR-102), and every record by which
@@ -647,11 +650,12 @@ departure, the node MUST either:
    suspended MUST accept no action that rests on that record.
 
 A node that cannot record the transfer or suspension of every dependant MUST
-NOT remove the entry. A departure by lapse or by withdrawal, which no caller
+NOT remove the entry, or move it. A departure by lapse or by withdrawal, which no caller
 directs, MUST suspend every dependant. A departure by any other removal that is
-not the revoke operation, or by the removal of `service-owner` (VTI-CTX-045
-item 2), MUST transfer a dependant only to an adopting entry that the removing
-operation itself names, and MUST suspend every other.
+not the revoke operation, by the removal of `service-owner`, or by a move of an
+entry within a service (VTI-CTX-045 item 2), MUST transfer a dependant only to
+an adopting entry that the removing or moving operation itself names, and MUST
+suspend every other.
 
 **VTI-ACL-076** — A node MUST refuse the revoke operation on an entry that has
 dependants unless the request states their disposition: an adopting entry, or
@@ -699,9 +703,12 @@ the administrator's own are indistinguishable at the moment of revocation, so
 each must be examined before anyone stands behind it. Requiring the
 disposition to be stated keeps the choice with the caller, who knows which
 case it is, rather than with the node. A lapse at expiry has no caller, so it
-suspends. Narrowing an entry is not a departure: its dependants are delegations
-or appointments only where they were written as such, and those are already
-bounded at each use (VTI-ACL-071, VTI-VTC-055).
+suspends. Narrowing an entry, or moving one that belongs to no service, is not a
+departure: its dependants are delegations or appointments only where they were
+written as such, and those are already bounded at each use (VTI-ACL-071,
+VTI-VTC-055). Moving an entry of a service is one: what it wrote there stood on
+its place above it, and would otherwise confer nothing unnoticed and take effect
+again if the entry were ever moved back.
 
 ### Revocation
 
