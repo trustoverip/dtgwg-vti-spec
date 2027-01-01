@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2026-12-31T10:30:04.404Z"
+      "lastUpdated": "2027-01-01T05:25:05.578Z"
     }
   ]
 };</script>
@@ -1527,15 +1527,17 @@ MUST name the capability: a grant that does not name it confers it under no
 other form. Such a grant SHOULD require consent from a party other than the
 requester; VTI-APV-022 governs a node that does not require it. The grant, and
 its removal, MUST be audited, naming the entry, the context and the granter.
-When the capability is removed from an entry, or the entry holding it is
-removed, the node MUST remove the holder-of-record record that VTI-CTX-035 made
+When the capability is removed from an entry, the entry holding it is removed,
+or its act scope is changed so that the capability no longer reaches the DID’s
+context, the node MUST remove the holder-of-record record that VTI-CTX-035 made
 for that entry, so that a change under VTI-KEY-228 never waits on a holder that
-no longer exists. It MUST remove only that record: a holder-of-record record
+no longer exists or no longer fetches the keys. It MUST remove only that record: a holder-of-record record
 made by any other delivery stays, including one for the same entry or subject
 made by an export under <code>key-export</code>, since the keys that delivery handed over
-are still held. When the capability, or the entry holding it,
-is removed after a release under it, the node SHOULD alert its administrators
-and recommend rotating the keys of the DID whose keys were released.</p>
+are still held. When the capability, or the entry holding it, is removed, or the
+entry’s act scope is changed so that the capability no longer reaches the DID’s
+context, after a release under it, the node SHOULD alert its administrators and
+recommend rotating the keys of the DID whose keys were released.</p>
 <p><strong>VTI-CTX-033</strong> — A node MUST release under the capability only key material
 for which every one of the following holds:</p>
 <ol>
@@ -2022,10 +2024,13 @@ entry’s reach by VTI-CTX-040 and is otherwise unchanged.</p>
 <ol>
 <li>the node MUST record the releasing entry as a <a class="term-reference" href="#term:holder-of-record">holder of record</a> of
 each DID whose keys it releases, separately for each DID (VTI-CTX-035), and
-MUST remove that record when the context is deleted, as when the capability
-or the entry is removed (VTI-CTX-032);</li>
+MUST remove that record when the context is deleted, or when the entry’s act
+scope is changed so that the capability no longer reaches the DID’s context,
+as when the capability or the entry is removed (VTI-CTX-032);</li>
 <li>removing <code>service-owner</code> from an entry, or removing the entry, is a
-departure (VTI-ACL-074) for every entry written under it: each is
+departure (VTI-ACL-074) for every entry written under it, and moving the
+entry of a service owner or a sub-service to another context is one for
+every entry it wrote within the service and no longer covers: each is
 transferred to an adopting entry or suspended, as VTI-ACL-075 to
 VTI-ACL-078 provide, and never left standing on the removed authority; an
 adopting entry may be another service owner of the same service whose
@@ -2033,9 +2038,10 @@ reach covers the dependant (VTI-ACL-075 item 1). The node SHOULD then alert
 its administrators, naming every DID whose keys any entry of the service
 took, and recommend rotating those keys; and</li>
 <li>before a grant of <code>service-owner</code>, or of <code>context-messaging-release</code> or
-<code>context-secrets-release</code> to a service owner, the node MUST show the
-granter that the capability
-reaches every context beneath the service root, those not yet created
+<code>context-secrets-release</code> to a service owner, or a move of an entry that
+holds one of them within a service, the node MUST show the
+granter that the capability reaches every context beneath the service root, or
+beneath the context the entry is moved to, those not yet created
 included, and that a holder of a <code>messaging</code> key can read everything
 encrypted to it and, under an envelope that authenticates its sender by key
 agreement (VTI-KEY-152), send messages that authenticate as the DID.</li>
@@ -2638,7 +2644,10 @@ context it was scoped to, or the identity it was held for, was deleted, or the
 replacement of a provisioning entry by the entry it is rolled over to. A rotation (VTI-CLT-025) is not a departure: it moves the entry
 to a new subject, and everything that depends on the entry moves with it.
 Removing <code>service-owner</code> from an entry is a departure for the dependants it
-wrote under that capability (VTI-CTX-045 item 2). The
+wrote under that capability (VTI-CTX-045 item 2). So is a <strong>move</strong> of the entry
+of a service owner or a sub-service to another context — a change of its act
+scope that both takes contexts away and gives others — for the dependants it
+wrote within the service and no longer covers, although the entry stays. The
 <strong>dependants</strong> of a departing entry are every entry it wrote or names as
 delegator (VTI-ACL-071), every appointment or group binding naming it as
 appointer or delegator (VTI-VTC-053, VTI-DIR-102), and every record by which
@@ -2666,11 +2675,12 @@ confer no authority, and an object whose creator or owner record is
 suspended MUST accept no action that rests on that record.</li>
 </ol>
 <p>A node that cannot record the transfer or suspension of every dependant MUST
-NOT remove the entry. A departure by lapse or by withdrawal, which no caller
+NOT remove the entry, or move it. A departure by lapse or by withdrawal, which no caller
 directs, MUST suspend every dependant. A departure by any other removal that is
-not the revoke operation, or by the removal of <code>service-owner</code> (VTI-CTX-045
-item 2), MUST transfer a dependant only to an adopting entry that the removing
-operation itself names, and MUST suspend every other.</p>
+not the revoke operation, by the removal of <code>service-owner</code>, or by a move of an
+entry within a service (VTI-CTX-045 item 2), MUST transfer a dependant only to
+an adopting entry that the removing or moving operation itself names, and MUST
+suspend every other.</p>
 <p><strong>VTI-ACL-076</strong> — A node MUST refuse the revoke operation on an entry that has
 dependants unless the request states their disposition: an adopting entry, or
 suspension. The node MUST transfer to a stated adopting entry every dependant
@@ -2713,9 +2723,12 @@ the administrator’s own are indistinguishable at the moment of revocation, so
 each must be examined before anyone stands behind it. Requiring the
 disposition to be stated keeps the choice with the caller, who knows which
 case it is, rather than with the node. A lapse at expiry has no caller, so it
-suspends. Narrowing an entry is not a departure: its dependants are delegations
-or appointments only where they were written as such, and those are already
-bounded at each use (VTI-ACL-071, VTI-VTC-055).</p>
+suspends. Narrowing an entry, or moving one that belongs to no service, is not a
+departure: its dependants are delegations or appointments only where they were
+written as such, and those are already bounded at each use (VTI-ACL-071,
+VTI-VTC-055). Moving an entry of a service is one: what it wrote there stood on
+its place above it, and would otherwise confer nothing unnoticed and take effect
+again if the entry were ever moved back.</p>
 <h3 id="revocation" tabindex="-1"><a class="toc-anchor d-print-none" href="#revocation">§</a> Revocation</h3>
 <p><strong>VTI-ACL-080</strong> — Removing or narrowing an entry MUST take effect at the next
 authorization decision made under it. A node MUST NOT defer the effect to the
@@ -19785,6 +19798,12 @@ can be tracked and updated in one table prior to ratification (see
 <td>VTI-ACL-074 – 076, VTI-ACL-079, VTI-ACL-080, VTI-ACL-083</td>
 </tr>
 <tr>
+<td><code>acl/change-act</code></td>
+<td><code>0.1</code></td>
+<td>Moves an entry to other contexts in one write, by an administrator of both; suspends what an entry of a service wrote there and no longer covers</td>
+<td>VTI-ACL-050, VTI-ACL-052, VTI-ACL-053, VTI-ACL-074, VTI-ACL-075, VTI-CTX-031, VTI-CTX-032, VTI-CTX-045</td>
+</tr>
+<tr>
 <td><code>acl/suspended/{list,re-establish}</code></td>
 <td><code>0.1</code></td>
 <td>Disclosure of suspended dependants to covering administrators, and their re-establishment by an adopting administrator</td>
@@ -20103,15 +20122,15 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 </div>
             </div>
             <hr id="external-ref-changes-divider" style="display: none;">
-            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 31 December 2026</p>
+            <p class="d-none ps-3 pe-3" id="w3c-state">W3C Recommendation, 01 January 2027</p>
             <!-- Build Information Section -->
             <div class="ps-3 pe-3">
                 <p class="mb-2 fw-bold">Build Information:</p>
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2026-12-31T10:30:04.219Z">
-                            Generated: 2026-12-31T10:30:04.219Z
+                        <time class="timestamp" datetime="2027-01-01T05:25:05.363Z">
+                            Generated: 2027-01-01T05:25:05.363Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
