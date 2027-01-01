@@ -471,6 +471,14 @@ change to the identity's keys; a VTA that is not the key owner MUST refuse to
 publish one, naming the key owner. The key owner MUST change only by an explicit,
 audited hand-over, and MUST NOT be inferred from which party last published an
 entry.
+Through a network-reachable interface, a VTA MUST change its record of the key
+owner only where the identity's published verifiable history, which it has fetched
+and verified for that change, already shows that the new key owner can be one:
+that a party other than the VTA can write the next entry, or, where the VTA itself
+becomes the key owner again, that it can and no other party can. The holder of a
+recovery commitment is not such a party. The change MUST require the requester's
+re-authentication bound to it (VTI-APV-015), and SHOULD require the consent of a
+second administrator; VTI-APV-022 governs a node that does not apply that.
 
 **VTI-KEY-227** — A key owner MUST record, for each identity whose `operational` or
 `messaging` private keys it delivers to another party, that party as a
@@ -588,6 +596,14 @@ still served. Confining last-key revocation of a holder of record or active
 mediator to an offline operator command (VTI-KEY-230, VTI-KEY-231) prevents a
 stolen remote administrator credential from bricking transport reachability
 while preserving immediate emergency revocation capability.
+
+*Rationale for the published history in VTI-KEY-226.* A record that names another
+key owner makes the VTA refuse to revoke the identity's keys, and one that names
+the VTA lets it write, or remove, a history that somebody else is writing. Offline,
+access to the host protects that record. Online the history does: a false hand-over
+of an identity that only the VTA can write is refused whoever asks for it. The
+history is a condition and never a cause, since it shows which keys may write and
+not who holds them.
 
 ### Judging material signed before a rotation
 
