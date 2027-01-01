@@ -394,14 +394,16 @@ other form. Such a grant SHOULD require consent from a party other than the
 requester; VTI-APV-022 governs a node that does not require it. The grant, and
 its removal, MUST be audited, naming the entry, the context and the granter.
 When the capability is removed from an entry, the entry holding it is removed,
-or the entry is moved to another context (VTI-ACL-074), the node MUST remove the
-holder-of-record record that VTI-CTX-035 made for that entry, so that a change under VTI-KEY-228 never waits on a holder that
-no longer exists. It MUST remove only that record: a holder-of-record record
+or its act scope is changed so that the capability no longer reaches the DID's
+context, the node MUST remove the holder-of-record record that VTI-CTX-035 made
+for that entry, so that a change under VTI-KEY-228 never waits on a holder that
+no longer exists or no longer fetches the keys. It MUST remove only that record: a holder-of-record record
 made by any other delivery stays, including one for the same entry or subject
 made by an export under `key-export`, since the keys that delivery handed over
 are still held. When the capability, or the entry holding it, is removed, or the
-entry is moved to another context, after a release under it, the node SHOULD
-alert its administrators and recommend rotating the keys of the DID whose keys were released.
+entry's act scope is changed so that the capability no longer reaches the DID's
+context, after a release under it, the node SHOULD alert its administrators and
+recommend rotating the keys of the DID whose keys were released.
 
 **VTI-CTX-033** — A node MUST release under the capability only key material
 for which every one of the following holds:
@@ -895,9 +897,9 @@ entry's reach by VTI-CTX-040 and is otherwise unchanged.
 
 1. the node MUST record the releasing entry as a [[ref: holder of record]] of
    each DID whose keys it releases, separately for each DID (VTI-CTX-035), and
-   MUST remove that record when the context is deleted or the entry is moved so
-   that it no longer reaches the context, as when the capability or the entry is
-   removed (VTI-CTX-032);
+   MUST remove that record when the context is deleted, or when the entry's act
+   scope is changed so that the capability no longer reaches the DID's context,
+   as when the capability or the entry is removed (VTI-CTX-032);
 2. removing `service-owner` from an entry, or removing the entry, is a
    departure (VTI-ACL-074) for every entry written under it, and moving the
    entry of a service owner or a sub-service to another context is one for
