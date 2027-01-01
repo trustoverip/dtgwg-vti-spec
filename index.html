@@ -109,7 +109,7 @@ customElements.define("slide-panels",class extends HTMLElement{static get observ
       ],
       "source": "xref",
       "termId": "term:credential",
-      "lastUpdated": "2027-01-01T05:25:05.578Z"
+      "lastUpdated": "2027-01-01T17:18:19.191Z"
     }
   ]
 };</script>
@@ -3139,14 +3139,15 @@ meeting the requirement as it stood before the change.</p>
 single requester may hold, and SHOULD alert the other eligible approvers to a
 burst of requests from one requester.</p>
 <p><strong>VTI-APV-022</strong> — Second-party consent (VTI-APV-014, VTI-APV-018 – 020,
-VTI-APV-023, VTI-APV-025, VTI-CTX-032) is recommended practice, not every deployment’s requirement: a
-community run by one person has no second party to ask, even where that person
-administers it under several identifiers, such as one per device. A node MAY
-operate in <strong>single-administrator mode</strong>, in which an operation those
-recommendations cover is authorized by the requester’s re-authentication bound
-to that operation under VTI-APV-015 in place of another party’s consent, whether or
-not other administrators’ entries exist. A node that does not apply those
-recommendations MUST do so only through this mode, and the mode:</p>
+VTI-APV-023, VTI-APV-025, VTI-CTX-032, VTI-KEY-226) is recommended practice, not
+every deployment’s requirement: a community run by one person has no second
+party to ask, even where that person administers it under several identifiers,
+such as one per device. A node MAY operate in <strong>single-administrator mode</strong>, in
+which an operation those recommendations cover is authorized by the requester’s
+re-authentication bound to that operation under VTI-APV-015 in place of another
+party’s consent, whether or not other administrators’ entries exist. A node that
+does not apply those recommendations MUST do so only through this mode, and the
+mode:</p>
 <ol>
 <li>MUST be enabled only by a party with administrative access to the host, and
 MUST NOT be settable, or clearable, through the node’s operation surface;</li>
@@ -5271,7 +5272,15 @@ owner and, where it is not, which party is. Only the key owner MAY publish a
 change to the identity’s keys; a VTA that is not the key owner MUST refuse to
 publish one, naming the key owner. The key owner MUST change only by an explicit,
 audited hand-over, and MUST NOT be inferred from which party last published an
-entry.</p>
+entry.
+Through a network-reachable interface, a VTA MUST change its record of the key
+owner only where the identity’s published verifiable history, which it has fetched
+and verified for that change, already shows that the new key owner can be one:
+that a party other than the VTA can write the next entry, or, where the VTA itself
+becomes the key owner again, that it can and no other party can. The holder of a
+recovery commitment is not such a party. The change MUST require the requester’s
+re-authentication bound to it (VTI-APV-015), and SHOULD require the consent of a
+second administrator; VTI-APV-022 governs a node that does not apply that.</p>
 <p><strong>VTI-KEY-227</strong> — A key owner MUST record, for each identity whose <code>operational</code> or
 <code>messaging</code> private keys it delivers to another party, that party as a
 <a class="term-reference" href="#term:holder-of-record">holder of record</a>: by the access control entry through which it took
@@ -5379,6 +5388,13 @@ still served. Confining last-key revocation of a holder of record or active
 mediator to an offline operator command (VTI-KEY-230, VTI-KEY-231) prevents a
 stolen remote administrator credential from bricking transport reachability
 while preserving immediate emergency revocation capability.</p>
+<p><em>Rationale for the published history in VTI-KEY-226.</em> A record that names another
+key owner makes the VTA refuse to revoke the identity’s keys, and one that names
+the VTA lets it write, or remove, a history that somebody else is writing. Offline,
+access to the host protects that record. Online the history does: a false hand-over
+of an identity that only the VTA can write is refused whoever asks for it. The
+history is a condition and never a cause, since it shows which keys may write and
+not who holds them.</p>
 <h3 id="judging-material-signed-before-a-rotation" tabindex="-1"><a class="toc-anchor d-print-none" href="#judging-material-signed-before-a-rotation">§</a> Judging material signed before a rotation</h3>
 <p>A verifier that finds an attestation artefact signed by a key no longer in the
 current document has to decide whether the artefact was issued while the key was
@@ -20129,8 +20145,8 @@ This work is licensed under a Creative Commons Attribution 4.0 International Lic
                 <div id="build-info" class="small text-muted">
                     <div class="d-flex align-items-center mb-1">
                         <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
-                        <time class="timestamp" datetime="2027-01-01T05:25:05.363Z">
-                            Generated: 2027-01-01T05:25:05.363Z
+                        <time class="timestamp" datetime="2027-01-01T17:18:18.835Z">
+                            Generated: 2027-01-01T17:18:18.835Z
                         </time>
                     </div>
                     <div class="d-flex align-items-center mb-1">
