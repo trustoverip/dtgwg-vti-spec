@@ -60,7 +60,7 @@ code or a link to start an exchange with a wallet it cannot otherwise reach. It
 defines the link's form and how a reader parses it, the fields it carries, the
 flows it can name, what a reader does after reading it, what a producer must
 and must not emit, and the registered flows, `sign-in`, `vta-claim`,
-`step-up`, `hcp-fetch`, `vta-ask` and `hcp-connect`.
+`step-up`, `hcp-fetch`, `vta-ask`, `hcp-connect` and `shared-connect`.
 
 It does not define the exchange that follows the first request. That is the
 business of the flow. For the flows this specification registers, it is the
@@ -71,7 +71,8 @@ The chapter has two parts. **The trigger-link format** is protocol-neutral:
 any party can use it, with any kind of first request. **VTI's use of trigger
 links** is what VTI adopts on top of it: the Trust Task first request
 (VTI-LNK-054), the flow registry (VTI-LNK-046), and the `sign-in`,
-`vta-claim`, `step-up`, `hcp-fetch`, `vta-ask` and `hcp-connect` flows. Every
+`vta-claim`, `step-up`, `hcp-fetch`, `vta-ask`, `hcp-connect` and
+`shared-connect` flows. Every
 VTI flow uses both parts; a party outside VTI can use the format alone.
 
 Terms used in this chapter:
@@ -79,7 +80,7 @@ Terms used in this chapter:
 | Term | Meaning |
 |---|---|
 | **Trigger link** | The text defined by this chapter. |
-| **Inviter** | The party that produces a trigger link and receives the first request. For `sign-in`, the service offering sign-in, such as a VTC; for `vta-claim`, the VTA Farm; for `step-up`, the service that holds the operation; for `hcp-fetch`, the site, whose first request comes from the reader's own VTA (VTI-LNK-134); for `vta-ask`, the site, which receives the VTA's signed answer (VTI-LNK-141); for `hcp-connect`, the site's grant client, which sent the request the reader decides on (VTI-LNK-146). |
+| **Inviter** | The party that produces a trigger link and receives the first request. For `sign-in`, the service offering sign-in, such as a VTC; for `vta-claim`, the VTA Farm; for `step-up`, the service that holds the operation; for `hcp-fetch`, the site, whose first request comes from the reader's own VTA (VTI-LNK-134); for `vta-ask`, the site, which receives the VTA's signed answer (VTI-LNK-141); for `hcp-connect`, the site's grant client, which sent the request the reader decides on (VTI-LNK-146); for `shared-connect`, the person who shows or sends the code, through their app (VTI-LNK-150). |
 | **Reader** | A client that reads a trigger link and acts on it: a wallet. |
 | **Producer** | Anything that emits a trigger link on the inviter's behalf: the inviter, or a page or service it operates. For `step-up`, the party whose operation the inviter holds, from the hand-off the inviter gave it (VTI-LNK-127). |
 | **Link host** | The host named in the link's authority, which serves the platform association files and a page for people with no wallet. |
@@ -180,9 +181,10 @@ in another order if it always reports the same reason for the same text.
    own field rules, in this order: the text is longer than the flow allows
    (`hcp-connect`, VTI-LNK-145): `too-long`; `_id` is not of the form the flow
    requires (a UUID for `vta-ask` and `hcp-connect`, VTI-LNK-140,
-   VTI-LNK-145): `bad-id`; `_exp` is present for a flow that carries none
-   (`hcp-connect`), or is further ahead than the flow allows (`hcp-fetch` and
-   `vta-ask`, VTI-LNK-133, VTI-LNK-140): `bad-exp`.
+   VTI-LNK-145; 22 characters for `shared-connect`, VTI-LNK-150): `bad-id`;
+   `_exp` is present for a flow that carries none (`hcp-connect`), or is
+   further ahead than the flow allows (`hcp-fetch`, `vta-ask` and
+   `shared-connect`, VTI-LNK-133, VTI-LNK-140, VTI-LNK-151): `bad-exp`.
 10. `_exp + 60 <= now`, by the reader's clock: `expired`.
 11. Accept.
 
@@ -381,7 +383,11 @@ host the DID names where its method names one (VTI-LNK-060). The reader's own
 preference order chooses among bindings; among candidates of one type the first
 in document order wins. With no candidate the reader MUST stop with
 `no-common-transport`, MUST send nothing, and MUST NOT fall back to anything in
-the link. A reader MUST resolve the document afresh for each exchange.
+the link. A reader MUST resolve the document afresh for each exchange. The
+document of a self-certifying DID, encoded in the identifier (`did:peer` of
+numalgo 2) or carried in it and bound to it by hash (the long form of
+`did:peer` of numalgo 4), is the contact's document for this rule, not the
+link. For `shared-connect` only, VTI-LNK-153 admits further endpoint forms.
 
 **VTI-LNK-055** — Where `_type` is absent, a reader MAY ask the inviter what it
 supports, through a discovery mechanism of a protocol both implement (for
@@ -476,6 +482,20 @@ MUST connect to the address it checked, not resolve the name again, and MUST
 refuse any redirect to a host or address that fails VTI-LNK-060 or this
 requirement.
 
+**VTI-LNK-160** — A reader that cannot learn the address a name resolves to,
+such as a web page or a browser extension using the browser's network
+interfaces, cannot meet VTI-LNK-061 and MUST instead: refuse a host that is an
+IP address literal VTI-LNK-061 would refuse, after the conversion it requires;
+refuse `localhost`, and every name ending in `.localhost`, `.local`,
+`.internal`, `.home.arpa` or `.lan`; and MUST NOT disable or ask the person to
+lift the browser's own restrictions on requests to private or local networks.
+A node that is not such a reader MUST meet VTI-LNK-061.
+
+*Note.* A reader under VTI-LNK-160 can still be sent to a public name that
+resolves to a private address. That is a known limitation: the browser's own
+blocking of requests from public sites to private networks is the remaining
+defence, and it differs between browsers.
+
 #### Security of the handle
 
 **VTI-LNK-070** — A trigger link MUST NOT confer authority. Acting on it is the
@@ -507,7 +527,8 @@ there first.
 **VTI-LNK-080** — A producer MUST emit only ASCII.
 
 **VTI-LNK-081** — Unless a registered flow carrying an inline `did:peer`
-document declares an extended QR budget (VTI-LNK-139, VTI-LNK-144), a producer
+document declares an extended QR budget (VTI-LNK-139, VTI-LNK-144,
+VTI-LNK-157), a producer
 MUST NOT emit a trigger link whose `https` form exceeds 251 bytes where the code
 is rendered at QR error-correction level M, or 177 bytes where it is rendered at
 level Q [ISO 18004]. A flow's field limits follow from these.
@@ -602,7 +623,8 @@ starts on the Trust Task operation surface according to its topology
    For `step-up`, the issuer is instead the step-up's subject, as VTI-LNK-129
    states.
    For `vta-ask`, the one direct message is signed by the person's VTA as
-   VTI-LNK-141 states.
+   VTI-LNK-141 states. For `shared-connect`, the first request is the
+   proposal VTI-LNK-155 states, whose issuer is a peer DID, not a `did:key`.
 2. For an **agent-mediated** flow (`hcp-fetch`, `hcp-connect`), the reader sends
    nothing to the contact; its first request is a Trust Task signed by the
    person's Management Client and addressed to the person's VTA, as VTI-LNK-134
@@ -636,6 +658,7 @@ side and on each reader that implements it.
 | Let a site ask for a grant of the person's context with one scan | `https://link.trustoverip.org/vti/flow/hcp-fetch/0.1` | the site's peer DID | required |
 | Tell a site which VTA serves the person (the connect scan, first step; stopgap) | `https://link.trustoverip.org/vti/flow/vta-ask/0.1` | the site's peer DID | required |
 | Decide on a grant request a site's client has already sent (the connect scan, second step; stopgap) | `https://link.trustoverip.org/vti/flow/hcp-connect/0.1` | the site's grant client, a `did:key` | none |
+| Connect two people across apps | `https://link.trustoverip.org/vti/flow/shared-connect/0.1` | the inviting person's peer DID, made for the one encounter: `did:peer:2`, or long-form `did:peer:4` in a link meant to be sent | required: at most 10 minutes for a code shown in person, 7 days for a link meant to be sent |
 
 *Note.* Device enrolment, if started by a trigger link, is a separate flow,
 named when it is designed.
@@ -1246,11 +1269,223 @@ for the inviter side, the maintainers of `vta-hcp-client` in
 OpenVTC/verifiable-trust-infrastructure; for the reader, the maintainers of
 OpenVTI Keyring (OpenVTC/openvti-keyring).
 
+#### The `shared-connect` flow
+
+The `shared-connect` flow starts a relationship between two people who may use
+different apps. One person, the inviter, shows a code on their phone to someone
+they have met, or sends a link to someone they know. The contact is a person,
+not a service: a peer DID [DID-PEER] the inviter's app makes for this one
+encounter, whose document names the relays through which the inviter can be
+reached. The other person's app, the reader, proposes a relationship through
+one of those relays. The ceremony that follows,
+`https://trusttasks.org/ceremony/shared-connect/0.1`, is defined in the Trust
+Task registry (trustoverip/dtgwg-trust-tasks-tf#1034) [TRUST-TASKS]: the
+reader proposes with `vrc/relationships/propose/0.2`, the inviter answers it
+(declining with `accept: false`, not an error) and issues with
+`vrc/relationships/issue/0.1`, and the reader issues in turn. This
+specification states only how a link starts it.
+
+**VTI-LNK-150** — For `shared-connect`, `_from` MUST be a peer DID made for
+this encounter alone: a `did:peer` of numalgo 2, or the long form of a
+`did:peer` of numalgo 4 [DID-PEER]. A producer SHOULD use numalgo 2 for a code
+shown in person; the long form of numalgo 4 is for links meant to be sent, as
+it does not fit the size VTI-LNK-157 sets for a code shown in person. A reader
+MUST refuse any other contact, the short form of numalgo 4 included, with
+`from-not-allowed`. A reader that resolves only one of the two numalgos MUST
+stop with `unsupported-vid` (outcome `update`) for the other. `_id` is the
+inviter's challenge and the ceremony's enactment identifier; a producer MUST
+use a handle of 16 bytes (22 characters, VTI-LNK-033), and a reader MUST refuse
+any other length with `bad-id`.
+
+**VTI-LNK-151** — For `shared-connect`, `_exp` is required. A producer MUST
+set it no later than 600 seconds after a code shown in person is made, and no
+later than 604,800 seconds (7 days) after a link meant to be sent is made. A
+reader cannot see how a link travelled or when it was made, so it MUST refuse
+with `bad-exp` a link whose `_exp` is more than 604,860 seconds after now by
+its clock: the 7 days, and the 60 seconds of clock difference that VTI-LNK-020
+step 10 allows. The inviter enforces the shorter limit for a code shown in
+person by its own clock (VTI-LNK-156).
+
+**VTI-LNK-152** — For `shared-connect`, the contact rule (VTI-LNK-118 –
+VTI-LNK-124) does not apply. The contact is a person, recognised by the person
+reading the code face to face, or by the name they confirm, and not by a
+domain. A reader verifies the contact's document under VTI-LNK-052 by
+resolving it from the identifier alone, with no network activity: for numalgo
+2, the document the identifier encodes; for the long form of numalgo 4, the
+document it carries, once its hash matches the short form. If it cannot, it
+MUST stop with `did-document-unverified` (outcome `invalid`). Before the
+person continues, the reader MUST show that the contact is unverified and has
+no domain, and MUST show the `_label` only as VTI-LNK-159 allows.
+
+**VTI-LNK-153** — For `shared-connect`, a reader takes the transport from the
+contact's document under VTI-LNK-053, which that document satisfies (it is
+not the link), with these additions for this flow only. A reader MUST accept a
+TSP relay named by a service of type `TSPTransport` or of type `tsp`, and
+either type MAY name it in either of two ways: by a mediator DID, or by the
+relay's URL, given as a string or as an object whose `uri` member is the URL.
+A relay URL MAY be a `wss://` URL as well as an `https` URL. A reader that
+understands only one of the two ways MUST treat a service using the other as no
+candidate, and, with no other candidate, MUST stop with `no-common-transport`;
+it MUST NOT guess a mediator for a URL, or a URL for a mediator DID. Every endpoint host the reader would
+contact, including the hosts of a mediator DID and of its resolved document,
+MUST meet the host rules (VTI-LNK-060), and every connection MUST meet
+VTI-LNK-061. A reader MUST contact no endpoint before the person continues.
+It MUST make the host of the relay it will send through available to the person
+before they approve, and MUST show it without being asked where the reader has
+not sent through that relay before. An inviter SHOULD list a service for every binding it can
+receive on; a reader need implement only one. A TSP relay carries TSP Release
+1.0 [TSP] messages, and a party MUST send and accept TSP 1.0 on this flow. A
+relay of another protocol, such as a Nostr relay, is not a TSP relay even where
+it is reached at a `wss://` URL: it is a binding of its own, which needs its
+own service type and definition before a flow can name it, and a reader that
+finds only such a service MUST stop with `no-common-transport`.
+
+**VTI-LNK-154** — In `shared-connect`, each party MUST sign the document proof
+of every Trust Task document it sends in the ceremony with a key listed under
+`authentication` in its peer DID's document, and each party MUST verify such a
+proof against the `authentication` keys of the signer's document and no other
+verification relationship. A peer DID used in this flow MAY therefore list its
+signing key under `authentication` alone, with no copy under
+`assertionMethod`. This rule covers the Trust Task documents of the
+ceremony, not a credential the ceremony issues, which is signed as the
+ceremony states.
+
+**VTI-LNK-155** — For `shared-connect`, as an exception to VTI-LNK-054 item 1,
+the first request MUST be a `vrc/relationships/propose/0.2` Trust Task
+document whose issuer is a peer DID that the reader makes for this exchange
+alone (numalgo 2, or the long form of numalgo 4) and whose document lists a
+service through which the inviter can answer; whose recipient is the contact;
+whose `threadId` is its own `id`; and which carries the handle as
+`ceremony.enactment`, not as `parentThreadId`. The reader MUST send it only
+after the person approves (VTI-LNK-052), to a relay chosen under VTI-LNK-153.
+The issuer, the signer of the document proof and the transport sender MUST be
+one VID. Every document of the ceremony, in either direction, MUST carry a
+document proof (VTI-LNK-154) and name its recipient in the document, covered
+by the proof. A reader MUST accept an answer only when it is signed by the
+contact and carries the same `threadId` and `ceremony.enactment`.
+
+**VTI-LNK-156** — An inviter MUST NOT accept a relationship-forming first
+contact (in TSP, a relationship-forming message) from a VID it has not seen
+except while a `shared-connect` handle it issued is live and unexpired by its
+own clock, and then only for a proposal whose `ceremony.enactment` is that
+handle. It MUST
+check that the proposal's issuer, proof signer and transport sender are one VID
+(VTI-LNK-155). The handle is single use: an inviter MUST accept at most one
+proposal per handle, atomically, MUST refuse every later one, and MUST answer
+every proposal it cannot accept with the same refusal, except that it MAY answer
+a proposal that is valid in every respect but that the handle has already been
+spent with a decline saying so. Giving no answer counts as the same refusal. A
+link meant to be sent
+therefore connects one person; an inviter that wants to connect several sends
+each a link of its own.
+
+**VTI-LNK-157** — A producer MUST NOT emit a `shared-connect` link longer than
+990 characters, SHOULD keep a code shown in person to about 450 characters or
+fewer, and MUST NOT render it at a QR error-correction level below M.
+VTI-LNK-081 does not apply. The link is ASCII (VTI-LNK-080), so characters and
+bytes are the same.
+
+**VTI-LNK-158** — A producer of a `shared-connect` link MAY add the
+flow-declared display hint `_label`, a name the inviting person gives for
+themselves, to a code shown in person or to a link meant to be sent, and only
+when the person has chosen to for that code or link; a producer MUST NOT add it
+by default to a link meant to be sent. It MUST NOT emit a `_label` longer than 96 characters as written, percent-encoded, in the
+fragment. The flow admits no other display hint.
+
+**VTI-LNK-159** — A reader MUST read `_label` only from the fragment of a link
+whose `_type` names `shared-connect`. It MUST drop a `_label`, treating it as
+absent, that occurs more than once, is longer than 96 characters as written in
+the fragment, does not decode as well-formed UTF-8, or contains a control
+character (Unicode general category Cc), a bidirectional formatting character
+(U+061C, U+200E, U+200F, U+202A – U+202E, U+2066 – U+2069) or a zero-width
+character (U+200B – U+200D, U+2060, U+FEFF). It MUST NOT truncate or strip
+such a label, and MUST NOT refuse the link because of it; the rest of the link
+is read as if `_label` were absent. A reader MAY show a label it keeps,
+normalised to Unicode Normalization Form C, as unverified text written by the
+sender, apart from any name the reader holds, and never as a link. It MUST NOT
+let the label affect any check or the choice of transport, and MUST NOT log it
+(VTI-LNK-073).
+
+*Note on `_label`.* The rules differ from those of `hcp-fetch` and `vta-ask`
+(VTI-LNK-136, VTI-LNK-143) on purpose. There a reader removes control and
+format characters and cuts the label to 64 code points; here it drops a label
+that does not meet the rules whole, because a label cut or cleaned into shape
+shows the person something the sender did not write. The cap here is counted
+in characters as written, percent-encoded, not in code points, because that is
+what the label costs in the code: 96 characters are about 96 Latin letters, or
+about 10 characters of a script that needs three bytes each. A producer of
+those flows may add `_label` to any link; here only when the person chooses to,
+because a link meant to be sent travels and can be forwarded for up to 7 days,
+and a name in it is a privacy cost. It is allowed in a sent link because there
+the reader does not see the inviter, and may have no other name to confirm
+before sending identifiers of its own.
+
+*Editorial note.* The cap on `_label` and the behaviour of VTI-LNK-158 and
+VTI-LNK-159 are pending the working group's decision; the fallback, if the
+group prefers not to admit `_label` here, is that the name travels only in the
+ceremony's documents. The 990-character ceiling and the 450-character figure
+of VTI-LNK-157, and the larger tier for the long form of numalgo 4 with it,
+are provisional: the sizes are measured, but they are not yet scan-tested on
+older or low-resolution phone cameras or a laptop webcam, and the figures may
+move after that test. That readers resolve both numalgos, and that producers
+use numalgo 2 in person, are provisional too, pending the owners of the
+resolver libraries; VTI-LNK-150 holds whichever way they decide.
+
+*Rationale for VTI-LNK-150 to VTI-LNK-159.* A person met face to face is not a
+service: they have no domain to show and no public identifier worth checking,
+and the contact rule would refuse them. A peer DID made for the one encounter
+carries its own keys and relays, so the code names everything the reader needs
+and ties the relays to nothing that outlives the relationship, and a scanner
+learns no identifier it can correlate with the inviter's other relationships.
+The reader proposes because nothing signed by the inviter is in the code: the
+inviter's app cannot speak first. The reader's own peer DID is fresh for the
+same reason VTI-LNK-054 gives for a fresh `did:key`, and it is a peer DID and
+not a `did:key` because the inviter must be able to answer it. The issuer, the
+proof signer and the transport sender are one VID so that what the transport
+authenticates is what the document claims. Every step carries a document
+proof with its recipient because the credentials the ceremony issues are kept
+and shown later, and must stand without the transport that carried them. The
+two expiry caps differ because a code on a screen is seen once, while a sent
+link waits in a message; 10 minutes leave room for a challenge the inviter
+keeps for 5 and for the difference between clocks. Accepting both spellings
+of a TSP relay, and a `wss://` relay, lets the stacks that exist today interoperate without
+listing each relay twice, which would cost 110 to 130 characters. Keeping the
+key under `authentication` alone saves about 50 characters, and a `wss://`
+relay in place of a mediator DID about 68, which together bring a code shown in
+person to about 316 characters, QR version 13.
+
+*Security considerations.* VTI-LNK-053 exists so that a code cannot steer a
+wallet to an endpoint the inviter does not publish. Here the inviter's
+document is in the code, and anyone can mint a peer DID naming any relay: the
+self-certification proves only that the document and the identifier belong
+together, not that the relay belongs to the person in front of the reader. The
+only safeguard against a code that names a relay of an attacker's choosing is
+the person's confirmation, which is why the reader shows the relay host before
+approval when it is new to the reader, and offers it otherwise (VTI-LNK-153), contacts nothing before the person continues, and
+holds every endpoint to the host rules and to connection-time address checks
+(VTI-LNK-060, VTI-LNK-061), as VTI-LNK-134 does for `hcp-fetch`. An onlooker who
+photographs a code can propose first; the single-use handle then refuses the
+person it was meant for, whose app reports the failure while both are still
+face to face, and the short life of a code shown in person limits the window. An
+inviter's acceptance of a first contact from an unknown VID is bounded to a
+live handle (VTI-LNK-156), so a code does not open the inviter to anyone at
+any time. `_label` is text the sender wrote and can name anyone; the reader
+shows it only as such, and drops rather than repairs a label that could
+disguise itself (VTI-LNK-159).
+
+*Note.* Owners: the maintainers of RLTP (real-life-org/trust-protocol) and of
+Consensual, each for the inviter and the reader side. Implementation vectors,
+including the peer DIDs and their resolution, a `did:peer:4` variant and
+must-fail cases, are in real-life-org/trust-protocol#158.
+
 #### The contact rule
 
 The contact rule decides which DIDs `sign-in` and `vta-claim` accept as a
-contact. It qualifies a contact by what the reader can prove about it, not by
-its DID method: a contact qualifies through one of two routes, and a method
+contact. It applies only to a flow whose contact is a service. A flow whose
+contact is a person, `shared-connect`, states that it does not apply
+(VTI-LNK-152), as `hcp-fetch`, `vta-ask` and `step-up` do (VTI-LNK-132,
+VTI-LNK-140, VTI-LNK-128). It qualifies a contact by what the reader can
+prove about it, not by its DID method: a contact qualifies through one of two routes, and a method
 that meets either qualifies without a change to this specification. The
 **contact's origin** is, for `sign-in`, the portal's origin (VTI-LNK-102), and,
 for `vta-claim`, the origin of the claim service's endpoint (VTI-LNK-112).
@@ -1268,10 +1503,13 @@ route B (VTI-LNK-120):
 A reader that has no resolver for the contact's method MUST stop with
 `unsupported-vid` (outcome `update`), not `from-not-allowed`. A reader MUST
 refuse with `from-not-allowed` only a contact that no route can qualify, such
-as a DID of a method whose documents cannot list services (`did:key`). A
-reader MUST refuse a `did:peer` contact with `from-not-allowed` by either
-route: a peer DID is made for one pairwise relationship, not as a service's
-public identity, and it cannot be updated where others can see the change.
+as a DID of a method whose documents cannot list services (`did:key`). For a
+flow whose contact is a service, a reader MUST refuse a `did:peer` contact
+with `from-not-allowed` by either route: a peer DID is made for one pairwise
+relationship, not as a service's public identity, and it cannot be updated
+where others can see the change. That is why a flow whose contact is a person
+met for one relationship (`shared-connect`, VTI-LNK-150) takes a peer DID
+and not this rule.
 
 **VTI-LNK-119** — Route A, **host-named**: the contact's method names, in the
 identifier, the host that serves its document, and resolution confirms that
@@ -1385,7 +1623,7 @@ https://link.trustoverip.org/t#_from=did:webvh:QmPEQVM1JPTyrvEgBcDXwjK4TeyLGSX1P
 | `_from=EKYLUMmNPZeEs77Zvclf0bSN5IN-mLfLpx2ySb-HDlk4` (not a DID) | `unsupported-vid` (`update`) |
 | `_from=` (empty) | `bad-from` (`invalid`) |
 | `_from=did:key:z6Mk…` | `from-not-allowed` (`invalid`) for `sign-in` |
-| `_from=did:peer:2…` | `from-not-allowed` (VTI-LNK-118): a peer DID is never a contact, by either route |
+| `_from=did:peer:2…` | `from-not-allowed` (VTI-LNK-118): a peer DID is never a service's contact, by either route (contrast `shared-connect`, VTI-LNK-150) |
 | `_from=did:scid:vh:1:Qm…?src=dids.example.org/farm-auth`, for a reader that supports `did:scid` | accepted; the contact qualifies through route A, the reader shows `dids.example.org/farm-auth`, and records the contact as `did:scid:vh:1:Qm…` |
 | `_from=did:scid:vh:1:Qm…?src=dids.example.org/farm-auth`, whose log at that source is older than one the reader has verified for that SCID | `did-document-unverified` (`invalid`) (VTI-KEY-162); nothing is sent to the contact's services |
 | `_from=did:scid:vh:1:Qm…?src=localhost%3A8000` | refused at resolution: the host rules forbid `localhost` and a port |
@@ -1492,3 +1730,40 @@ The match number of that link's thread `urn:uuid:7c2a9e41-5b3d-4f6a-8e1c-0a9b8d7
 | `_type` the flow's `0.2` | `unsupported-version` (`update`) |
 | `_label` and `_c=site` appended | accepted; the label and the website claim are read as VTI-LNK-143 states |
 | Any link over 251 bytes | `too-long` (`invalid`) |
+
+A `shared-connect` code shown in person, made at `now = 1800000000`, whose
+contact is a `did:peer:2` with its key under `authentication` alone and one TSP
+relay named by a mediator DID (the peer DID of the `hcp-fetch` example above),
+with the label the person chose, 300 characters:
+
+```
+https://link.trustoverip.org/t#_from=did:peer:2.Vz6Mkf8TtQJcu4yRGkPeMGACtwMBPN2dbKgK48adQ2jWAE13B.Ez6LSjXk7cZuKujKSHp3KraSJCeUZAeyTKK6BfLK2ab5MnNCt.SeyJ0IjoidHNwIiwicyI6ImRpZDp3ZWI6bWVkaWF0b3IuZXhhbXBsZS5vcmcifQ&_id=Pq7Lm2Xc9Vn4Tz8Rb1Wd5g&_exp=1800000600&_label=Ana&_type=/vti/flow/shared-connect/0.1
+```
+
+| Input, as it differs from the link above | Result |
+|---|---|
+| The link above, for a reader that resolves numalgo 2, read before `_exp` | accepted; the reader shows `Ana` as unverified text written by the sender, a contact with no domain, and, as it has not sent through it before, the relay host `mediator.example.org`; nothing is sent until the person approves, then `vrc/relationships/propose/0.2` to the relay, with `ceremony.enactment` `Pq7Lm2Xc9Vn4Tz8Rb1Wd5g` |
+| The link above, read by a reader that has sent through `mediator.example.org` before | accepted; the relay host is offered, not shown unprompted |
+| The link above, read at `now = 1800000660` (11 minutes after it was made) | `expired` (`expired`) |
+| `_exp=1800000600`, read at `now = 1799395739` (604,861 seconds before `_exp`) | `bad-exp` (`invalid`) |
+| `_exp=1800000600`, read at `now = 1799395740` (604,860 seconds before `_exp`) | accepted |
+| `_exp` absent | `missing-exp` (`invalid`) |
+| `_label` appears twice | accepted; no label is shown |
+| `_label=Ana%E2%80%AE` (ends with U+202E, a bidirectional formatting character) | accepted; no label is shown |
+| `_label=An%E2%80%8Ba` (contains U+200B, a zero-width space) | accepted; no label is shown |
+| `_label` of 97 characters as written | accepted; no label is shown |
+| `&_c=site` appended | accepted; `_c` is ignored |
+| `_id` of 43 characters, a valid handle under VTI-LNK-033 | `bad-id` (`invalid`) |
+| `_from=did:peer:4…` in its long form, for a reader that resolves numalgo 2 only | `unsupported-vid` (`update`) |
+| The link above, for a reader that resolves numalgo 4 only | `unsupported-vid` (`update`) |
+| `_from=did:peer:4…` in its short form | `from-not-allowed` (`invalid`) |
+| `_from=did:key:z6Mk…` or `_from=did:web:example.org` | `from-not-allowed` (`invalid`) |
+| `_from=did:peer:2…` whose one TSP service is `tsp` with `{"uri":"wss://relay.example.org"}`, for a reader that reads only a mediator DID | `no-common-transport` (`unreachable`); nothing is sent |
+| `_from=did:peer:2…` whose one TSP service is `TSPTransport` with `"wss://relay.example.org"`, for a reader that reads relay URLs | accepted; the relay host shown is `relay.example.org` |
+| `_from=did:peer:2…` whose relay is `wss://localhost`, or whose relay host resolves to `10.0.0.5` | the relay is refused (VTI-LNK-060, VTI-LNK-061); nothing is sent to it |
+| A link of 1,200 characters | accepted; the 990-character limit binds the producer (VTI-LNK-157) |
+| A link of more than 1,536 code points | `too-long` (`invalid`) |
+| The person declines | nothing is sent |
+| A second proposal for the same handle reaches the inviter | refused, with the same refusal as any proposal it cannot accept; or, where the proposal is valid in every other respect, a decline saying the code was already used |
+| A proposal reaches the inviter after the handle's lifetime by its own clock | refused |
+| A relationship-forming first contact from an unseen VID whose proposal names no live handle | refused |

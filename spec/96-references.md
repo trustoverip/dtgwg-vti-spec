@@ -34,6 +34,10 @@ their current versions before this specification leaves Working Draft.
   identities under VTI-KEY-001, which every node resolves (VTI-KEY-003), with its key-role designation
   extension (VTI-KEY-173).
   <https://trustoverip.github.io/kswg-did-method-webs-specification/>
+- [DID-PEER] *Peer DID Method Specification*, Decentralized Identity
+  Foundation — numalgo 2 and the long form of numalgo 4, the contacts of the
+  `shared-connect` flow (VTI-LNK-150).
+  <https://identity.foundation/peer-did-method-spec/>
 - [DID-CONFIG] *Well-Known DID Configuration*, v1.0, Decentralized Identity
   Foundation — the DID configuration resource and Domain Linkage Credentials
   for route B of the contact rule (VTI-LNK-120, VTI-LNK-121).
